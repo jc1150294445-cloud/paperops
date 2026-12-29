@@ -3,7 +3,7 @@ from datetime import date
 from fastapi import APIRouter, HTTPException
 
 from app.schemas.workspace import CSVImport, Memory
-from app.services import PaperNotFoundError, csv_service, workspace_service
+from app.services import PaperNotFoundError, csv_service, graph_service, workspace_service
 
 
 router = APIRouter(tags=["workspace"])
@@ -13,6 +13,11 @@ def required(result):
     if result is None:
         raise HTTPException(404, "找不到对应的项目或记录")
     return result
+
+
+@router.get("/papers/{paper_id}/graph")
+def project_graph(paper_id: int):
+    return required(graph_service.project_graph(paper_id))
 
 
 @router.post("/experiments/csv")

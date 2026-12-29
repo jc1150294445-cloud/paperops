@@ -34,6 +34,7 @@ function references(trace, context) {
             !check.accepted?.some(([doc, chunk]) => doc === item.document_id && chunk === item.chunk_index))) continue;
         badges.add(`《${item.document_title}》· ${item.section_title || "正文"} #${item.chunk_index}`);
       } else if (tool_name === "list_experiments") badges.add(`实验 ${item.run_code} · #${item.id}`);
+      else if (tool_name === "graph_neighbors") badges.add(`知识图谱 · ${item.relation}${item.inferred ? "（线索）" : ""}`);
       else if (tool_name === "list_tasks") badges.add(`任务 #${item.id} · ${item.title}`);
       else if (tool_name === "list_paper_docs" && !sections.has(item.id)) badges.add(`目录 · ${item.title}`);
     }
@@ -304,6 +305,7 @@ function welcome(paper, experiments) {
     ["chart", `汇总 ${topic} 的实验与待办`],
     ["flask", example ? `查询 ${example.run_code} 的实验指标` : "列出高优先级待办"],
     ["tasks", example ? `结合审稿意见和 ${example.run_code} 制定下周复核计划，列出验收条件` : "审稿人提出了哪些修改要求？请标明原文出处"],
+    ...(example ? [["graph", `用知识图谱查看 ${example.run_code} 关联的文档和任务，区分记录与线索`]] : []),
     ["file", "帮我找近三年时空图神经网络预测交通流的论文"],
   ];
   return `<div class="welcome">${plane}
@@ -658,7 +660,17 @@ export function setupAgent(state, refresh) {
     $("#review-example").click();
     requestAnimationFrame(() => message.focus());
   }
-  return { render, prepareReview };
+  function prepareGraph(label) {
+    const chat = thread(state.paperId);
+    if (chat.waiting) return notify("请等待当前对话结束后再提问。");
+    if (chat.draft.trim() && !confirm("用图谱问题替换当前未发送的草稿？")) return;
+    location.hash = "work";
+    selectMode("auto");
+    message.value = `只读，用知识图谱查看“${label}”的关联记录，区分直接记录与文本线索。`;
+    message.oninput();
+    requestAnimationFrame(() => message.focus());
+  }
+  return { render, prepareReview, prepareGraph };
 }
 
 let auditVersion = 0;

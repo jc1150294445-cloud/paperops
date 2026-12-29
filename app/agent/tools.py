@@ -9,6 +9,7 @@ from app.schemas.agent import (
     DocumentListArguments,
     DocumentSearchArguments,
     ExperimentFilters,
+    GraphArguments,
     PaperArguments,
     ReadSectionArguments,
     RecordExperimentWithTasksArguments,
@@ -22,6 +23,7 @@ from app.services import (
     check_paper_id_range,
     document_service,
     experiment_service,
+    graph_service,
     is_int32,
     paper_service,
     task_service,
@@ -40,6 +42,7 @@ class Tool:
 
 
 READ_TOOLS = {
+    "graph_neighbors": Tool("按实验编号或节点名称查询项目知识图谱，最多 20 条直接关系，inferred 为文本线索", GraphArguments),
     "list_paper_docs": Tool("列出论文文档及章节目录，使用返回的 id 作为 document_id", DocumentListArguments),
     "read_document_section": Tool("按章节名或片段起止编号精读原文，每次最多 10 个片段", ReadSectionArguments),
     "search_paper_docs": Tool("检索论文草稿和审稿意见，支持关键词与本地语义匹配，返回原文、文档标题和片段编号", DocumentSearchArguments),
@@ -123,6 +126,7 @@ def parse_arguments(name, arguments):
 
 def execute_read(name, arguments):
     readers = {
+        "graph_neighbors": graph_service.neighbors,
         "list_paper_docs": document_service.list_documents,
         "read_document_section": document_service.read_document_section,
         "search_paper_docs": document_service.search_documents,

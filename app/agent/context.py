@@ -11,6 +11,7 @@ RUN = re.compile(r"(?<![A-Za-z0-9])R\d+(?:-R?\d+)?(?![A-Za-z0-9])", re.I)
 DOC_TOOLS = {"list_paper_docs", "read_document_section", "search_paper_docs"}
 DATA_TOOLS = {"list_tasks", "list_experiments", "get_paper", "list_papers"}
 LABELS = {
+    "graph": "查看项目知识图谱",
     "direct": "直接回答", "rewrite": "沿用上一轮回答", "reuse": "复用已核验的实验结果",
     "sql": "查询科研记录", "rag": "查阅论文原文", "hybrid": "结合原文与科研记录",
     "auto": "按需选择工具",
@@ -18,6 +19,7 @@ LABELS = {
 
 
 REASONS = {
+    "graph": "查找指定节点的直接关联，区分数据库记录与文本线索。",
     "direct": "通用问题无需查阅项目资料。",
     "rewrite": "只处理本轮有效的历史回答，不重新检索。",
     "reuse": "实验版本未变化，可沿用已核验的结果。",
@@ -26,7 +28,7 @@ REASONS = {
     "hybrid": "需要同时核对原文出处和项目记录。",
     "auto": "未识别明确数据源，由模型在授权范围内选择工具。",
 }
-STEPS = {"list_experiments": "核对实验", "list_tasks": "查询任务", "list_paper_docs": "查看目录",
+STEPS = {"graph_neighbors": "核对项目关系", "list_experiments": "核对实验", "list_tasks": "查询任务", "list_paper_docs": "查看目录",
          "search_paper_docs": "检索原文"}
 
 
@@ -77,7 +79,13 @@ class Context:
             write = False
         self.write_requested = write
         self.allowed = set(tools.TOOLS if write else tools.READ_TOOLS)
-        if history and history[-1] in valid and not write and not codes and re.search(
+        named = re.search(r'[“《"]([^”》"]{1,100})[”》"]', question)
+        if "知识图谱" in question and paper_id is not None and not write and (named or codes):
+            mode = "graph"
+            self.allowed = {"graph_neighbors", "list_tasks", "list_experiments", "read_document_section"}
+            for term in ([named[1]] if named else codes[:5]):
+                self.prefetch("graph_neighbors", {"query": term})
+        elif history and history[-1] in valid and not write and not codes and re.search(
             "精简|改写|翻译|润色|缩写|整理成|换个说法", question
         ) and not docs and not tasks and not re.search("重新查|最新|结合|检索", question):
             mode = "rewrite"

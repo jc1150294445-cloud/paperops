@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="insights.css">
   <link rel="stylesheet" href="workflow.css">
+  <link rel="stylesheet" href="graph.css">
   <script type="module" src="app.js"></script>
 </head>
 <body>
@@ -22,6 +23,7 @@
     <nav class="container" aria-label="主导航">
       <a href="#home"><span data-icon="layout"></span>项目总览</a>
       <a href="#work"><span data-icon="spark"></span>科研工作台</a>
+      <a href="#graph"><span data-icon="graph"></span>知识图谱</a>
       <a href="#flows"><span data-icon="layers"></span>科研工作流</a>
       <a href="#research"><span data-icon="book"></span>论文与实验</a>
       <a href="#documents"><span data-icon="file"></span>论文文档</a>
@@ -40,6 +42,7 @@
       <h3>从自己的论文开始</h3>
       <ol>
         <li><a href="#research">论文与实验</a> → 新建论文。填写自定代码和标题，保存后核对顶部选中的论文。</li>
+        <li>想核对实验与原文的关联？打开<a href="#graph">知识图谱</a>，搜索实验编号，沿虚线查看文档摘录或任务来源。</li>
         <li>想从方向走到实验计划？进入<a href="#flows">科研工作流</a>，选择文献并确认分析，再审批实验任务。</li>
         <li>还在选题？回到工作台点「找文献」，输入研究方向。已有材料？在<a href="#documents">论文文档</a>点「导入 / 新建」，添加草稿、审稿意见或参考文献。</li>
         <li>有实验结果后，点「单独记录实验」，填编号、实验设置、指标和结论。需要安排后续验证时可打包录入任务。</li>
@@ -266,6 +269,7 @@
         </article>
       </div>
     </section>
+    <section id="graph" hidden aria-label="项目知识图谱"></section>
     <section id="flows" hidden>
       <div class="flow-grid">
         <aside>

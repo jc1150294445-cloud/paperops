@@ -41,6 +41,11 @@ class ToolArguments(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
 
+class GraphArguments(ToolArguments):
+    paper_id: StrictInt
+    query: NonBlankText = Field(max_length=100)
+
+
 class DocumentSearchArguments(DocumentSearch, ToolArguments):
     doc_type: Literal["review", "draft", "reference"] | None = None
 

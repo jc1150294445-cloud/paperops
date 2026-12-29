@@ -19,6 +19,7 @@ export const escape = value => String(value ?? "").replace(/[&<>"']/g, char => (
 })[char]);
 
 const paths = {
+  graph: "M9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0M4 4a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M17 6a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M3 19a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M16 20a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M7 6L10 10M14 10L17 7M10 14L7 17M14 14L17 18",
   file: "M5 2H14L20 8V22H5ZM14 2V8H20M9 12H16M9 16H16",
   search: "M17 10A7 7 0 1 1 3 10A7 7 0 1 1 17 10M15 15L21 21",
   book: "M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20",

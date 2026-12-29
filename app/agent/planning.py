@@ -12,6 +12,9 @@ from app.schemas.agent import ResearchPlan
 
 
 def route(message):
+    # Keep "知识图谱" available as a literature search topic.
+    if re.search(r"(?:用|从|在|查|看|打开|项目|本地)知识图谱(?:里|中|上|查|看|找|搜|核|追|定位)|^知识图谱[：:]", message):
+        return "local"
     if re.search("文献综述|写综述|综述这|对比所选|比较所选|对比这几篇|比较这几篇", message):
         return "review"
     if (re.search(r"(搜|找|检索|推荐|查找).{0,45}(文献|论文|文章)|联网搜索|搜文献", message)
