@@ -10,7 +10,7 @@ from psycopg2.extras import execute_values
 from app.core.db import connect_db, timestamp
 from app.core import cache
 from app.schemas.document import DocumentCreate
-from app.services import hybrid, quality, vector_service
+from app.services import access, hybrid, quality, vector_service
 from app.services import (
     PaperNotFoundError,
     check_paper_id_range,
@@ -138,7 +138,7 @@ def cached_read(operation, arguments, load):
     # 只读一个版本号。版本变化后并发旧查询即使晚写缓存，也不会覆盖新版本。
     with closing(connect_db()) as conn, conn.cursor() as cursor:
         cursor.execute("SELECT version::text AS revision FROM document_revision WHERE singleton")
-        revision = cursor.fetchone()["revision"]
+        revision = cursor.fetchone()["revision"] + repr(access.projects())
         if operation in ("search-e5-v1", "review-e5-v1"):
             revision += repr(vector_service.cache_version(arguments[-1]))
         return cache.documents.read(revision, operation, arguments, lambda: load(cursor, *arguments))
@@ -330,6 +330,9 @@ def _search_documents(cursor, query, paper_id, top_k, doc_type, strategy):
           ON d.id = c.document_id AND d.paper_id = c.paper_id
     """
     conditions, params = [], []
+    if access.projects() is not None:
+        conditions.append("c.paper_id=ANY(%s::integer[])")
+        params.append(access.projects())
     for clause, value in (("c.paper_id = %s", paper_id), ("d.doc_type = %s", doc_type)):
         if value is not None:
             conditions.append(clause)

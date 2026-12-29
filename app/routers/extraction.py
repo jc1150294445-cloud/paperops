@@ -2,6 +2,7 @@ from fastapi import APIRouter, HTTPException, Query
 
 from app.agent.extraction import wake
 from app.schemas.extraction import BuildRequest, ReviewRequest
+from app.services import access
 from app.services import extraction_service as jobs
 
 
@@ -16,11 +17,13 @@ def required(row):
 
 @router.get("/extraction")
 def status(paper_id: int, offset: int = Query(0, ge=0)):
+    access.require(paper_id)
     return required(jobs.overview(paper_id, offset))
 
 
 @router.post("/extraction", status_code=202)
 def start(paper_id: int, body: BuildRequest):
+    access.require(paper_id, "editor")
     if not body.approved:
         raise HTTPException(403, "请确认所选原文可发送至模型以及调用预算")
     if not jobs.available():
@@ -35,9 +38,11 @@ def start(paper_id: int, body: BuildRequest):
 
 @router.post("/extraction/stop")
 def stop(paper_id: int):
+    access.require(paper_id, "editor")
     return required(jobs.stop(paper_id))
 
 
 @router.patch("/relations/{relation_id}")
 def review(paper_id: int, relation_id: int, body: ReviewRequest):
+    access.require(paper_id, "editor")
     return required(jobs.review(paper_id, relation_id, body.review))

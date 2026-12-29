@@ -3,7 +3,9 @@ from pathlib import Path
 
 from fastapi.staticfiles import StaticFiles
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.exception_handlers import request_validation_exception_handler
+from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, RedirectResponse
 from starlette.concurrency import run_in_threadpool
@@ -14,8 +16,8 @@ from app import worker
 from app.agent import extraction, workflow
 from app.core.db import init_db
 from app.core.middleware import REQUEST_ID_HEADER, RequestLoggingMiddleware
-from app.routers import agent, documents, experiments, extraction as graph_routes, papers, tasks, workspace, workflows
-from app.services import database_health, vector_service
+from app.routers import auth, agent, documents, experiments, extraction as graph_routes, papers, tasks, workspace, workflows
+from app.services import access, database_health, vector_service
 
 
 @asynccontextmanager
@@ -43,15 +45,37 @@ app.add_middleware(
     expose_headers=[REQUEST_ID_HEADER],
 )
 app.add_middleware(RequestLoggingMiddleware)
-app.include_router(papers.router)
-app.include_router(workspace.router)
-app.include_router(graph_routes.router)
-app.include_router(workflows.router)
-app.include_router(tasks.router)
-app.include_router(experiments.router)
-app.include_router(agent.router)
+protected = [Depends(auth.identify)]
+app.include_router(auth.public)
+app.include_router(auth.router)
+for business in (papers, workspace, graph_routes, workflows, tasks, experiments, agent, documents):
+    app.include_router(business.router, dependencies=protected)
+
+
+@app.exception_handler(access.NotVisible)
+async def invisible(request, error):
+    return JSONResponse({"detail": "当前范围内找不到对应记录"}, status_code=404)
+
+
+@app.exception_handler(access.Forbidden)
+async def forbidden(request, error):
+    return JSONResponse({"detail": "没有此操作权限，请核对项目角色或当前密码"}, status_code=403)
+
+
+@app.exception_handler(access.Conflict)
+async def conflict(request, error):
+    return JSONResponse({"detail": str(error)}, status_code=409)
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_error(request, error):
+    if request.url.path.startswith("/auth/"):
+        return JSONResponse({"detail": "请检查用户名格式及密码长度"}, status_code=422)
+    return await request_validation_exception_handler(request, error)
+
+
 app.mount("/console", StaticFiles(directory=Path(__file__).resolve().parents[1] / "frontend", html=True), name="console")
-app.include_router(documents.router)
+
 
 
 @app.exception_handler(Exception)
@@ -86,6 +110,6 @@ def health():
     return {"status": "ok"}
 
 
-@app.get("/health/cache")
+@app.get("/health/cache", dependencies=protected)
 def cache_stats():
     return cache.documents.snapshot()

@@ -8,6 +8,7 @@ from app.agent import orchestrator, planning
 from app.agent.context import RUN
 from app.agent.llm_client import LLMUnavailableError
 from app.schemas.agent import AgentChat, ConfirmAction
+from app.services import access
 from app.services import agent_service, paper_service
 
 
@@ -15,6 +16,9 @@ router = APIRouter(prefix="/agent", tags=["agent"])
 
 
 def chat_context(body, preview=False):
+    if access.projects() is not None and body.paper_id is None:
+        raise HTTPException(422, "请选择可编辑的项目后再使用 Agent")
+    access.require(body.paper_id, "editor")
     if body.agent_mode == "auto" and not preview:
         target = planning.route(body.message)
         if target == "literature":

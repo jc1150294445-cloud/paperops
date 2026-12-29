@@ -5,6 +5,7 @@ from starlette.concurrency import run_in_threadpool
 
 from app.schemas.agent import LiteratureQuery
 from app.schemas.document import LiteratureImport, ImportBatch, ReferenceComparison
+from app.services import access
 from app.services import comparison_service, vector_service
 from app.services import import_service
 from app import worker
@@ -36,6 +37,7 @@ async def preview_document(request: Request, kind: Literal["pdf", "docx", "txt",
 
 @router.post("", status_code=201)
 def create_document(document: DocumentCreate):
+    access.require(document.paper_id, "editor")
     try:
         return document_service.create_document(document)
     except PaperNotFoundError:
@@ -60,6 +62,7 @@ def search_documents(search: SearchRequest):
 
 @router.post("/compare")
 def compare_references(body: ReferenceComparison):
+    access.require(body.paper_id)
     items = comparison_service.compare_references(body.paper_id, body.document_ids)
     if items is None:
         raise HTTPException(404, "当前论文中找不到所选参考文献，请刷新后重新选择。")
@@ -76,6 +79,7 @@ def retrieval_status(paper_id: int | None = None):
 
 @router.get("/{doc_id}")
 def get_document(doc_id: int):
+    access.resource("document", doc_id)
     document = document_service.get_document(doc_id)
     if document is None:
         raise HTTPException(status_code=404, detail="找不到该文档")
@@ -84,6 +88,7 @@ def get_document(doc_id: int):
 
 @router.get("/{doc_id}/outline")
 def get_document_outline(doc_id: int):
+    access.resource("document", doc_id)
     outline = document_service.get_document_outline(doc_id)
     if outline is None:
         raise HTTPException(status_code=404, detail="找不到该文档")
@@ -92,6 +97,7 @@ def get_document_outline(doc_id: int):
 
 @router.get("/{doc_id}/chunks")
 def get_document_chunks(doc_id: int, filters: Annotated[SectionFilters, Query()]):
+    access.resource("document", doc_id)
     items = document_service.read_document_section(doc_id, **filters.model_dump())
     if items is None:
         raise HTTPException(status_code=404, detail="找不到该文档或指定片段")
@@ -100,6 +106,7 @@ def get_document_chunks(doc_id: int, filters: Annotated[SectionFilters, Query()]
 
 @router.delete("/{doc_id}")
 def delete_document(doc_id: int):
+    access.resource("document", doc_id, "owner")
     deleted_id = document_service.delete_document(doc_id)
     if deleted_id is None:
         raise HTTPException(status_code=404, detail="找不到该文档")
@@ -117,6 +124,7 @@ def literature(search: LiteratureQuery):
 
 @router.post("/literature/import")
 def import_literature(body: LiteratureImport):
+    access.require(body.paper_id, "editor")
     if not body.approved:
         raise HTTPException(403, "请先确认导入文献")
     try:
@@ -129,6 +137,7 @@ def import_literature(body: LiteratureImport):
 
 @router.post("/literature/jobs", status_code=202)
 def submit_imports(body: ImportBatch):
+    access.require(body.paper_id, "editor")
     if not body.approved:
         raise HTTPException(403, "请先确认导入文献")
     try:

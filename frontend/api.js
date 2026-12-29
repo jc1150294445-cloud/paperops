@@ -3,24 +3,61 @@ import { UserError } from "./ui.js";
 export const backend = localStorage.getItem("paperops.backend") ||
   (location.pathname.startsWith("/console/") ? location.origin : "http://127.0.0.1:8000");
 
+
+const sessionKey = "paperops.session:" + backend;
+let token = sessionStorage.getItem(sessionKey);
+export let profile;
+
+export function storeSession(value) {
+  token = value;
+  sessionStorage.setItem(sessionKey, value);
+}
+
+export function clearSession() {
+  token = null;
+  sessionStorage.removeItem(sessionKey);
+  location.reload();
+}
+
+export function role(pid) {
+  return profile?.admin ? "admin" : profile?.roles[pid] || "none";
+}
+
+export function editable(pid) {
+  return ["admin", "owner", "editor"].includes(role(pid));
+}
+
+export function manages(pid) {
+  return ["admin", "owner"].includes(role(pid));
+}
+
+export async function loadProfile() {
+  profile = await api("/auth/me");
+  return profile;
+}
+
+export function hasSession() { return Boolean(token); }
+function authHeader() { return token ? {Authorization: "Bearer " + token} : {}; }
+
 export async function api(path, { method = "GET", body, filters = {} } = {}) {
   const url = new URL(backend + path);
   for (const [key, value] of Object.entries(filters)) {
     if (value !== "" && value != null) url.searchParams.set(key, value);
   }
   const id = crypto.randomUUID();
-  const headers = { "X-Request-ID": id };
+  const headers = { "X-Request-ID": id, ...authHeader() };
   if (body instanceof Blob) headers["Content-Type"] = "application/octet-stream";
   else if (body !== undefined) headers["Content-Type"] = "application/json";
   let response;
   try {
     response = await fetch(url, {
-      method, headers, body: body instanceof Blob ? body : JSON.stringify(body),
+      method, headers, redirect:"error", cache:"no-store", body: body instanceof Blob ? body : JSON.stringify(body),
       signal: AbortSignal.timeout(path === "/agent/chat" ? 600000 : path === "/documents/literature/import" ? 120000 : 30000),
     });
   } catch {
     throw new UserError(`无法获得 ${path} 的响应，请检查后端地址、网络和跨域设置。X-Request-ID: ${id}`);
   }
+  if (response.status === 401 && token && path !== "/auth/login") clearSession();
   const requestId = response.headers.get("X-Request-ID") || id;
   const data = await response.json().catch(() => null);
   if (!response.ok || data === null) {
@@ -31,7 +68,7 @@ export async function api(path, { method = "GET", body, filters = {} } = {}) {
       503: "服务暂时不可用，请检查后端配置。",
     };
     let detail = hints[response.status] || "请求失败，请稍后重试。";
-    if ([404, 409, 413, 422, 503].includes(response.status) && typeof data?.detail === "string") {
+    if ([401, 403, 404, 409, 413, 422, 429, 503].includes(response.status) && typeof data?.detail === "string") {
       detail = data.detail;
     } else if (Array.isArray(data?.detail)) {
       detail += " " + data.detail.map(issue => issue.loc?.slice(1).join(".")).join("、");
@@ -47,12 +84,14 @@ export async function streamApi(path, body, onEvent) {
   let reader;
   try {
     const response = await fetch(backend + path, {
-      method: "POST", body: JSON.stringify(body), signal: AbortSignal.timeout(600000),
-      headers: { "Content-Type": "application/json", Accept: "text/event-stream", "X-Request-ID": requestId },
+      method: "POST", redirect:"error", body: JSON.stringify(body), signal: AbortSignal.timeout(600000),
+      headers: { ...authHeader(), "Content-Type": "application/json", Accept: "text/event-stream", "X-Request-ID": requestId },
     });
+    if (response.status === 401) clearSession();
     requestId = response.headers.get("X-Request-ID") || requestId;
     if (!response.ok || !response.headers.get("Content-Type")?.startsWith("text/event-stream")) {
       const message = {
+        403: "当前项目需要编辑权限才能使用 Agent",
         404: "后端未提供流式对话，请检查后端地址或重启后端。",
         422: "请检查消息内容后重试。",
         503: "模型服务暂时不可用，请稍后重试。",

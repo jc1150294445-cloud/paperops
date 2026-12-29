@@ -1,4 +1,4 @@
-import { api, backend, streamApi } from "./api.js";
+import { api, backend, streamApi, profile } from "./api.js";
 import { $, escape, icon, json, plane, showError, empty, isDeveloper, metricTags, notify } from "./ui.js";
 
 const history = new Map();
@@ -318,7 +318,7 @@ function welcome(paper, experiments) {
 }
 
 function storageKey(key) {
-  return `paperops.conversation:${backend}:${key || "all"}`;
+  return `paperops.conversation:${backend}:${profile.id}:${key || "all"}`;
 }
 
 function thread(key) {

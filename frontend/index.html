@@ -8,9 +8,35 @@
   <link rel="stylesheet" href="insights.css">
   <link rel="stylesheet" href="workflow.css">
   <link rel="stylesheet" href="graph.css">
-  <script type="module" src="app.js"></script>
+  <link rel="stylesheet" href="account.css">
+  <script type="module" src="login.js"></script>
 </head>
-<body>
+<body class="locked">
+  <section id="sign-in">
+    <div class="login-card">
+      <div class="brand"><span class="logo" aria-hidden="true"><i></i><i></i><i></i></span>PaperOps</div>
+      <h1>登录科研工作台</h1>
+      <p>访问你参与的项目、文献与实验记录。</p>
+      <form id="login-form" method="post">
+        <label>用户名<input name="username" autocomplete="username" maxlength="48" required></label>
+        <label>密码<input name="password" type="password" autocomplete="current-password" maxlength="128" required></label>
+        <button class="primary" disabled>登录</button>
+      </form>
+      <div id="login-note" role="status">正在检查服务…</div>
+      <div id="first-account" hidden>首次使用时，请在项目根目录的本机终端执行以下命令，按提示创建管理员，然后刷新本页。
+        <code>.\.venv\Scripts\python.exe -m app.bootstrap_admin</code>
+      </div>
+      <div class="login-endpoint">登录到 <span id="login-host"></span><button id="login-local">恢复默认</button></div>
+    </div>
+  </section>
+  <dialog id="account-panel" aria-label="账号与项目权限">
+    <div class="panel-head"><h2>账号与项目权限</h2><button class="outline" id="close-account">关闭</button></div>
+    <div class="account-body">
+      <div class="row"><strong id="account-name"></strong><button id="logout" class="outline">退出登录</button></div>
+      <div id="account-feedback" role="status"></div>
+      <div id="account-content"></div>
+    </div>
+  </dialog>
   <header>
     <div class="container toolbar">
       <div class="brand"><span class="logo" aria-hidden="true"><i></i><i></i><i></i></span>PaperOps</div>
@@ -18,6 +44,7 @@
         <select id="paper" aria-label="全局论文"><option value="">全部论文</option></select>
       </label>
       <button id="connection" title="设置" aria-label="设置"><span id="health" role="status">连接中</span><span class="dev-only" id="address"></span><span data-icon="settings"></span></button>
+      <button id="account" class="outline" title="账号与项目权限">账号</button>
       <button id="refresh" class="outline"><span data-icon="refresh"></span>刷新</button>
     </div>
     <nav class="container" aria-label="主导航">

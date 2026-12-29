@@ -39,6 +39,7 @@ def mode(requested="auto"):
 
 
 def status(paper_id=None):
+    from app.services.access import projects
     if paper_id is not None and not is_int32(paper_id):
         return None
     current = mode()
@@ -49,8 +50,9 @@ def status(paper_id=None):
             cursor.execute("""
                 SELECT count(*) AS total,
                        count(*) FILTER (WHERE embedding IS NOT NULL AND embedding_model=%s) AS indexed
-                FROM document_chunks WHERE %s::integer IS NULL OR paper_id=%s
-            """, (semantic.MODEL, paper_id, paper_id))
+                FROM document_chunks WHERE (%s::integer IS NULL OR paper_id=%s)
+                AND (%s::integer[] IS NULL OR paper_id=ANY(%s))
+            """, (semantic.MODEL, paper_id, paper_id, projects(), projects()))
             info.update(cursor.fetchone())
     return info
 
@@ -118,6 +120,7 @@ def start():
 
 
 def nearest(cursor, vector, paper_id, doc_type, document_id=None):
+    from app.services.access import projects
     if any(x is not None and not is_int32(x) for x in (paper_id, document_id)):
         return []
     # 对已限定的项目和类型精确计算余弦距离，避免近似索引后过滤漏掉小项目。
@@ -129,9 +132,10 @@ def nearest(cursor, vector, paper_id, doc_type, document_id=None):
           AND (%s::integer IS NULL OR c.paper_id=%s)
           AND (%s::text IS NULL OR d.doc_type=%s)
           AND (%s::integer IS NULL OR d.id=%s)
+          AND (%s::integer[] IS NULL OR c.paper_id=ANY(%s))
         ORDER BY distance, c.document_id, c.chunk_index LIMIT %s
     """, (_literal(vector), semantic.MODEL, paper_id, paper_id, doc_type, doc_type,
-          document_id, document_id, DEPTH))
+          document_id, document_id, projects(), projects(), DEPTH))
     return cursor.fetchall()
 
 

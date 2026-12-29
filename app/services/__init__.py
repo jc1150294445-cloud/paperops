@@ -43,8 +43,13 @@ def write_transaction(connection=None):
 
 
 def filtered_query(query, filters):
+    from app.services.access import projects
     conditions = []
     values = []
+    allowed = projects()
+    if allowed is not None:
+        conditions.append(sql.SQL("paper_id = ANY(%s::integer[])"))
+        values.append(allowed)
     for column, value in filters.items():
         if value is not None:
             conditions.append(sql.SQL("{} = %s").format(sql.Identifier(column)))

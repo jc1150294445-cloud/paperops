@@ -16,7 +16,8 @@ from app.mcp_server import build_server
 
 def test_stdio(client):
     assert DB_CONFIG["dbname"] == "paperops_test"
-    env = {"PYTHON_DOTENV_DISABLED": "1", "LLM_BASE_URL": "", "LLM_API_KEY": "",
+    env = {"PAPEROPS_MCP_TOKEN": client.headers["Authorization"].split()[1],
+           "PYTHON_DOTENV_DISABLED": "1", "LLM_BASE_URL": "", "LLM_API_KEY": "",
            "PAPEROPS_REDIS": "0", "PYTHONIOENCODING": "utf-8",
            "DB_NAME": "paperops_test", "DB_PASSWORD": DB_CONFIG["password"],
            "DB_HOST": DB_CONFIG["host"], "DB_PORT": str(DB_CONFIG["port"]), "DB_USER": DB_CONFIG["user"]}

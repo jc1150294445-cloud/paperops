@@ -1,0 +1,45 @@
+body.locked > :not(#sign-in), body:not(.locked) #sign-in { display: none !important; }
+#sign-in {
+  display: grid; place-items: center; min-height: 100dvh; padding: 22px;
+  background: radial-gradient(ellipse at 18% 22%, #e8e4ff 0, transparent 49%),
+    radial-gradient(ellipse at 89% 80%, #e2f3fa 0, transparent 48%), #f9f9fd;
+}
+.login-card {
+  width: min(432px, 100%); min-width: 0; padding: clamp(24px,5vw,42px);
+  background: white; border: 1px solid var(--line); border-radius: 22px;
+  box-shadow: 0 16px 55px #38306210;
+}
+.login-card h1 { font-size: 23px; margin: 35px 0 4px; }
+.login-card p, .login-endpoint, .account-body p { font-size: 13px; color: #676c83; }
+#login-form, #login-form label { display: grid; gap: 8px; font-weight: 600; }
+#login-form { margin-top: 26px; gap: 18px; }
+#login-form[hidden] { display: none; }
+#login-form button { margin-top: 4px; min-height: 44px; }
+#login-note, #account-feedback { color: #a13752; overflow-wrap: anywhere; font-size: 13px; }
+#account-feedback.success { color: #116650; }
+#login-note:not(:empty), #account-feedback:not(:empty) { margin-top: 14px; }
+#first-account { background: #f6f5fe; padding: 16px; margin-top: 20px; border-radius: 12px; }
+#first-account code { display: block; overflow-wrap: anywhere; margin-top: 10px; }
+.login-endpoint { margin-top: 28px; display: flex; gap: 6px; font-size: 12px; flex-wrap: wrap; overflow-wrap: anywhere; }
+#login-local { color: var(--accent); padding: 0; }
+#account { color: var(--accent); font-size: 13px; max-width: 220px; overflow: hidden; }
+#account-panel { width: min(665px,94vw); }
+.account-body { padding: 15px 23px 25px; overflow-wrap: anywhere; }
+.account-body h3 { font-size: 16px; margin: 0 0 5px; }
+.account-body section, .account-body details { padding-top: 17px; margin-top: 17px; border-top: 1px solid var(--line); }
+.account-body summary { font-weight: 600; }
+.account-body form, .ac-line { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 13px; margin-top: 12px; }
+.account-body form input { flex: 1 0 130px; max-width: 100%; }
+.ac-line { margin-top: 0; padding: 7px 0; }
+.ac-line strong { margin-right: auto; min-width: 0; }
+.ac-line form { margin: 0; }
+.ac-line button, .ac-line select { padding: 5px 8px; }
+.ac-scroll { margin-top: 12px; max-height: 200px; overflow-y: auto; }
+.read-only :is(#csv-open, #add-document, #add-reference, [data-form="task"], [data-form="experiment"],
+  [data-form="bundle"], #flow-create, [data-flow-action], #note-form, [data-note], .gx-form,
+  .gx-stop, [data-review], #kg-ask, #composer, .prompts, [data-retry]),
+.no-manage [data-forget] { display: none !important; }
+.read-only #work .reply { max-width: 100%; }
+.read-only #work::before { content: "请先选择一个有编辑权限的项目，再使用 Agent。"; color: var(--muted); grid-column: 1 / -1; }
+@media(max-width: 1060px) { .toolbar { flex-wrap: wrap; padding-block: 10px; } }
+@media(max-width: 700px) { #account { order: 5; max-width: 100%; } .login-card { padding: 24px; } }

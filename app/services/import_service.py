@@ -24,14 +24,16 @@ def enqueue(paper_id, dois):
 
 
 def recent(paper_id=None):
+    from app.services.access import projects
     if paper_id is not None and not is_int32(paper_id):
         return []
     with write_transaction() as conn, conn.cursor() as cur:
         cur.execute("""
             SELECT id, paper_id, doi, status, attempts, detail, created_at
-            FROM import_jobs WHERE %s::integer IS NULL OR paper_id=%s
+            FROM import_jobs WHERE (%s::integer IS NULL OR paper_id=%s)
+              AND (%s::integer[] IS NULL OR paper_id=ANY(%s))
             ORDER BY (status IN ('queued','running')) DESC, id DESC LIMIT 50
-        """, (paper_id, paper_id))
+        """, (paper_id, paper_id, projects(), projects()))
         return cur.fetchall()
 
 

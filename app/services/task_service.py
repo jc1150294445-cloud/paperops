@@ -5,6 +5,7 @@ from psycopg2 import errors, sql
 from app.core.db import connect_db, timestamp
 from app.schemas.task import TaskCreate, TaskUpdate
 from app.services import (
+    access,
     PaperNotFoundError,
     ExperimentNotFoundError,
     check_experiment_id_range,
@@ -29,11 +30,22 @@ def serialize_task(row):
     return row
 
 
+def check_binding(cur, paper_id, experiment_id):
+    if experiment_id is not None:
+        cur.execute("SELECT paper_id FROM experiment_logs WHERE id=%s FOR SHARE", (experiment_id,))
+        record = cur.fetchone()
+        if not record or record["paper_id"] != paper_id:
+            raise ExperimentNotFoundError
+
+
 def create_task(task: TaskCreate, *, connection=None):
     check_paper_id_range(task.paper_id)
     check_experiment_id_range(task.experiment_id)
     try:
         with write_transaction(connection) as conn, conn.cursor() as cursor:
+            if access.projects() is not None:
+                access.require(task.paper_id, "editor")
+            check_binding(cursor, task.paper_id, task.experiment_id)
             # 创建任务，由数据库填入默认待办状态。
             cursor.execute(
                 """
@@ -110,6 +122,16 @@ def update_task(task_id: int, task: TaskUpdate, *, connection=None, expected_ver
         params.append(expected_version)
     try:
         with write_transaction(connection) as conn, conn.cursor() as cursor:
+            cursor.execute("SELECT paper_id,experiment_id FROM tasks WHERE id=%s FOR UPDATE", (task_id,))
+            prior = cursor.fetchone()
+            if not prior:
+                return None
+            target = changes.get("paper_id", prior["paper_id"])
+            if access.projects() is not None:
+                access.require(prior["paper_id"], "editor")
+                if target != prior["paper_id"]:
+                    raise access.Forbidden
+            check_binding(cursor, target, changes.get("experiment_id", prior["experiment_id"]))
             # 局部更新任务并返回更新后的记录。
             # 比较版本和写入在同一条 SQL 中完成，避免先查后改的竞争窗口。
             cursor.execute(query + sql.SQL(" RETURNING *"), params)

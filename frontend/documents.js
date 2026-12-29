@@ -1,4 +1,4 @@
-import { api } from "./api.js";
+import { api, manages } from "./api.js";
 import { createDocument, removeRecord } from "./forms.js";
 import { $, icon, escape, empty, showError, isDeveloper } from "./ui.js";
 
@@ -24,7 +24,7 @@ function documentRow(doc, paper) {
         <span>${doc.chunk_count} 个片段</span></div>` : ""}
       <button class="doc-title open-outline" data-doc="${doc.id}">${doc.sections.length} 个章节 · 查看大纲 ${icon("arrow")}</button>
     </div>
-    <button class="danger" data-remove-doc="${doc.id}" aria-label="删除文档" title="删除文档">${icon("trash")}</button>
+    <button ${manages(doc.paper_id) ? "" : "hidden"} class="danger" data-remove-doc="${doc.id}" aria-label="删除文档" title="删除文档">${icon("trash")}</button>
   </div>`;
 }
 

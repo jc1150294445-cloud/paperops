@@ -11,6 +11,7 @@ os.environ.update(DB_NAME="paperops_test", LLM_BASE_URL="", LLM_API_KEY="")
 
 from app.core import config, db
 from app.main import app
+from app.services import auth_service, write_transaction
 
 
 TEST_DB_NAME = "paperops_test"
@@ -65,7 +66,7 @@ def reset_test_tables(test_database):
         with closing(db.connect_db()) as conn, conn.cursor() as cursor:
             require_test_connection(conn)
             cursor.execute("""
-                TRUNCATE TABLE graph_relations, graph_extractions, graph_builds, research_flows, project_memories, import_jobs, document_chunks, paper_documents, agent_pending_actions,
+                TRUNCATE TABLE project_members, account_sessions, account_users, graph_relations, graph_extractions, graph_builds, research_flows, project_memories, import_jobs, document_chunks, paper_documents, agent_pending_actions,
                                agent_runs, experiment_logs, tasks, papers
                 RESTART IDENTITY
             """)
@@ -78,4 +79,9 @@ def reset_test_tables(test_database):
 @pytest.fixture
 def client(reset_test_tables):
     with TestClient(app) as client:
+        with write_transaction() as conn, conn.cursor() as cur:
+            cur.execute("INSERT INTO account_users(username,password_hash,admin) VALUES (%s,%s,true) RETURNING id",
+                        ("fixture_admin", "disabled"))
+            token = auth_service.issue(cur, cur.fetchone()["id"])["access_token"]
+        client.headers["Authorization"] = "Bearer " + token
         yield client

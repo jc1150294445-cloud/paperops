@@ -4,7 +4,7 @@ import psycopg2
 from psycopg2.extras import Json
 
 from app.core.db import connect_db, timestamp
-from app.services import ExperimentNotFoundError, PaperNotFoundError, is_int32, write_transaction
+from app.services import access, ExperimentNotFoundError, PaperNotFoundError, is_int32, write_transaction
 
 
 class ActionAlreadyDecidedError(Exception):
@@ -22,14 +22,14 @@ def save_run(record, pending_actions):
             INSERT INTO agent_runs (
                 request_id, user_message, final_answer, status, model, steps_used,
                 prompt_tokens, completion_tokens, total_tokens, duration_ms,
-                tool_trace, error_message, created_at, conversation_id, context_paper_id, context_meta
+                tool_trace, error_message, created_at, conversation_id, context_paper_id, context_meta, actor_id
             ) VALUES (
                 %(request_id)s, %(user_message)s, %(final_answer)s, %(status)s, %(model)s,
                 %(steps_used)s, %(prompt_tokens)s, %(completion_tokens)s, %(total_tokens)s,
-                %(duration_ms)s, %(tool_trace)s, %(error_message)s, %(created_at)s,\n                %(conversation_id)s, %(context_paper_id)s, %(context_meta)s
+                %(duration_ms)s, %(tool_trace)s, %(error_message)s, %(created_at)s,\n                %(conversation_id)s, %(context_paper_id)s, %(context_meta)s, %(actor_id)s
             ) RETURNING id
         """, {
-            **record, "tool_trace": Json(record["tool_trace"]), "created_at": timestamp(),
+            **record, "actor_id": access.actor(), "tool_trace": Json(record["tool_trace"]), "created_at": timestamp(),
             "conversation_id": record.get("conversation_id"), "context_paper_id": record.get("context_paper_id"),
             "context_meta": Json(record.get("context_meta", {})),
         })
@@ -44,10 +44,20 @@ def save_run(record, pending_actions):
         return run_id, actions
 
 
+# An unassigned legacy run belongs only to the administrator. Private conversations stay private.
+VISIBLE = """(actor_id IS NOT DISTINCT FROM %s OR (%s AND actor_id IS NULL))
+             AND (%s::integer[] IS NULL OR context_paper_id=ANY(%s))"""
+
+
+def visibility():
+    ids = access.projects()
+    return access.actor(), ids is None, ids, ids
+
+
 def list_runs(limit: int):
     with closing(connect_db()) as conn, conn.cursor() as cursor:
         # 按运行编号倒序读取最近记录。
-        cursor.execute("SELECT * FROM agent_runs ORDER BY id DESC LIMIT %s", (limit,))
+        cursor.execute("SELECT * FROM agent_runs WHERE " + VISIBLE + " ORDER BY id DESC LIMIT %s", (*visibility(), limit))
         return cursor.fetchall()
 
 
@@ -56,7 +66,7 @@ def get_run(run_id: int):
         return None
     with closing(connect_db()) as conn, conn.cursor() as cursor:
         # 读取运行详情和与之关联的审批动作。
-        cursor.execute("SELECT * FROM agent_runs WHERE id = %s", (run_id,))
+        cursor.execute("SELECT * FROM agent_runs WHERE id = %s AND " + VISIBLE, (run_id, *visibility()))
         run = cursor.fetchone()
         if run is None:
             return None
@@ -71,10 +81,26 @@ def decide_action(action_id: int, approved: bool, execute):
         return None
     with write_transaction() as conn, conn.cursor() as cursor:
         # 锁住审批行，使业务写入和状态更新原子提交，并拒绝重复审批。
-        cursor.execute("SELECT * FROM agent_pending_actions WHERE id = %s FOR UPDATE", (action_id,))
+        cursor.execute("""
+            SELECT a.*,r.context_paper_id FROM agent_pending_actions a JOIN agent_runs r ON r.id=a.run_id
+            WHERE a.id=%s AND """ + VISIBLE + " FOR UPDATE OF a", (action_id, *visibility()))
         action = cursor.fetchone()
         if action is None:
             return None
+        pid = action.pop("context_paper_id")
+        if access.projects() is not None:
+            access.require(pid, "editor")
+            args = action["arguments"]
+            target = args.get("experiment", args)
+            if target.get("paper_id", pid) != pid:
+                raise access.Forbidden
+            if action["tool_name"] == "update_task":
+                task_id = args.get("task_id")
+                if type(task_id) is not int or not is_int32(task_id):
+                    raise access.NotVisible
+                cursor.execute("SELECT 1 FROM tasks WHERE id=%s AND paper_id=%s FOR UPDATE", (task_id,pid))
+                if not cursor.fetchone():
+                    raise access.NotVisible
         if action["status"] != "pending":
             raise ActionAlreadyDecidedError
 
@@ -109,10 +135,10 @@ def conversation_runs(conversation_id, paper_id, *, memory=False):
     with closing(connect_db()) as conn, conn.cursor() as cursor:
         cursor.execute("""
             SELECT * FROM agent_runs
-            WHERE conversation_id = %s AND context_paper_id IS NOT DISTINCT FROM %s
+            WHERE """ + VISIBLE + """ AND conversation_id = %s AND context_paper_id IS NOT DISTINCT FROM %s
               AND (NOT %s OR status = 'completed')
             ORDER BY id DESC LIMIT %s
-        """, (str(conversation_id), paper_id, memory, 4 if memory else 30))
+        """, (*visibility(), str(conversation_id), paper_id, memory, 4 if memory else 30))
         rows = cursor.fetchall()[::-1]
         if rows and not memory:
             cursor.execute("""

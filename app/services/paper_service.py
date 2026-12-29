@@ -4,7 +4,7 @@ from psycopg2 import errors, sql
 
 from app.core.db import connect_db, timestamp
 from app.schemas.paper import PaperCreate, PaperUpdate
-from app.services import PaperCodeConflictError, is_int32, update_assignments
+from app.services import access, PaperCodeConflictError, is_int32, update_assignments
 
 
 def create_paper(paper: PaperCreate):
@@ -20,6 +20,9 @@ def create_paper(paper: PaperCreate):
                  paper.current_version, paper.notes, timestamp()),
             )
             result = cursor.fetchone()
+            if access.projects() is not None:
+                cursor.execute("INSERT INTO project_members(paper_id,user_id,role) VALUES (%s,%s,'owner')",
+                               (result["id"], access.actor()))
             conn.commit()
             return result
     except errors.UniqueViolation as error:
@@ -29,7 +32,9 @@ def create_paper(paper: PaperCreate):
 def list_papers():
     with closing(connect_db()) as conn, conn.cursor() as cursor:
         # 按编号列出论文。
-        cursor.execute("SELECT * FROM papers ORDER BY id")
+        allowed = access.projects()
+        cursor.execute("SELECT * FROM papers WHERE %s::integer[] IS NULL OR id=ANY(%s) ORDER BY id",
+                       (allowed, allowed))
         return cursor.fetchall()
 
 

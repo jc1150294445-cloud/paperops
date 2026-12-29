@@ -1,4 +1,6 @@
 import logging
+
+from app.core.access_db import prepare_access
 from contextlib import closing
 from datetime import datetime
 
@@ -304,6 +306,7 @@ def init_db():
         cursor.execute("""
             CREATE INDEX IF NOT EXISTS project_memory_idx ON project_memories(paper_id, id DESC)
         """)
+        prepare_access(cursor)
         seed_empty_tables(cursor)
         ready = prepare_vector(cursor)
         conn.commit()

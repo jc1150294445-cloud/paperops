@@ -1,4 +1,4 @@
-import { api } from "./api.js";
+import { api, editable } from "./api.js";
 import { $, escape, icon, empty, mountain, showError } from "./ui.js";
 import { renderChart } from "./charts.js";
 import { typeName } from "./documents.js";
@@ -52,7 +52,7 @@ function home(state, paperName) {
     </div>`;
   $("#home-guide").onclick = () => $("#show-guide").click();
   renderChart($("#snapshot"), runs, state.paperId, true);
-  $("#up-next").innerHTML = todo.slice(0, 4).map(t => `<button class="next-row" data-edit-task="${t.id}">
+  $("#up-next").innerHTML = todo.slice(0, 4).map(t => `<button class="next-row" ${editable(t.paper_id) ? "" : "disabled"} data-edit-task="${t.id}">
     <span class="priority p${t.priority}">${icon("flag")} P${t.priority}</span>
     <span>${escape(t.title)}${!paper ? `<p>${escape(paperName(t.paper_id))}</p>` : ""}</span>
     <time class="${bucket(t)}">${escape(t.due_date || "未排期")}${bucket(t) === "overdue" ? " · 逾期" : ""}</time>

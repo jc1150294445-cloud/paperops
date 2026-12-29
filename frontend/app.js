@@ -1,4 +1,5 @@
-import { api, backend } from "./api.js";
+import { api, backend, profile, loadProfile, editable, manages } from "./api.js";
+import { setupAccount, showRole } from "./account.js";
 import { $, escape, initIcons, options, icon, mountain, experimentLabel, empty, showError, isDeveloper, metricTags } from "./ui.js";
 import { bucket, prioritize, exportPlan } from "./planner.js";
 import { editTask, editBackend, editPaper, addRecord, removeRecord } from "./forms.js";
@@ -12,6 +13,7 @@ import { setupFlows } from "./workflow.js";
 import { setupDocuments } from "./documents.js";
 
 const state = { papers: [], experiments: [], tasks: [], paperId: "", view: "home" };
+setupAccount(state);
 const paperName = id => state.papers.find(item => item.id === id)?.code || "未关联论文";
 const matchesPaper = item => !state.paperId || String(item.paper_id) === state.paperId;
 const experimentFilters = $("#research-filters");
@@ -22,7 +24,7 @@ const loadInsights = setupInsights(state, refresh, prepareReview, paperName);
 const loadJournal = setupWorkspace(state, refresh);
 const loadGraph = setupGraph(state, prepareGraph);
 const loadFlows = setupFlows(state, refresh);
-const selectionKey = `paperops.activePaper:${backend}`;
+const selectionKey = `paperops.activePaper:${backend}:${profile.id}`;
 let initialized = false;
 let revision = 0;
 
@@ -55,7 +57,7 @@ function experimentRow(item, manage = false) {
     </summary><div class="setup">实验 #${item.id} · ${escape(item.created_at)}
       <p>实验设置　${escape(item.setup_summary)}</p>
       <a href="#tasks" data-related="${item.id}">查看关联任务 ${icon("arrow")}</a></div></details>
-    ${manage ? `<button class="danger" data-delete-experiment="${item.id}" title="删除实验" aria-label="删除实验">${icon("trash")}</button>` : ""}
+    ${manage && manages(item.paper_id) ? `<button class="danger" data-delete-experiment="${item.id}" title="删除实验" aria-label="删除实验">${icon("trash")}</button>` : ""}
   </div>`;
 }
 
@@ -66,16 +68,16 @@ function taskRow(task, manage = false) {
   const link = bound ? `${experiment?.run_code || "实验"} #${task.experiment_id}` : "未关联实验";
   const dateLabel = { overdue: "逾期 ", today: "今天到期", week: "即将到期 " }[bucket(task)] || "";
   return `<div data-version="${task.version}" class="task-row ${done ? "done" : ""}">
-    <label><input type="checkbox" data-toggle="${task.id}" ${done ? "checked" : ""}>
+    <label><input type="checkbox" data-toggle="${task.id}" ${editable(task.paper_id) ? "" : "disabled"} ${done ? "checked" : ""}>
       <span>${escape(task.title)}</span></label>
     <span class="badge ${bound ? "linked" : ""}" title="experiment_id: ${task.experiment_id ?? "null"}">${icon(bound ? "link" : "unlink")}${escape(link)}</span>
-    <button class="deadline ${bucket(task)}" data-edit-task="${task.id}" title="编辑任务与截止日期">
+    <button class="deadline ${bucket(task)}" data-edit-task="${task.id}" ${editable(task.paper_id) ? "" : "disabled"} title="编辑任务与截止日期">
       ${icon("edit")}${dateLabel}${bucket(task) === "today" ? "" : escape(task.due_date || "排期")}
     </button>
     <span class="priority p${task.priority}" title="优先级 ${task.priority}">${icon("flag")} P${task.priority}</span>
     ${manage ? `<div class="actions">
-      ${bound ? `<button data-unlink="${task.id}">${icon("unlink")}解除关联</button>` : ""}
-      <button class="danger" data-delete-task="${task.id}" title="删除任务" aria-label="删除任务">${icon("trash")}</button>
+      ${bound && editable(task.paper_id) ? `<button data-unlink="${task.id}">${icon("unlink")}解除关联</button>` : ""}
+      <button ${manages(task.paper_id) ? "" : "hidden"} class="danger" data-delete-task="${task.id}" title="删除任务" aria-label="删除任务">${icon("trash")}</button>
     </div><div class="task-meta">${escape([paperName(task.paper_id), task.task_type, task.source_ref, task.content].filter(Boolean).join(" · "))}</div>` : ""}
   </div>`;
 }
@@ -110,7 +112,7 @@ function renderPapers() {
     <div><strong>${escape(paper.code)}</strong><p>${escape(paper.title)}</p></div>
     <div class="tags"><span class="badge">${escape(paper.target_tier)}</span>
     <span class="badge">${escape(paper.current_version)}</span><span class="badge phase">${escape(paper.status)}</span></div>
-    <button data-edit="${paper.id}">${icon("edit")}编辑</button></div>`).join("") || empty("暂无论文");
+    <button ${editable(paper.id) ? "" : "hidden"} data-edit="${paper.id}">${icon("edit")}编辑</button></div>`).join("") || empty("暂无论文");
 }
 
 function updateExperimentOptions() {
@@ -121,6 +123,7 @@ function updateExperimentOptions() {
 function selectPaper(value) {
   if (value !== state.paperId) activePeriod = "all";
   state.paperId = value;
+  showRole(value);
   for (const select of [$("#paper"), taskFilters.elements.paper_id, experimentFilters.elements.paper_id]) {
     select.innerHTML = options(state.papers, value, "全部论文");
   }
@@ -210,7 +213,7 @@ async function refresh(selected, keepAudit = false) {
   $("#alerts").replaceChildren();
   const health = $("#health");
   try {
-    await api("/health");
+    await Promise.all([api("/health"), loadProfile()]);
     if (version !== revision) return;
     health.className = "online";
     health.textContent = "后端在线";

@@ -1,6 +1,7 @@
 from fastapi import APIRouter, HTTPException, Query
 
 from app.schemas.task import TaskCreate, TaskUpdate
+from app.services import access
 from app.services import ExperimentNotFoundError, PaperNotFoundError, task_service
 
 
@@ -9,6 +10,7 @@ router = APIRouter(prefix="/tasks", tags=["tasks"])
 
 @router.post("", status_code=201)
 def create_task(task: TaskCreate):
+    access.require(task.paper_id, "editor")
     try:
         # 交给任务服务创建记录和论文关联。
         return task_service.create_task(task)
@@ -33,6 +35,7 @@ def list_tasks(
 
 @router.get("/{task_id}")
 def get_task(task_id: int):
+    access.resource("task", task_id)
     # 通过任务服务读取一条任务。
     task = task_service.get_task(task_id)
     if task is None:
@@ -44,6 +47,7 @@ def get_task(task_id: int):
 def update_task(
     task_id: int, task: TaskUpdate, expected_version: int | None = Query(None, ge=1, le=2**31 - 1),
 ):
+    access.resource("task", task_id, "editor")
     try:
         # 将校验后的补丁交给任务服务。
         result = task_service.update_task(task_id, task, expected_version=expected_version)
@@ -60,6 +64,7 @@ def update_task(
 
 @router.delete("/{task_id}")
 def delete_task(task_id: int):
+    access.resource("task", task_id, "owner")
     # 删除指定任务，将缺失结果映射到 404。
     deleted_id = task_service.delete_task(task_id)
     if deleted_id is None:

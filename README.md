@@ -6,6 +6,37 @@ PaperOps 将审稿意见、论文原文、实验依据和修订任务放在同�
 
 [知识图谱截图](docs/graph.png) · [科研工作流截图](docs/workflow.png) · [项目总览截图](docs/overview.png) · [文献矩阵截图](docs/matrix.png) · [实验对比截图](docs/runs.png)（均使用隔离库的演示数据）
 
+## 首次登录与课题组协作
+
+首次升级在项目根目录使用本机交互式 PowerShell。先停止旧服务。以下初始化命令会在当前配置的 PostgreSQL 数据库内执行建表、兼容升级与原有的空表初始化，并提示输入首个管理员的用户名和密码。用户名为 3–48 个字母、数字、点、短横线或下划线，统一转成小写。密码为 12–128 个字符，不要放在命令行参数中。没有默认密码或公开注册入口。
+
+```powershell
+uv pip install --python .venv\Scripts\python.exe -r requirements.txt
+.\.venv\Scripts\python.exe -m app.bootstrap_admin
+.\.venv\Scripts\python.exe run.py
+```
+
+打开 [PaperOps](http://127.0.0.1:8000/console/)，核对登录页显示的服务地址，再登录。以后只需启动 `run.py`。旧项目及未归属项目的任务初始仅管理员可见，旧的无主 Agent 运行记录归首位管理员。管理员应妥善保管密码，没有在线自助找回功能。
+
+[登录页](docs/login.png) · [成员管理](docs/members.png)（使用临时测试账号）
+
+**两人协作演示**　管理员点右上角账号，在「系统账号」创建一名同学的账号。选择项目后在同一面板按用户名授予「只读」。在另一浏览器窗口使用该账号登录，核对文档与图谱范围。把角色改为「编辑」，同学刷新后可录入实验并使用 Agent。移除成员后，原令牌在下一次请求时就失去该项目的访问权限。创建账号和授予已有项目权限是两个独立步骤。
+
+| 角色 | 权限 |
+| --- | --- |
+| 系统管理员 | 管理账号、停用、重置密码、任命项目负责人，管理所有项目 |
+| 项目负责人 | 编辑、删除项目记录，为项目添加或移除编辑与只读成员 |
+| 编辑 | 录入或更新记录，导入文档，使用 Agent，操作工作流与自动构图 |
+| 只读 | 浏览授权项目、检索文档、查看图谱与周报 |
+
+所有登录用户均可创建自己的项目，普通创建者自动成为该项目负责人。多个项目可以授予不同角色。普通成员需明确选中有编辑权限的项目才能对话或新建任务。项目记忆、构图授权与科研工作流按项目共享，个人对话、运行记录与审批按账号和项目隔离。管理员也不能代替他人审批。已派发的后台工作属于项目，停用发起账号不会自动中止这些项目任务。
+
+**接口认证**　`POST /auth/login` 接收 JSON 字段 `username` 和 `password`，返回 `access_token`。在 Swagger 的 Authorize 中输入该令牌，或以 `Authorization: Bearer <token>` 请求业务接口，SSE 同样需要。未登录或过期返回 401，项目内角色不足返回 403，无权访问的记录返回 404，列表只展示已授权的项目。未知项目筛选不返回其他项目数据。开发者视图不授予额外权限。
+
+- `GET /auth/me` 返回当前账号和项目角色。登录使用 8 小时 JWT，服务端检查签名、受众、签发方、有效期及会话记录，每个请求重新读取角色。控制台按后端地址把令牌放在标签页的 sessionStorage 中。退出调用 `POST /auth/logout` 撤销当前会话。修改自己的密码、管理员重置密码或停用账号都会撤销该账号全部会话。
+- `GET/POST /auth/users` 和 `PATCH /auth/users/{user_id}` 限系统管理员，`POST /auth/password` 需要当前密码。项目成员使用 `GET/PUT /papers/{paper_id}/members` 与 `DELETE /papers/{paper_id}/members/{user_id}`。
+- 权限由应用层执行，运行服务的数据库账号、JWT 签名密钥所在的数据库和备份需要由可信管理员控制。请勿向普通成员分发数据库连接权限。跨机器使用前需要 HTTPS、受限的前端来源、数据库保护与独立的登录限流。当前进程内的失败限流只适用于本地服务。
+
 ## 科研项目知识图谱
 
 启动后打开[知识图谱](http://127.0.0.1:8000/console/#graph)，在顶部选择一篇论文。图谱默认聚焦关联最多的实验。「项目中心」可以回到论文，查看收录的文档、实验、任务和科研工作流。
@@ -142,7 +173,7 @@ $env:PAPEROPS_MODEL_DIR = 'E:\AI-Tools\Models\paperops-v1'
 .\.venv\Scripts\python.exe run.py
 ```
 
-3. 打开 [论文文档](http://127.0.0.1:8000/console/#documents)，在设置中开启开发者视图，刷新查看已索引片段数。后台每批处理 8 个新旧片段，正文或章节变更后自动重算。索引补齐前，自动模式仍可使用关键词。可用 `GET /documents/retrieval/status` 查看全库进度，也可传 `paper_id`。
+3. 打开 [论文文档](http://127.0.0.1:8000/console/#documents)，在设置中开启开发者视图，刷新查看已索引片段数。后台每批处理 8 个新旧片段，正文或章节变更后自动重算。索引补齐前，自动模式仍可使用关键词。可用 `GET /documents/retrieval/status` 查看有权访问的项目进度，也可传 `paper_id`。
 4. 对同一个问题切换检索方式，比较排在首位的原文和章节。接口 `POST /documents/search` 的可选 `strategy` 支持 `auto`（默认）、`keyword`、`vector`、`hybrid`、`rerank`。仅向量用于诊断，可能返回不相关的近邻。不同方式的分数不可直接比较，也不代表答案的可信概率。
 
 缺少扩展或 E5 时自动回退关键词。BGE 不可用时保留混合召回。模型推理失败后冷却 30 秒再尝试。可在启动前设置 `PAPEROPS_VECTOR=0` 关闭向量路径，或设置 `PAPEROPS_RERANK=0` 仅关闭精排。
@@ -282,7 +313,7 @@ R72,模拟对照,教学数据,2.1,86%
 
 ## 将项目作为只读 MCP 工具使用
 
-使用已经初始化过的项目数据库，更新 requirements.txt 依赖。以下是支持 mcpServers 的客户端配置示例。把最后的 1 替换成目标项目的实际 paper_id，数据库配置由本地应用读取。MCP 通过标准输入输出工作，无需启动 HTTP 服务或开放端口。
+使用已经初始化过的项目数据库，更新 requirements.txt 依赖。以下是支持 mcpServers 的客户端配置示例。把最后的 1 替换成目标项目的实际 paper_id，数据库配置由本地应用读取。MCP 通过标准输入输出工作。请先登录取得短期访问令牌，通过客户端的私密环境注入功能为 MCP 子进程设置 `PAPEROPS_MCP_TOKEN`（仅令牌值）。每次读取会验证令牌与成员身份，过期后需要重新登录并更新子进程环境。不要将令牌写入仓库或公开的客户端配置。
 
 ```json
 {
@@ -298,7 +329,7 @@ R72,模拟对照,教学数据,2.1,86%
 
 客户端若不支持 cwd，请从项目根目录启动，或在该服务器配置中设定 PYTHONPATH 为项目根目录。先通过 get_paper 确认范围，再向 research_evidence 提交 `{"question":"结合审稿意见分析 R61 南向问题"}`。工具返回预取证据与计划；无明确数据源时可能只有计划。可以继续用 list_paper_docs、search_paper_docs 和 read_document_section 补查上下文，或用 list_experiments、list_tasks 精确筛选。单次列表最多 50 项，按节精读最多 10 个片段，过长响应需缩小筛选范围。
 
-服务端只允许查看启动时指定的项目，调用方不能通过参数改项目。不会直接调用外部模型、联网搜索、创建审批或删除数据。客户端仍可能把工具结果发给其模型，请只连接可信客户端并核实论文保密要求。项目范围由启动参数决定，不能替代多用户身份验证。隔离环境下的协议测试见 [test_mcp.py](tests/test_mcp.py)。
+服务端只允许查看启动时指定的项目，调用方不能通过参数改项目。不会直接调用外部模型、联网搜索、创建审批或删除数据。客户端仍可能把工具结果发给其模型，请只连接可信客户端并核实论文保密要求。允许访问的项目必须同时满足启动参数和当前账号权限。隔离环境下的协议测试见 [test_mcp.py](tests/test_mcp.py)。
 
 ## 混合检索带来了什么变化？
 
@@ -362,6 +393,8 @@ flowchart LR
 例如，`POST /tasks` 经过 router 校验请求并调用 task service。服务通过 db 模块取得连接，执行 INSERT 并提交，再由 router 返回 HTTP 201。
 
 ## 启动
+
+第一次升级请先按上方「首次登录与课题组协作」初始化管理员。
 
 1. 确认 PostgreSQL 已启动，且 `task_manager` 数据库存在。检查项目根目录 `.env` 中的 `DB_PASSWORD`。
 2. 在 PyCharm 中打开本项目，将解释器设为 `.venv/Scripts/python.exe`，右键运行 `run.py`。也可以在项目根目录运行 `.\.venv\Scripts\python.exe run.py`。
@@ -467,18 +500,14 @@ flowchart LR
 | 你好 | direct | 不加载历史或业务证据 |
 
 - `POST /agent/chat` 与 `POST /agent/chat/stream` 可额外传入 `conversation_id`（客户端生成的 UUID）和 `paper_id`（可选）。仅传 `message` 保持原单轮流程。带上下文的 SSE 在工具执行前增加 `context` 事件。开发者视图记录计划路由，具体工具以实际轨迹为准。
-- `GET /agent/conversations/{conversation_id}?paper_id=1` 返回该论文最近 30 条记录与当前审批状态，按时间正序展示。不传论文编号只返回「全部论文」会话。点击新对话会轮换本地标识，数据库审计仍保留。此功能只适用于可信单用户环境，会话编号不提供身份认证。
+- `GET /agent/conversations/{conversation_id}?paper_id=1` 返回该论文最近 30 条记录与当前审批状态，按时间正序展示。不传论文编号只返回「全部论文」会话。点击新对话会轮换本地标识，数据库审计仍保留。仅返回当前账号仍有权限的记录，会话编号不作为身份凭据。
 - 模型最多接收最近 4 条成功对话中的有效历史，每轮截取问题 600 字、回答 1500 字。会话历史、用户问题和相关证据会发给配置的模型。实验快照限制 4000 字符，文档不重复缓存整段正文。
 - 本地规则判断是否预取、可用工具和证据复用。模糊需求由当前模型选择工具，未增加单独的路由模型调用。每轮通过 PostgreSQL 行标识与版本检查论文、实验、任务、文档的变化。任一变化会保守地使同范围旧证据失效，仍可沿用实验编号重新查询。复用仍有元数据查询成本，适合小规模本地数据。
 - 测试命令 `.\.venv\Scripts\pytest.exe tests/test_context.py -v`。规则只覆盖常见中文表达和 R 系列编号，不能保证所有指代都能自动识别。涉及多个实验时请写明编号。
 
 ## SSE 流式对话
 
-工作台发送 `POST /agent/chat/stream`，请求体与 `POST /agent/chat` 相同。可在 PowerShell 中验证事件流（正常使用会调用已配置的模型）。
-
-```powershell
-'{"message":"Check R61"}' | curl.exe -N -H "Content-Type: application/json" --data-binary "@-" http://127.0.0.1:8000/agent/chat/stream
-```
+工作台发送 `POST /agent/chat/stream`，请求体与 `POST /agent/chat` 相同。登录后可在「科研工作台」选定可编辑项目，通过浏览器开发者工具的网络面板查看 `chat/stream` 事件流。正常使用会调用已配置的模型，切勿分享含有认证请求头的网络记录。
 
 空白消息直接返回 HTTP 422。正常响应为 `text/event-stream`，每个事件包含 `event: 类型` 和 `data: JSON`，以空行结束。响应头携带 `X-Request-ID`。
 
@@ -489,7 +518,7 @@ flowchart LR
 
 ## 测试与离线评测
 
-预先准备本地 PostgreSQL 数据库 `paperops_test`。两个入口都禁用 dotenv，固定连接该库，不再通过维护库自动建库。用进程环境变量 `DB_HOST`、`DB_PORT`、`DB_USER` 指定本地连接（默认 localhost、5432、postgres），认证可用 PostgreSQL 的 pgpass 或进程变量 `DB_PASSWORD`。请勿把密码写入命令历史。测试账号需要在测试库中创建 schema 和表的权限。
+测试数据操作仅限 `paperops_test`。pytest 会通过 `postgres` 维护库检查并在必要时建库，离线评测使用已存在的测试库。隔离运行时预先设置 `$env:PYTHON_DOTENV_DISABLED="1"` 和 `$env:DB_NAME="paperops_test"`，测试后关闭该终端。用进程环境变量 `DB_HOST`、`DB_PORT`、`DB_USER` 指定本地连接（默认 localhost、5432、postgres），认证可用 PostgreSQL 的 pgpass 或进程变量 `DB_PASSWORD`。请勿把密码写入命令历史。测试账号需要在测试库中创建 schema 和表的权限。
 
 ```powershell
 uv pip install --python .venv\Scripts\python.exe -r requirements-dev.txt
@@ -530,7 +559,7 @@ uv pip install --python .\.venv\Scripts\python.exe -r requirements.txt
 - 后端用 DOI 在 OpenAlex 核对题录，只请求标记开放且匹配支持站点路径的 HTTPS PDF，拒绝重定向。最多尝试两个来源。可用版本可能为预印本，与出版版存在差异。无法取得或解析全文时不会用摘要代替。解析限制同上。
 - 打开「论文文档」按「参考文献」筛选，查看出版记录、原始 PDF 链接和片段，试搜 `masked language model`。系统保存提取文本与出处，不长期保存 PDF 文件。需要本地副本时打开全文链接另存。
 - 同一项目内按 DOI 忽略大小写去重，跨项目独立。下载和解析不占用数据库事务，文档、来源和片段一起提交。只有通过此入口导入的文献参与 DOI 去重。
-- 此版本面向本机单用户。确认字段代表用户在控制台做出的选择，不提供身份认证。不要将本地服务直接暴露到公网。
+- 导入需要项目编辑权限和本次操作确认。不要将本地服务直接暴露到公网。
 
 
 ### 混合检索与文献综述

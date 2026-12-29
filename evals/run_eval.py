@@ -20,7 +20,7 @@ if __name__ == "__main__":
 from app.agent import llm_client, orchestrator
 from app.core import config, db
 from app.main import app
-from app.services import PaperNotFoundError, task_service
+from app.services import PaperNotFoundError, task_service, auth_service, write_transaction
 from evals.cases import CASES, REPAIR, WRITE
 from evals.offline_model import OfflineModel
 
@@ -44,6 +44,11 @@ def sandbox():
                 with patch.dict(db.DB_CONFIG, options=f"-c search_path={schema}"), \
                         patch.object(llm_client, "OpenAI", side_effect=AssertionError("禁止联网")), \
                         patch.object(config, "AGENT_MAX_STEPS", 4), TestClient(app) as client:
+                    with write_transaction() as local, local.cursor() as cur:
+                        cur.execute("INSERT INTO account_users(username,password_hash,admin) VALUES (%s,%s,true) RETURNING id",
+                                    ("eval_admin", "disabled"))
+                        token = auth_service.issue(cur, cur.fetchone()["id"])["access_token"]
+                    client.headers["Authorization"] = "Bearer " + token
                     yield client
             finally:
                 cursor.execute(sql.SQL("DROP SCHEMA {} CASCADE").format(name))

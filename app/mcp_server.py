@@ -3,6 +3,7 @@ import argparse
 import asyncio
 import json
 import logging
+import os
 import re
 
 from mcp import types
@@ -14,7 +15,7 @@ from app.agent import tools
 from app.agent.context import Context
 from app.schemas.agent import ToolArguments
 from app.schemas.document import NonBlankText
-from app.services import is_int32
+from app.services import access, auth_service, is_int32
 
 
 class EvidenceRequest(ToolArguments):
@@ -74,6 +75,18 @@ def execute(paper_id, name, args):
     return {"plan": context.plan(), "evidence": results}
 
 
+def authorized_read(paper_id, name, arguments):
+    user = auth_service.authenticate(os.environ.get("PAPEROPS_MCP_TOKEN"))
+    if user is None:
+        raise tools.ToolInputError("请登录")
+    token = access.current.set(user)
+    try:
+        access.require(paper_id)
+        return execute(paper_id, name, arguments)
+    finally:
+        access.current.reset(token)
+
+
 def build_server(paper_id):
     if not is_int32(paper_id) or paper_id < 1:
         raise ValueError("无效项目编号")
@@ -86,7 +99,7 @@ def build_server(paper_id):
     @server.call_tool(validate_input=False)
     async def call_tool(name, arguments):
         try:
-            data = await asyncio.to_thread(execute, paper_id, name, arguments)
+            data = await asyncio.to_thread(authorized_read, paper_id, name, arguments)
             text = json.dumps(data, ensure_ascii=False, allow_nan=False)
             if len(text) > 60000:
                 raise tools.ToolInputError("范围过大")
