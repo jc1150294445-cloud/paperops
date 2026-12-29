@@ -6,6 +6,7 @@
   <title>PaperOps · 科研工作台</title>
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="insights.css">
+  <link rel="stylesheet" href="workflow.css">
   <script type="module" src="app.js"></script>
 </head>
 <body>
@@ -21,6 +22,7 @@
     <nav class="container" aria-label="主导航">
       <a href="#home"><span data-icon="layout"></span>项目总览</a>
       <a href="#work"><span data-icon="spark"></span>科研工作台</a>
+      <a href="#flows"><span data-icon="layers"></span>科研工作流</a>
       <a href="#research"><span data-icon="book"></span>论文与实验</a>
       <a href="#documents"><span data-icon="file"></span>论文文档</a>
       <a href="#matrix"><span data-icon="layers"></span>文献对比</a>
@@ -38,6 +40,7 @@
       <h3>从自己的论文开始</h3>
       <ol>
         <li><a href="#research">论文与实验</a> → 新建论文。填写自定代码和标题，保存后核对顶部选中的论文。</li>
+        <li>想从方向走到实验计划？进入<a href="#flows">科研工作流</a>，选择文献并确认分析，再审批实验任务。</li>
         <li>还在选题？回到工作台点「找文献」，输入研究方向。已有材料？在<a href="#documents">论文文档</a>点「导入 / 新建」，添加草稿、审稿意见或参考文献。</li>
         <li>有实验结果后，点「单独记录实验」，填编号、实验设置、指标和结论。需要安排后续验证时可打包录入任务。</li>
         <li>回到工作台问具体问题。核对原文与实验后，再决定是否批准任务。到<a href="#tasks">任务管理</a>跟进截止日期与完成状态。</li>
@@ -261,6 +264,25 @@
           <p class="report-hint">按所选日期所在周自动汇总本地记录，不调用模型。可编辑后导出，切换周或刷新将重新生成。</p>
           <textarea id="report-text" rows="24" aria-label="周报草稿"></textarea>
         </article>
+      </div>
+    </section>
+    <section id="flows" hidden>
+      <div class="flow-grid">
+        <aside>
+          <form id="flow-create" class="panel">
+            <h2>新建科研工作流</h2>
+            <label>研究方向<textarea name="topic" rows="3" required minlength="2" maxlength="160"
+              placeholder="例如，低照度下的图像复原如何减少细节丢失？"></textarea></label>
+            <label>文献来源<select name="source">
+              <option value="library">从当前知识库选择</option>
+              <option value="online">让 Agent 联网检索</option>
+            </select></label>
+            <p id="flow-notice"></p>
+            <button class="primary" type="submit">开始工作流</button>
+          </form>
+          <div class="panel flow-list"><h3>本项目的工作流</h3><div id="flow-history"></div></div>
+        </aside>
+        <article class="panel" id="flow-detail" aria-label="工作流详情"></article>
       </div>
     </section>
     <section id="benchmark" class="panel" hidden>

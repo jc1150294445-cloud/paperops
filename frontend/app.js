@@ -7,6 +7,7 @@ import { renderBenchmark } from "./benchmark.js";
 import { setupWorkspace } from "./workspace.js";
 import { renderChart } from "./charts.js";
 import { setupInsights } from "./insights.js";
+import { setupFlows } from "./workflow.js";
 import { setupDocuments } from "./documents.js";
 
 const state = { papers: [], experiments: [], tasks: [], paperId: "", view: "home" };
@@ -18,6 +19,7 @@ const {render: renderChat, prepareReview} = setupAgent(state, () => refresh(unde
 const loadDocuments = setupDocuments(state, refresh);
 const loadInsights = setupInsights(state, refresh, prepareReview, paperName);
 const loadJournal = setupWorkspace(state, refresh);
+const loadFlows = setupFlows(state, refresh);
 const selectionKey = `paperops.activePaper:${backend}`;
 let initialized = false;
 let revision = 0;
@@ -173,7 +175,7 @@ async function filterList() {
 function changeView(load = true) {
   if (["#audit", "#benchmark"].includes(location.hash) && !isDeveloper()) history.replaceState(null, "", "#work");
   const hash = location.hash.slice(1);
-  state.view = ["home", "work", "research", "documents", "matrix", "tasks", "journal", "audit", "benchmark"].includes(hash) ? hash : "home";
+  state.view = ["home", "work", "flows", "research", "documents", "matrix", "tasks", "journal", "audit", "benchmark"].includes(hash) ? hash : "home";
   for (const section of document.querySelectorAll("main > section")) section.hidden = section.id !== state.view;
   for (const tab of document.querySelectorAll("nav a")) {
     const active = tab.hash === "#" + state.view;
@@ -183,6 +185,7 @@ function changeView(load = true) {
   }
   if (state.view === "benchmark") return renderBenchmark();
   if (!load) return;
+  if (state.view === "flows") return loadFlows();
   if (state.view === "audit") return loadRuns();
   if (state.view === "journal") return loadJournal();
   if (["home", "matrix"].includes(state.view)) return loadInsights();
@@ -253,6 +256,7 @@ function switchPaper(value) {
   localStorage.setItem(selectionKey, value);
   taskFilters.elements.experiment_id.value = "";
   selectPaper(value);
+  if (state.view === "flows") loadFlows();
   if (state.view === "journal") loadJournal();
   if (["home", "matrix"].includes(state.view)) loadInsights();
   if (state.view === "research") renderChart($("#run-chart"), state.experiments.filter(matchesPaper), state.paperId);

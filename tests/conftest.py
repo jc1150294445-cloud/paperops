@@ -65,7 +65,7 @@ def reset_test_tables(test_database):
         with closing(db.connect_db()) as conn, conn.cursor() as cursor:
             require_test_connection(conn)
             cursor.execute("""
-                TRUNCATE TABLE project_memories, import_jobs, document_chunks, paper_documents, agent_pending_actions,
+                TRUNCATE TABLE research_flows, project_memories, import_jobs, document_chunks, paper_documents, agent_pending_actions,
                                agent_runs, experiment_logs, tasks, papers
                 RESTART IDENTITY
             """)

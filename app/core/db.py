@@ -210,6 +210,21 @@ def init_db():
                 ON {} FOR EACH STATEMENT EXECUTE FUNCTION bump_document_revision()
             """).format(sql.Identifier(table)))
         cursor.execute("""
+            CREATE TABLE IF NOT EXISTS research_flows (
+                id SERIAL PRIMARY KEY, paper_id INTEGER NOT NULL REFERENCES papers(id) ON DELETE CASCADE,
+                topic VARCHAR(160) NOT NULL, source TEXT NOT NULL, stage TEXT NOT NULL, status TEXT NOT NULL,
+                data JSONB NOT NULL DEFAULT '{}'::jsonb, detail TEXT NOT NULL DEFAULT '',
+                version INTEGER NOT NULL DEFAULT 1, attempts INTEGER NOT NULL DEFAULT 0,
+                token UUID, pause_requested BOOLEAN NOT NULL DEFAULT false,
+                available_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+                created_at TIMESTAMPTZ NOT NULL DEFAULT now(), updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+            )
+        """)
+        cursor.execute("""
+            CREATE INDEX IF NOT EXISTS research_flows_due ON research_flows(available_at,id)
+            WHERE status IN ('queued','running')
+        """)
+        cursor.execute("""
             CREATE TABLE IF NOT EXISTS import_jobs (
                 id SERIAL PRIMARY KEY,
                 paper_id INTEGER NOT NULL REFERENCES papers(id) ON DELETE CASCADE,

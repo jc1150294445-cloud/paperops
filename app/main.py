@@ -11,9 +11,10 @@ from starlette.concurrency import run_in_threadpool
 from app.core.config import CORS_ORIGINS
 from app.core import cache
 from app import worker
+from app.agent import workflow
 from app.core.db import init_db
 from app.core.middleware import REQUEST_ID_HEADER, RequestLoggingMiddleware
-from app.routers import agent, documents, experiments, papers, tasks, workspace
+from app.routers import agent, documents, experiments, papers, tasks, workspace, workflows
 from app.services import database_health, vector_service
 
 
@@ -22,9 +23,11 @@ async def lifespan(app: FastAPI):
     await run_in_threadpool(init_db)
     shutdown = worker.start()
     stop_indexer = vector_service.start()
+    stop_workflows = workflow.start()
     try:
         yield
     finally:
+        await run_in_threadpool(stop_workflows)
         await run_in_threadpool(stop_indexer)
         await run_in_threadpool(shutdown)
 
@@ -40,6 +43,7 @@ app.add_middleware(
 app.add_middleware(RequestLoggingMiddleware)
 app.include_router(papers.router)
 app.include_router(workspace.router)
+app.include_router(workflows.router)
 app.include_router(tasks.router)
 app.include_router(experiments.router)
 app.include_router(agent.router)
