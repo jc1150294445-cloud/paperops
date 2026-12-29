@@ -185,6 +185,49 @@ def init_db():
             ON agent_runs (conversation_id, context_paper_id, id DESC)
             WHERE conversation_id IS NOT NULL
         """)
+        # 自动构图只消费用户已授权的预算。删除或更改原文时，派生证据同步失效。
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS graph_builds (
+                paper_id INTEGER PRIMARY KEY REFERENCES papers(id) ON DELETE CASCADE,
+                watch BOOLEAN NOT NULL, remaining INTEGER NOT NULL,
+                chunk_ids INTEGER[] NOT NULL, versions JSONB NOT NULL, destination TEXT NOT NULL,
+                status TEXT NOT NULL, updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+            )
+        """)
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS graph_extractions (
+                chunk_id INTEGER PRIMARY KEY REFERENCES document_chunks(id) ON DELETE CASCADE,
+                model TEXT NOT NULL, status TEXT NOT NULL, token UUID NOT NULL DEFAULT gen_random_uuid(),
+                started_at TIMESTAMPTZ NOT NULL DEFAULT now(), detail TEXT NOT NULL DEFAULT '',
+                rejected INTEGER NOT NULL DEFAULT 0
+            )
+        """)
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS graph_relations (
+                id SERIAL PRIMARY KEY, chunk_id INTEGER NOT NULL REFERENCES graph_extractions(chunk_id) ON DELETE CASCADE,
+                subject TEXT NOT NULL, subject_kind TEXT NOT NULL,
+                predicate TEXT NOT NULL, object_name TEXT NOT NULL, object_kind TEXT NOT NULL,
+                quote TEXT NOT NULL, review TEXT NOT NULL DEFAULT 'pending'
+            )
+        """)
+        cursor.execute("CREATE INDEX IF NOT EXISTS graph_relations_chunk_idx ON graph_relations(chunk_id)")
+        cursor.execute("""
+            CREATE OR REPLACE FUNCTION invalidate_graph_extraction() RETURNS trigger
+            LANGUAGE plpgsql AS $$
+            BEGIN
+                DELETE FROM graph_extractions WHERE chunk_id = OLD.id;
+                RETURN NULL;
+            END
+            $$
+        """)
+        cursor.execute("DROP TRIGGER IF EXISTS invalidate_graph ON document_chunks")
+        cursor.execute("""
+            CREATE TRIGGER invalidate_graph AFTER UPDATE ON document_chunks FOR EACH ROW
+            WHEN (OLD.content IS DISTINCT FROM NEW.content OR OLD.paper_id IS DISTINCT FROM NEW.paper_id
+                  OR OLD.document_id IS DISTINCT FROM NEW.document_id OR OLD.chunk_index IS DISTINCT FROM NEW.chunk_index
+                  OR OLD.section_title IS DISTINCT FROM NEW.section_title)
+            EXECUTE FUNCTION invalidate_graph_extraction()
+        """)
         cursor.execute("CREATE INDEX IF NOT EXISTS document_chunks_paper_idx ON document_chunks (paper_id)")
         # 与原文、片段修改在同一事务内切换版本。回滚不会污染已提交版本。
         cursor.execute("""

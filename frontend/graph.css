@@ -93,3 +93,42 @@
   .kg-node small { font-size: 10px; }
   .kg-node b { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
 }
+
+/* 项目授权与原文证据核对 */
+.gx { margin-bottom: 14px; padding: 10px 16px; font-size: 13px; }
+.gx-top, .gx-form, .gx-buttons, .gx-pair, .gx-links, .gx-pages {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+}
+.gx-toggle { font-weight: 650; color: var(--accent); padding-inline: 6px; }
+.gx-toggle[aria-expanded=true] svg:last-child { transform: rotate(90deg); }
+.gx-summary, .gx-hint { color: #616780; }
+.gx-stop { margin-left: auto; }
+.gx-body { padding: 10px 6px 6px; }
+.gx-form { align-items: flex-end; gap: 14px; }
+.gx-form label { display: grid; gap: 4px; min-width: 0; }
+.gx-form label:first-child { flex: 1 1 280px; }
+.gx-form input[type=number] { width: 90px; }
+.gx-form .gx-watch { display: flex; align-items: center; min-height: 40px; accent-color: var(--accent); }
+.gx-form button { min-height: 40px; }
+.gx-hint { padding: 10px 0 0; }
+.gx-issues { color: #96511b; }
+.gx-row { border-top: 1px solid var(--line); padding: 14px 0; overflow-wrap: anywhere; }
+.gx-list { max-height: 370px; overflow: auto; margin-top: 12px; }
+.gx-list:empty { display: none; }
+.gx-state { background: #fff4d8; color: #895319; padding: 3px 8px; border-radius: 6px; }
+.gx-confirmed { color: #0b715f; background: #e2f7f0; }
+.gx-dismissed { color: #696a7b; background: #eef0f5; }
+.gx-pair b { font-size: 15px; }
+.gx-row blockquote { margin: 9px 0; padding: 8px 12px; background: #f7f8fc; border-left: 3px solid #b5a4f6; }
+.gx-links { justify-content: space-between; }
+.gx-links button { padding: 4px 8px; }
+.gx-links .kg-read { color: var(--accent); white-space: normal; text-align: left; padding-left: 0; }
+.gx-buttons button { border-color: var(--line); }
+.gx-buttons [data-review=confirmed] { color: var(--accent); background: var(--light); }
+.gx-pages { justify-content: center; }
+@media (max-width: 700px) {
+  .gx-form label:first-child { flex-basis: 100%; }
+  .gx-form button { width: 100%; }
+  .gx-form { gap: 8px; }
+  .gx-stop { margin-left: 0; }
+}

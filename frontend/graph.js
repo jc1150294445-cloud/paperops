@@ -1,7 +1,10 @@
+import { setupExtraction } from "./extraction.js";
 import { api } from "./api.js";
 import { $, escape as esc, empty, icon, showError } from "./ui.js";
 
 const types = {
+  problem: ["问题", "target", "#aa522c"],
+  concept: ["概念", "book", "#3c718c"],
   paper: ["项目", "book", "#6746d9"],
   document: ["文档", "file", "#2e65c5"],
   workflow: ["工作流", "layers", "#9b47b3"],
@@ -48,7 +51,7 @@ function origin(edge) {
       ${icon("book")}<span>${esc(edge.section_title || "正文")} · #${edge.chunk_index}</span>${icon("arrow")}</button>` : ""}`;
 }
 
-function graphView(data, host, prepareGraph) {
+function graphView(data, host, prepareGraph, focusId, inferred = true) {
   const nodes = new Map(data.nodes.map(n => [n.id, n]));
   const root = nodes.get(data.root);
   let selected = data.root, adj, page = 0, start = null, target = null, history = [];
@@ -79,6 +82,7 @@ function graphView(data, host, prepareGraph) {
       <aside id="kg-detail" aria-label="节点详情"></aside>
     </div>
   </div>`;
+  $("#kg-inferred").checked = inferred;
   const input = $("#kg-search"), menu = $("#kg-matches");
   function index() {
     adj = new Map(data.nodes.map(n => [n.id, []]));
@@ -172,7 +176,7 @@ function graphView(data, host, prepareGraph) {
       groups.get(id).edges.push(edge);
     }
     const links = [...groups.values()];
-    const priority = ["document", "workflow", "experiment", "task", "method", "dataset", "metric", "paper"];
+    const priority = ["document", "workflow", "experiment", "task", "method", "dataset", "metric", "problem", "concept", "paper"];
     links.sort((a,b) => priority.indexOf(a.node.kind) - priority.indexOf(b.node.kind));
     const visible = links.slice(page * perPage, (page + 1) * perPage);
     draw(visible);
@@ -198,7 +202,8 @@ function graphView(data, host, prepareGraph) {
       ${visible.map(({node, edges}) => `<div class="kg-related">
         <button data-node="${esc(node.id)}">${token(node)}<b>${esc(node.label)}</b>${icon("right")}</button>
         ${edges.map(e => `<div class="kg-evidence">
-          <span>${e.inferred ? "线索 · " : ""}${esc(e.relation)}</span>
+          <span>${e.origin === "model" ? (e.review === "confirmed" ? "模型 · 已核对 · " : "模型 · 待核对 · ") : e.inferred ? "线索 · " : ""}${esc(e.relation)}</span>
+          ${e.document_title ? `<div>${esc(nodes.get(e.source).label)} → ${esc(nodes.get(e.target).label)} · 《${esc(e.document_title)}》</div>` : ""}
           ${e.value != null ? `<strong>${esc(e.value)}</strong>` : ""}
           ${origin(e)}</div>`).join("")}</div>`).join("") || empty("当前节点还没有可见关联")}`;
     detail.scrollTop = 0;
@@ -247,7 +252,7 @@ function graphView(data, host, prepareGraph) {
   // Start with the experiment that connects the most records.
   const experiments = data.nodes.filter(n => n.kind === "experiment");
   experiments.sort((a,b) => adj.get(b.id).length - adj.get(a.id).length);
-  select(experiments[0]?.id || data.root, false);
+  select(nodes.has(focusId) ? focusId : experiments[0]?.id || data.root, false);
 }
 
 export function setupGraph(state, prepareGraph) {
@@ -262,8 +267,23 @@ export function setupGraph(state, prepareGraph) {
     }
     host.innerHTML = empty("正在整理项目关系…");
     try {
-      const data = await api(`/papers/${id}/graph`);
-      if (active()) graphView(data, host, prepareGraph);
+      const endpoint = `/papers/${id}/graph`;
+      const initial = await api(endpoint);
+      if (!active()) return;
+      host.innerHTML = '<div class="gx panel"></div><div id="kg-view"></div>';
+      const view = $("#kg-view");
+      graphView(initial, view, prepareGraph);
+      let latest = 0;
+      setupExtraction($(".gx"), id, active, async relationId => {
+        const sequence = ++latest;
+        const data = await api(endpoint);
+        if (!active() || sequence !== latest) return false;
+        const match = relationId && data.edges.find(e => e.relation_id === relationId && e.document_title);
+        if (relationId && !match) return false;
+        const focus = match?.source || $(".kg-center")?.dataset.node;
+        graphView(data, view, prepareGraph, focus, Boolean(match) || $("#kg-inferred").checked);
+        return true;
+      });
     } catch (error) {
       if (!active()) return;
       host.innerHTML = empty("暂时无法加载项目关系，请点击顶部刷新。");

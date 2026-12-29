@@ -61,7 +61,7 @@ class Graph:
     def link(self, source, target, relation, inferred=False, **info):
         if source not in self.nodes or target not in self.nodes or source == target:
             return
-        key = (source, target, relation)
+        key = (source, target, relation, info.get("relation_id"))
         if key not in self.edges:
             if len(self.edges) >= MAX_LINKS:
                 self.limits.add("edges")
@@ -76,7 +76,7 @@ class Graph:
         key = f"{kind}:{token}"
         # Prefer structured fields over a repeated mention in the same record.
         if (source, key) in self.entity_links:
-            return
+            return key
         if key not in self.nodes:
             if self.entities >= MAX_ENTITIES or len(self.edges) >= MAX_LINKS:
                 self.limits.add("entities")
@@ -85,6 +85,17 @@ class Graph:
             self.add(kind, token, DISPLAY.get(token, name))
         self.entity_links.add((source, key))
         self.link(source, key, relation, inferred, **info)
+        return key
+
+    def extracted(self, row):
+        doc = f"document:{row['document_id']}"
+        evidence = {name: row[name] for name in (
+            "document_id", "chunk_index", "section_title", "quote", "review", "relation_id"
+        )}
+        evidence["origin"] = "model"
+        first = self.entity(doc, row["subject_kind"], row["subject"], "原文提及", True, **evidence)
+        second = self.entity(doc, row["object_kind"], row["object_name"], "原文提及", True, **evidence)
+        self.link(first, second, row["predicate"], True, document_title=self.nodes[doc]["label"], **evidence)
 
     def scan(self, source, text, **location):
         for match in DECLARED.finditer(text):
@@ -204,6 +215,19 @@ def project_graph(paper_id: int):
                 break
             text = row["section_title"] + "\n" + row.pop("content")
             graph.scan(f"document:{row['document_id']}", text, **row)
+        # Keep evidence from separate sources distinct and remove dismissed claims from Agent reads.
+        cur.execute("""
+            SELECT r.id AS relation_id,r.subject,r.subject_kind,r.predicate,r.object_name,r.object_kind,
+                   r.review,r.quote,c.document_id,c.section_title,c.chunk_index
+            FROM graph_relations r JOIN document_chunks c ON c.id=r.chunk_id
+            WHERE c.paper_id=%s AND c.document_id=ANY(%s::integer[]) AND r.review<>'dismissed'
+            ORDER BY (r.review='confirmed') DESC, r.id DESC LIMIT %s
+        """, (paper_id, [d["id"] for d in docs], MAX_LINKS + 1))
+        for index, row in enumerate(cur):
+            if index == MAX_LINKS:
+                graph.limits.add("edges")
+                break
+            graph.extracted(row)
         return graph.result()
 
 
@@ -223,6 +247,7 @@ def neighbors(paper_id: int, query: str):
             a, b = nodes[e["source"]], nodes[e["target"]]
             rows.append({"from": a["label"][:100], "to": b["label"][:100], "relation": e["relation"],
                          "inferred": e["inferred"], "source": a["id"], "target": b["id"],
-                         **{k: e[k] for k in ("value", "section_title", "chunk_index") if k in e}})
+                         **{k: e[k] for k in ("value", "section_title", "chunk_index", "origin",
+                                                       "document_id", "document_title", "review") if k in e}})
     rows.sort(key=lambda r: (r["inferred"], graph["root"] in (r["source"], r["target"])))
     return rows[:20]
