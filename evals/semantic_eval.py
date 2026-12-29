@@ -12,15 +12,17 @@ if __name__ == "__main__":
     os.environ.update(PYTHON_DOTENV_DISABLED="1", DB_NAME="paperops_test", LLM_API_KEY="", LLM_BASE_URL="")
 
 from app.core import db, semantic
-from app.services import document_service, vector_service
+from app.services import document_service, quality, vector_service
+from evals.holdout import dataset
+from evals.citation_eval import measure
 from evals.retrieval import metrics, run
 
 
-def evaluate():
+def evaluate(holdout=False):
     if db.DB_CONFIG["dbname"] != "paperops_test" or db.DB_CONFIG["host"] not in ("localhost", "127.0.0.1", "::1"):
         raise RuntimeError("Only local paperops_test is allowed")
-    report = run(1)
-    methods = ("keyword", "vector", "hybrid", "rerank")
+    report = dataset() if holdout else run(1)
+    methods = ("rerank", "verified") if holdout else ("keyword", "vector", "hybrid", "rerank")
     with closing(db.connect_db()) as conn, conn.cursor() as cursor:
         cursor.execute("SELECT current_database() AS name")
         if cursor.fetchone()["name"] != "paperops_test":
@@ -46,7 +48,12 @@ def evaluate():
             case = {k: sample[k] for k in ("query", "group", "target")}
             for method in (methods if i % 2 else methods[::-1]):
                 before = perf_counter()
-                hits = document_service._search_documents(cursor, case["query"], 1, 10, "reference", method)
+                if method == "verified":
+                    def retrieve(query):
+                        return document_service._search_documents(cursor, query, 1, 10, "reference", "rerank")
+                    hits, case["verification"] = quality.verify(case["query"], 10, retrieve)
+                else:
+                    hits = document_service._search_documents(cursor, case["query"], 1, 10, "reference", method)
                 ms = round((perf_counter() - before) * 1000, 2)
                 if any(vector_service.cooldown.values()):
                     raise RuntimeError("Model fallback during evaluation")
@@ -54,16 +61,22 @@ def evaluate():
                 case[method] = {"ids": ids, "rank": ids.index(case["target"]) + 1 if case["target"] in ids else 0,
                                 "ms": ms}
             cases.append(case)
-    return {"cases": cases, "metrics": {m: metrics(cases, m) for m in methods},
+    summary = {m: metrics(cases, m) for m in methods}
+    if holdout:
+        positives = [case for case in cases if case["target"] is not None]
+        for method in methods:
+            summary[method]["false_reject"] = sum(not c[method]["ids"] for c in positives) / len(positives)
+    return {"cases": cases, "metrics": summary, **({"citations": measure()} if holdout else {}),
             "models": [semantic.MODEL, semantic.RANKER], "corpus": report["corpus"], "repeats": 1}
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--output", type=Path)
+    parser.add_argument("--holdout", action="store_true", help="compare BGE and verified retrieval on holdout v1")
     args = parser.parse_args()
     try:
-        result = evaluate()
+        result = evaluate(args.holdout)
     except Exception as error:
         raise SystemExit("Check paperops_test, pgvector and local ONNX files: " + type(error).__name__) from None
     print(json.dumps(result["metrics"], indent=2))

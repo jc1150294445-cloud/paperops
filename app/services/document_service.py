@@ -10,7 +10,7 @@ from psycopg2.extras import execute_values
 from app.core.db import connect_db, timestamp
 from app.core import cache
 from app.schemas.document import DocumentCreate
-from app.services import hybrid, vector_service
+from app.services import hybrid, quality, vector_service
 from app.services import (
     PaperNotFoundError,
     check_paper_id_range,
@@ -309,6 +309,16 @@ def search_documents(query: str, paper_id: int | None = None, top_k: int = 5, do
         raise ValueError("top_k 必须在 1 到 10 之间")
     selected = vector_service.mode(strategy)
     return cached_read("search-e5-v1", [query, paper_id, top_k, doc_type, selected], _search_documents)
+
+
+def verified_search(query, paper_id=None, top_k=5, doc_type=None, strategy="auto"):
+    if not is_int32(top_k) or not 1 <= top_k <= 10:
+        raise ValueError("top_k 必须在 1 到 10 之间")
+
+    def candidates(text):
+        return search_documents(text, paper_id, 10, doc_type, strategy)
+
+    return quality.verify(query, top_k, candidates)
 
 
 def _search_documents(cursor, query, paper_id, top_k, doc_type, strategy):

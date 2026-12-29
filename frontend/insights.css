@@ -120,3 +120,14 @@
   nav { flex-wrap:wrap; gap:3px 16px; }
   .week-controls, #note-form, .csv-body { padding:14px; }
 }
+
+.verify-toggle { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin:10px 0; cursor:pointer; }
+.verify-toggle input { width:auto; margin:0; accent-color:var(--accent); }
+.verification-note, .citation-note { display:block; padding:10px 12px; margin:12px 0; border:1px solid var(--line); border-radius:10px; line-height:1.65; }
+.verification-note small { display:block; margin-top:4px; }
+#bench-cards:has(.verified) { grid-template-columns:repeat(auto-fit,minmax(min(255px,100%),1fr)); }
+#bench-cards meter.verified::-webkit-meter-optimum-value { background:#108470; }
+
+.probe-list { padding:14px; border:1px solid var(--line); border-radius:12px; margin:16px 0; }
+.probe-list summary { cursor:pointer; font-weight:600; }
+.probe-list p { line-height:1.65; overflow-wrap:anywhere; }

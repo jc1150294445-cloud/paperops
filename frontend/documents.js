@@ -138,6 +138,7 @@ export function setupDocuments(state, refresh) {
     }
   }
   $("#retrieval-strategy").onchange = resetResults;
+  $("#verify-evidence").onchange = resetResults;
 
   async function loadLibrary() {
     const version = ++libraryVersion;
@@ -173,6 +174,7 @@ export function setupDocuments(state, refresh) {
     }
     const version = ++queryVersion;
     const body = { query, top_k: Number(form.elements.top_k.value) };
+    if ($("#verify-evidence").checked) body.verify_evidence = true;
     if (isDeveloper()) body.strategy = $("#retrieval-strategy").value;
     if (state.paperId) body.paper_id = Number(state.paperId);
     form.querySelector("button").disabled = true;
@@ -181,8 +183,14 @@ export function setupDocuments(state, refresh) {
       const data = await api("/documents/search", { method: "POST", body });
       if (version !== queryVersion) return;
       retrievalStatus();
-      results.innerHTML = data.items.map(hit => hitRow(hit, paper(hit.paper_id))).join("") ||
-        empty("没有匹配片段，试试其他关键词或切换论文。");
+      const check = data.verification;
+      const note = check?.status === "blocked" ? "没有片段满足筛选条件。可关闭严格筛选查看候选，或换用原文语言。"
+        : check?.status === "recovered" ? "改写问题后找到相关片段，请对照原文核实。"
+        : "以下片段符合筛选条件，请对照原文核实。";
+      const rounds = check?.rounds.map((r,i) => (i ? "补查" : "初查") + " · 保留 " + r.accepted + "/" + r.candidates).join("　");
+      const hits = data.items.map(hit => hitRow(hit, paper(hit.paper_id))).join("");
+      results.innerHTML = (check ? `<div class="verification-note">${note}<small>${escape(rounds)}</small></div>` : "") +
+        (hits || (check ? "" : empty("没有匹配片段，试试其他关键词或切换论文。")));
     } catch (error) {
       if (version !== queryVersion) return;
       results.innerHTML = empty("检索失败，请重试。");

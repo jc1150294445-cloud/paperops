@@ -3,7 +3,7 @@ import re
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from time import perf_counter
 
-from app.agent import team
+from app.agent import citations, team
 from app.agent.llm_client import LLMUnavailableError, TOKEN_FIELDS
 from app.core import config
 from app.services.document_service import review_sources
@@ -63,24 +63,37 @@ def synthesize(client, question, paper_id, ids, usage, trace, meta):
     if not result:
         raise LLMUnavailableError("综述核验服务暂时不可用")
     refs, unknown, missing = check_refs(result.content, evidence, ids)
-    if (unknown or missing) and len(stats["agents"]) < config.AGENT_MAX_STEPS:
+    unsupported, contradictions = citations.review_issues(result.content, evidence)
+    if (unknown or missing or unsupported or contradictions) and len(stats["agents"]) < config.AGENT_MAX_STEPS:
         roles.append("repair")
         yield "agent_start", {"role": "repair", "label": team.ROLES["repair"][0]}
         revised, record = team.invoke(client, "repair", question, {
             "证据": evidence, "初稿": result.content[:4500],
+            "无同句原文支持的数值个数": unsupported, "指标或显著性冲突": contradictions,
             "未知引用": unknown[:20], "尚未引用的文档编号": missing,
         }, [])
         accepted = False
         if revised:
             new_refs, invalid, uncovered = check_refs(revised.content, evidence, ids)
-            if new_refs and not invalid and len(uncovered) <= len(missing):
+            if (new_refs and not invalid and len(uncovered) <= len(missing)
+                    and not any(citations.review_issues(revised.content, evidence))):
+                unsupported = contradictions = 0
                 result, refs, unknown = revised, new_refs, invalid
                 accepted = True
         record["accepted"] = accepted
         record["ok"] = accepted
         yield finish(record)
+    meta["citations"] = {
+        "status": "blocked" if not refs or unknown or unsupported or contradictions else "matched",
+        "matched": [[evidence[r]["document_id"], evidence[r]["chunk_index"]] for r in refs if r in evidence],
+        "contradictions": contradictions, "invalid": len(unknown), "unsupported_numbers": unsupported,
+    }
     if not refs or unknown:
         return "综述未通过引用编号校验，已隐藏生成内容。请缩小问题范围后重试。"
+    if contradictions:
+        return "综述中的指标或显著性表述与引用不符，已隐藏生成内容。请核对原文。"
+    if unsupported:
+        return "综述包含无法从同句所引原文核对的数值，已隐藏生成内容。请核对原文。"
     cited = {evidence[ref]["document_id"] for ref in refs}
     warnings = []
     if len(cited) != len(ids):

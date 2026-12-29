@@ -4,7 +4,7 @@ import re
 
 from app.agent.context import RUN
 from app.agent.llm_client import ToolCall
-from app.services import hybrid
+from app.services import hybrid, quality
 
 
 TYPES = {"review": "审稿意见", "draft": "草稿", "reference": "参考文献"}
@@ -32,7 +32,14 @@ def requirements(question):
         match = pattern.search(normalized)
         if match and not any(t in match.group() or match.group() in t for t in terms):
             terms.append(match.group())
-    if not terms:
+    if terms:
+        # 保留主题之外的限定词，防止“火星轨道的显著性”仅命中“显著性”。
+        residual = NOISE.sub(" ", text)
+        for term in sorted(terms, key=len, reverse=True):
+            residual = residual.replace(term, " ")
+        residual = re.sub(r"的|和|与|有关|情况|相关|统计|提升|百分比|修改|内容|证据|一项|写明|是否|为何|需要|依据|原因", " ", residual)
+        terms.extend(re.findall(r"[\u3400-\u9fff]{4,}", residual))
+    else:
         for word in re.findall(r"[a-zA-Z][a-zA-Z0-9_-]{2,}|[\u3400-\u9fff]{3,}", NOISE.sub(" ", text)):
             term = word.strip("了在和与对的是中及有做把将给吗呢并为从按")
             if len(term) >= 3:
@@ -44,7 +51,7 @@ def covers(term, text):
     term = hybrid.normalized(term)
     if term == "显著性":
         return "显著" in text or "significan" in text
-    return term in text or bool(hybrid.concepts(term) & hybrid.concepts(text))
+    return quality.admits(term, {"section_title": "", "snippet": text})
 
 
 def assess(rows, kinds, terms, codes):
@@ -100,6 +107,12 @@ def check(context, question, messages, execute):
     for iteration in range(3):
         selected, missing_types, gaps = assess(rows, kinds, terms, codes)
         missing = [TYPES.get(k, "相关原文") for k in missing_types] + gaps
+        # 引号内的短语必须逐字出现，不能靠别名或零散关键词满足。
+        for literal in quality.QUOTED.findall(question):
+            if not any(hybrid.normalized(literal) in hybrid.normalized(r["section_title"] + " " + r["snippet"])
+                       for r in selected) and literal not in missing:
+                missing.append(literal)
+                gaps.append(literal)
         report.update(missing=missing, accepted=[list(hybrid.key(r)) for r in selected])
         report["rounds"].append({"accepted": len(selected), "missing": missing})
         if not missing:
@@ -112,7 +125,7 @@ def check(context, question, messages, execute):
         focus = gaps or terms or sorted(codes) or [TYPES.get(kind, "摘要 结论")]
         query = " ".join(focus)
         if iteration:
-            query = " ".join(sorted(codes) + [focus[0], TYPES.get(kind, "原文")])
+            query = " ".join(sorted(codes) + [quality.rewrite(focus[0]) or focus[0], TYPES.get(kind, "原文")])
         args = {"query": query, "top_k": 10}
         if kind:
             args["doc_type"] = kind

@@ -22,8 +22,27 @@ function outcome(row) {
   return quality(row[final]) === 1 ? "持平" : "共同失误";
 }
 
-function draw({cases, corpus, metrics, repeats, models}, root) {
-  names = models ? {keyword:"关键词与双语词表", vector:"E5 向量", hybrid:"混合召回", rerank:"混合 + BGE 精排"}
+function citationChecks(report) {
+  if (!report) return "";
+  const {accepted, supported, true_positive: tp, cases, evidence} = report;
+  const misses = cases.filter(c => c.accepted !== c.supported);
+  const label = c => c.accepted === c.supported ? (c.accepted ? "正确放行" : "正确拦截")
+    : c.accepted ? "误放行" : "误拦截";
+  return `<details class="probe-list">
+    <summary>引用校验 · ${Number(cases.length)} 条回归样例 · ${misses.length} 条判断错误</summary>
+    <p>放行的 ${Number(accepted)} 条中有 ${Number(tp)} 条受原文支持。共 ${Number(supported)} 条有依据的表述，放行 ${Number(tp)} 条。
+      此组用于开发规则，无法代表真实模型的引用准确率。</p>
+    <h4>核对原文</h4>
+    ${evidence.map(r => `<p>《${escape(r.document_title)}》· ${escape(r.section_title)} #${Number(r.chunk_index)}　${escape(r.snippet)}</p>`).join("")}
+    <h4>逐条检查</h4>
+    ${[...misses, ...cases.filter(c => c.accepted === c.supported)].map(c =>
+      `<p><span class="badge">${label(c)}</span> ${escape(c.text)}</p>`).join("")}
+  </details>`;
+}
+
+function draw({cases, corpus, metrics, repeats, models, citations}, root) {
+  const holdout = !!metrics.verified;
+  names = holdout ? {rerank:"BGE 精排", verified:"精排 + 严格筛选"} : models ? {keyword:"关键词与双语词表", vector:"E5 向量", hybrid:"混合召回", rerank:"混合 + BGE 精排"}
     : {bm25:"BM25", hybrid:"双语词表融合"};
   methods = Object.keys(names);
   baseline = methods[0];
@@ -33,8 +52,10 @@ function draw({cases, corpus, metrics, repeats, models}, root) {
   const filters = ["全部", "改善", "退步", "共同失误", "同语种", "跨语种", "无答案"];
   root.innerHTML = `<p>离线快照 · ${corpus.length} 个合成片段 · ${count} 个单目标问题 · ${cases.length-count} 个无答案问题</p>
     <div id="bench-cards">${[["hit1","首位命中率 ↑"], ["hit3","前三命中率 ↑"], ["mrr10","MRR@10 ↑"],
-      ["false_positive","无答案误召回率 ↓"], ["p95_ms","排序 P95 ↓"]].map(args => compare(metrics, ...args)).join("")}</div>
-    <p>${models ? "固定调参集，每题每组一次，含本机数据库与模型推理，不含建库和预热。复盘比较第一组和最后一组。不可外推到私人论文。" : `每题取 ${repeats} 次排序耗时中位数，再计算 P95，不含网络、数据库或模型。`}</p>
+      ["false_positive","无答案误召回率 ↓"], ...(holdout ? [["false_reject","有答案误拒率 ↓"]] : []), ["p95_ms","检索 P95 ↓"]].map(args => compare(metrics, ...args)).join("")}</div>
+    <p>${holdout ? "独立模拟集 v1 · 每题每组一次，含数据库与本机模型推理。误拒指有答案却未返回任何候选，误召回指无答案仍返回候选。严格筛选可能漏掉跨语种证据。"
+      : models ? "固定调参集，每题每组一次，含本机数据库与模型推理，不含建库和预热。复盘比较第一组和最后一组。不可外推到私人论文。" : `每题取 ${repeats} 次排序耗时中位数，再计算 P95，不含网络、数据库或模型。`}</p>
+    ${citationChecks(citations)}
     <div class="row"><h3>逐题复盘</h3><select id="bench-filter" aria-label="筛选案例">${filters.map(f => `<option>${f}</option>`).join("")}</select></div>
     <div id="bench-cases"></div>`;
 
@@ -50,7 +71,9 @@ function draw({cases, corpus, metrics, repeats, models}, root) {
         <small>${methods.map(m => names[m] + " " + (row.target == null ?
           (row[m].ids.length ? "误召回" : "空结果") : (row[m].rank ? "#"+row[m].rank : "未命中"))).join("　")}</small>
       </summary>
-      <strong>目标证据</strong>${row.target ? passage(row.target) : "<p>无相关片段，期望空结果。</p>"}
+      ${row.verification ? "<p>" + row.verification.rounds.map((r,i) => (i ? "补查" : "初查") +
+          " · 保留 " + Number(r.accepted) + "/" + Number(r.candidates)).join("　") + "</p>" : ""}
+        <strong>目标证据</strong>${row.target ? passage(row.target) : "<p>无相关片段，期望空结果。</p>"}
       <div class="bench-pair">${methods.map(m => `<article><strong>${names[m]} · 前三条</strong>
         ${row[m].ids.slice(0,3).map(passage).join("") || "<p>未返回片段</p>"}</article>`).join("")}</div>
     </details>`).join("") || "<p>本次样例中没有符合条件的问题。</p>";

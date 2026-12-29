@@ -26,6 +26,9 @@ function references(trace, context) {
   for (const {tool_name, result_summary} of trace) {
     for (const item of result_summary.sources || []) {
       if (item.document_id) {
+        const audit = context?.citations;
+        if (audit && (audit.status !== "matched" ||
+          !audit.matched.some(([doc, chunk]) => doc === item.document_id && chunk === item.chunk_index))) continue;
         const check = context?.verification;
         if (tool_name === "search_paper_docs" && check && (check.status === "blocked" ||
             !check.accepted?.some(([doc, chunk]) => doc === item.document_id && chunk === item.chunk_index))) continue;
@@ -223,6 +226,14 @@ function evidenceNote(meta) {
   return rows.length ? `<details class="plan-note"><summary>${label}</summary><ol>${rows.join("")}</ol></details>` : "";
 }
 
+function citationNote(audit) {
+  if (!audit) return "";
+  const note = audit.status === "blocked" ? "引用检查未通过，已隐藏生成内容"
+    : audit.status === "matched" ? `已核对 ${audit.matched.length} 处引用位置 · 结论需对照原文确认`
+    : "未标出可核对的原文出处";
+  return `<small class="citation-note">${escape(note)}</small>`;
+}
+
 function answer(run) {
   return `<div class="reply"><b>${icon("spark")} PaperOps Agent</b>
     <p>${escape(run.answer || run.final_answer || run.error_message)}</p>
@@ -233,6 +244,7 @@ function answer(run) {
       ${escape(run.context_meta.plan.reason)}<br>${run.context_meta.plan.steps.map(escape).join(" → ")}</details>` : ""}
     ${run.context_meta?.routing?.escalated ? "<small>首次校验未通过，已升级审查流程</small>" : ""}
     ${run.context_meta?.memory_ids?.length ? `<small>已参考 ${run.context_meta.memory_ids.length} 条项目记忆</small>` : ""}
+    ${citationNote(run.context_meta?.citations)}
     ${evidenceNote(run.context_meta)}
     ${teamSummary(run.context_meta?.team)}${references(run.tool_trace, run.context_meta)}
     ${isDeveloper() && run.context_meta?.mode ? `<details class="trace"><summary>上下文 · ${escape(run.context_meta.label)} · ${run.context_meta.history_turns} 轮历史</summary>

@@ -20,6 +20,7 @@ class DocumentSearch(BaseModel):
 
 
 class SearchRequest(DocumentSearch):
+    verify_evidence: bool = False
     strategy: Literal["auto", "keyword", "vector", "hybrid", "rerank"] = "auto"
 
 

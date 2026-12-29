@@ -4,7 +4,7 @@ from time import perf_counter
 
 import psycopg2
 
-from app.agent import evidence, literature, planning, review, routing, team, tools
+from app.agent import citations, evidence, literature, planning, review, routing, team, tools
 from app.agent.context import Context
 from app.services import workspace_service
 from app.agent.llm_client import LLMClient, LLMUnavailableError, TOKEN_FIELDS
@@ -23,7 +23,7 @@ SYSTEM_PROMPT = (
     "每次最多读取 10 个片段，必要时用最后的 chunk_index 加 1 作为下一次的 start_chunk。"
     "再结合 list_experiments、list_tasks 交叉核对。指定论文时，限定 paper_id，只精读该论文下的文档。"
     "引用时逐条标注《文档标题》· 章节名（片段 #编号），使用返回的 document_title、section_title 和 chunk_index，"
-    "实验数据注明 run_code。检索无匹配时明确说明，切勿杜撰出处。"
+    "文档数值和对应引用请放在同一句内，引用放在句号前。实验数据注明 run_code。检索无匹配时明确说明，切勿杜撰出处。"
     "新增和修改只能提出待审批动作，不得声称未获批准的操作已完成。"
     "当需要同时记录实验并创建关联后续任务时，优先使用 record_experiment_with_tasks 打包提议，"
     "并在回复中简要说明分析依据。"
@@ -275,6 +275,21 @@ def _run_events(message, request_id, llm_client, *, streaming, conversation_id, 
         pending_actions.clear()
         # 流已开始后不能再更改 HTTP 状态，也不能回传上游异常文本。
         error_message = "大模型服务暂时不可用，请稍后重试" if streaming else str(error)
+
+    if (status in ("completed", "awaiting_confirmation") and not blocked
+            and not scheduling and not discovery and agent_mode != "review"):
+        audit = citations.chat(answer, messages, context.facts if context else None)
+        if audit:
+            meta = context.meta if context else metadata
+            meta["citations"] = audit
+            if audit["status"] == "blocked":
+                pending_actions.clear()
+                status = "completed"
+                answer = "引用位置、数值或指标表述与本轮证据不符，已隐藏回答，未生成审批。请指定章节后重试。"
+            elif audit["status"] == "uncited" and automatic and context.meta["mode"] == "rag":
+                pending_actions.clear()
+                status = "completed"
+                answer = "已检索到相关片段，但回答未标注可核对的出处。请指定章节精读后再提问。"
 
     if scheduling:
         steps_used = context.meta.get("attempts", 0)

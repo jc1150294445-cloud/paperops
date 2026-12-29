@@ -50,7 +50,11 @@ def list_documents(paper_id: int | None = None, doc_type: NonBlankText | None = 
 
 @router.post("/search")
 def search_documents(search: SearchRequest):
-    items = document_service.search_documents(**search.model_dump())
+    params = search.model_dump(exclude={"verify_evidence"})
+    if search.verify_evidence:
+        items, report = document_service.verified_search(**params)
+        return {"total": len(items), "items": items, "verification": report}
+    items = document_service.search_documents(**params)
     return {"total": len(items), "items": items}
 
 

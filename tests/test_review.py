@@ -107,3 +107,12 @@ def test_no_repair_over_budget(client, review, monkeypatch):
     options["answer"] = "仅有 [S1]"
     result = client.post("/agent/chat", json=body).json()
     assert len(calls) == 3 and "1/2" in result["answer"]
+
+
+def test_review_rejects_fabricated_value(client, review):
+    body, calls, options = review
+    options["answer"] = "提升 98.2% [S1][S2]。"
+    run = client.post("/agent/chat", json=body).json()
+    assert len(calls) == 4 and "98.2" not in run["answer"]
+    assert run["context_meta"]["citations"]["unsupported_numbers"] == 1
+    assert run["context_meta"]["citations"]["status"] == "blocked"
