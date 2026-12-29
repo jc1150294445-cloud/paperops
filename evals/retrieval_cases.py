@@ -1,0 +1,45 @@
+"""人工编写的合成片段。每行的同语种与跨语种问题均以该行作为目标证据。"""
+SAMPLES = [
+    ("Southbound", "R61 showed a 2.31% gain, not significant under bootstrap.", "R61 bootstrap", "南向显著性检验"),
+    ("Ablation study", "Removing the spatial gate increased error by 4%.", "Removing spatial gate", "空间门控消融实验"),
+    ("Graph neural networks", "Sensor links are learned from historical speeds.", "learned sensor links", "图神经网络的传感器连接"),
+    ("Graph convolutional network", "We use a fixed road adjacency matrix.", "fixed adjacency matrix", "图卷积网络邻接矩阵"),
+    ("Precipitation", "Radar estimates were corrected with gauges.", "radar gauges", "降雨雷达校准"),
+    ("Weather forecasting", "The atmospheric model predicts pressure six hours ahead.", "pressure six hours", "气象预测时间跨度"),
+    ("Traffic flow", "Vehicle counts are aggregated every five minutes.", "vehicle counts", "交通流的统计间隔"),
+    ("Temporal split", "Time series were divided chronologically to prevent leakage.", "prevent leakage", "时间序列怎么切分"),
+    ("Multi-scale", "The encoder uses hourly and weekly resolutions.", "weekly resolutions", "多尺度编码器"),
+    ("Self-supervised objective", "Masked station readings are reconstructed without labels.", "masked station readings", "自监督重建目标"),
+    ("Contrastive learning", "Positive pairs use nearby timestamps.", "positive pairs", "对比学习正样本"),
+    ("Evaluation", "RMSE on the urban test split was 3.7 km/h.", "urban RMSE", "城市测试集均方根误差"),
+    ("Robustness", "Mean absolute error under sensor dropout was 2.1.", "sensor dropout", "传感器失效的平均绝对误差"),
+    ("Training loss", "We minimize MSE after normalization.", "MSE normalization", "归一化均方误差"),
+    ("Dataset", "PEMS08 contains highway stations in California.", "PEMS08 stations", "高速公路数据集"),
+    ("Baseline", "The persistence predictor repeats the last value.", "persistence predictor", "持久性基线"),
+    ("Limitations", "The model was not evaluated in winter.", "evaluated in winter", "季节局限性"),
+    ("Transfer learning", "Weights are transferred between cities with sparse observations.", "between cities", "跨城市迁移学习"),
+    ("Remote sensing", "Satellite imagery is aligned with ground stations.", "satellite imagery", "遥感影像对齐"),
+    ("Anomaly detection", "Thresholds were fitted on healthy devices only.", "healthy devices", "异常检测阈值"),
+    ("实验设置", "R64 与 R65 固定随机种子复现实验，重复运行五次。", "R65 随机种子", "reproducibility random seeds"),
+    ("掩码语言模型", "随机遮盖部分输入词元并恢复原词。", "遮盖输入词元", "masked language model"),
+    ("微调策略", "冻结前六层参数，仅更新分类头。", "冻结分类头", "fine-tuning layers"),
+    ("硬件记录", "量子电路仿真占用显存八吉字节。", "量子电路显存", "quantum simulator memory"),
+]
+NEGATIVE = ["斑马望远镜", "CRISPR", "月球采矿", "量子密钥分发", "火星交通流政策",
+            "海洋酸化", "R900", "satellite insurance"]
+
+# 相似主题的其他片段作为干扰项，避免每个术语只出现在一个候选中。
+DISTRACTORS = [
+    ("R61 setup", "Bootstrap confidence intervals are not computed in this training script."),
+    ("Temporal ablation", "The temporal gate was disabled on holidays."),
+    ("Graph neural networks", "An overview of molecular property prediction with graph networks."),
+    ("Precipitation forecast", "Gauge data are unavailable offshore. The model predicts rainfall totals."),
+    ("Traffic flow", "The traffic flow predictor relies on historical speed and occupancy."),
+    ("Remote sensing", "A remote sensing model predicts crop yields from monthly satellite images."),
+    ("Evaluation metrics", "RMSE and MSE have different physical units."),
+    ("Self-supervised pretraining", "Language encoders use a masked language model objective."),
+    ("迁移学习", "跨域训练用到了自监督对比学习。"),
+    ("量子实验", "量子电路深度固定，硬件阶段尚未启动。"),
+    ("训练配置", "R64 使用不同学习率选择最优模型。"),
+    ("城市数据集", "交通流数据集在节假日存在系统性偏差。"),
+]

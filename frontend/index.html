@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PaperOps · 科研工作台</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="insights.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header>
+    <div class="container toolbar">
+      <div class="brand"><span class="logo" aria-hidden="true"><i></i><i></i><i></i></span>PaperOps</div>
+      <label class="picker"><span data-icon="book"></span>
+        <select id="paper" aria-label="全局论文"><option value="">全部论文</option></select>
+      </label>
+      <button id="connection" title="设置" aria-label="设置"><span id="health" role="status">连接中</span><span class="dev-only" id="address"></span><span data-icon="settings"></span></button>
+      <button id="refresh" class="outline"><span data-icon="refresh"></span>刷新</button>
+    </div>
+    <nav class="container" aria-label="主导航">
+      <a href="#home"><span data-icon="layout"></span>项目总览</a>
+      <a href="#work"><span data-icon="spark"></span>科研工作台</a>
+      <a href="#research"><span data-icon="book"></span>论文与实验</a>
+      <a href="#documents"><span data-icon="file"></span>论文文档</a>
+      <a href="#matrix"><span data-icon="layers"></span>文献对比</a>
+      <a href="#tasks"><span data-icon="tasks"></span>任务管理</a>
+      <a href="#journal"><span data-icon="calendar"></span>记忆与周报</a>
+      <a href="#benchmark" class="dev-only"><span data-icon="chart"></span>检索评测</a>
+      <a href="#audit" class="dev-only"><span data-icon="history"></span>运行审计</a>
+    </nav>
+  </header>
+  <dialog id="guide" aria-labelledby="guide-title">
+    <div class="panel-head"><h2 id="guide-title">第一次使用 PaperOps</h2>
+      <form method="dialog"><button class="outline">关闭</button></form>
+    </div>
+    <div class="guide-body">
+      <h3>从自己的论文开始</h3>
+      <ol>
+        <li><a href="#research">论文与实验</a> → 新建论文。填写自定代码和标题，保存后核对顶部选中的论文。</li>
+        <li>还在选题？回到工作台点「找文献」，输入研究方向。已有材料？在<a href="#documents">论文文档</a>点「导入 / 新建」，添加草稿、审稿意见或参考文献。</li>
+        <li>有实验结果后，点「单独记录实验」，填编号、实验设置、指标和结论。需要安排后续验证时可打包录入任务。</li>
+        <li>回到工作台问具体问题。核对原文与实验后，再决定是否批准任务。到<a href="#tasks">任务管理</a>跟进截止日期与完成状态。</li>
+      </ol>
+      <p>在<a href="#home">项目总览</a>查看进度和优先任务。在<a href="#matrix">文献对比</a>选择 2–5 篇参考文献，点击摘录出处核对原文。在<a href="#research">论文与实验</a>选择同名指标与基线实验，查看数值变化。</p>
+      <p>在「论文与实验」可下载 CSV 模板并预览导入。进入<a href="#journal">记忆与周报</a>保存项目决策、按周导出进展。公开论文阅读笔记在「文献对比」中，保存前可核对题名和来源。</p>
+      <h3>三分钟演示 · 从审稿意见到复核任务</h3>
+      <p id="guide-hint"></p>
+      <div class="prompts" id="guide-prompts"></div>
+      <p>先点「预览计划」看会查什么，再发送。对照 R61 与文档中的审稿意见，关注改善幅度与统计显著性的区别。演示时可以拒绝提议，避免写入任务。</p>
+      <small>模型分析可能向已配置的服务发送相关材料。请使用获准分享的内容。</small>
+    </div>
+  </dialog>
+  <main class="container">
+    <div id="alerts" role="alert"></div>
+    <section id="home" class="stack" aria-label="科研项目总览">
+      <div id="project-summary" class="stack"></div>
+      <div class="home-grid">
+        <article class="panel">
+          <div class="panel-head"><h2><span data-icon="chart"></span>实验快照</h2><a href="#research">对比实验 <span data-icon="arrow"></span></a></div>
+          <div id="snapshot" class="chart-box"></div>
+        </article>
+        <article class="panel">
+          <div class="panel-head"><h2><span data-icon="calendar"></span>优先处理</h2><button data-form="task" class="outline"><span data-icon="plus"></span>新建任务</button></div>
+          <div id="up-next"></div>
+        </article>
+      </div>
+      <article class="panel">
+        <div class="panel-head"><h2><span data-icon="file"></span>最近资料</h2><a href="#documents">文档库 <span data-icon="right"></span></a></div>
+        <div id="recent-docs"></div>
+      </article>
+    </section>
+    <section id="work" hidden>
+      <div class="stack">
+        <article id="overview" class="panel"></article>
+        <article class="panel">
+          <div class="panel-head">
+            <h2><span data-icon="flask"></span>最新实验 <small id="experiment-count"></small></h2>
+            <a href="#research">查看全部 <span data-icon="right"></span></a>
+          </div>
+          <div id="recent"></div>
+        </article>
+        <article class="panel">
+          <div class="panel-head">
+            <h2><span data-icon="tasks"></span>论文任务 <small id="progress"></small></h2>
+            <a href="#tasks">管理任务 <span data-icon="right"></span></a>
+          </div>
+          <div id="agenda" aria-label="按截止日期查看"></div>
+          <div id="todo"></div>
+        </article>
+      </div>
+      <article class="panel agent">
+        <div class="panel-head">
+          <h2><span class="agent-symbol" data-icon="spark"></span>PaperOps Agent</h2>
+          <div class="actions">
+            <button type="button" id="show-guide" class="subtle">使用指南</button>
+            <button class="subtle" id="new-chat"><span data-icon="plus"></span>新对话</button>
+          </div>
+        </div>
+        <div id="conversation" aria-live="polite"></div>
+        <form id="composer">
+          <div class="mode-picker" role="group" aria-label="对话模式">
+            <button type="button" data-mode="auto" aria-pressed="true">自动</button>
+            <button type="button" data-mode="single" aria-pressed="false">单 Agent</button>
+            <button type="button" data-mode="multi" aria-pressed="false">多 Agent 协作</button>
+            <button type="button" data-mode="literature" aria-pressed="false">找文献</button>
+            <button type="button" data-mode="review" aria-pressed="false">文献综述</button>
+            <button type="button" id="preview-plan" title="不调用模型，查看本次查询范围">预览计划</button>
+            <span id="mode-hint"></span>
+          </div>
+          <div id="review-picker" hidden>
+            <strong>选取 2–5 篇参考文献</strong>
+            <div id="review-list"></div>
+            <small>所选原文片段会发给当前模型，通常调用 3 次，必要时再修订 1 次。请核对引用与原文。</small>
+            <button type="button" id="review-example">填入对比问题</button>
+            <div role="status" id="review-feedback"></div>
+          </div>
+          <div id="discovery" hidden>
+            仅本次联网 · 模型从当前问题提取关键词，向 Crossref 查询。请勿输入敏感内容。
+            <button type="button" id="topic-example">试填研究方向</button>
+            <button type="button" id="keyword-search">关键词 / DOI（不用模型）</button>
+          </div>
+          <div id="query-plan" role="status" hidden></div>
+          <div class="composer-box">
+            <textarea id="message" rows="3" required aria-label="发送给 Agent 的消息" placeholder="描述目标，例如「结合审稿意见和 R61 制定下周复核计划」…"></textarea>
+            <div class="row">
+              <span class="context"><span data-icon="book"></span><span id="context"></span></span>
+              <button class="primary send" type="submit" title="发送消息 (Enter)" aria-label="发送消息"><span data-icon="up"></span></button>
+            </div>
+          </div>
+          <div class="footnote"><span data-icon="shield"></span>所有写操作均需人工确认后执行</div>
+        </form>
+      </article>
+    </section>
+    <section id="research" class="stack" hidden>
+      <article class="panel">
+        <div class="panel-head"><h2><span data-icon="chart"></span>实验可视化</h2>
+          <div class="actions"><button id="csv-open" class="primary"><span data-icon="layers"></span>导入 CSV</button>
+          <button class="outline" data-form="experiment"><span data-icon="plus"></span>记录实验</button></div></div>
+        <div id="run-chart" class="chart-box"></div>
+      </article>
+      <article class="panel">
+        <div class="panel-head"><h2><span data-icon="book"></span>论文列表</h2><button class="primary" data-form="paper"><span data-icon="plus"></span>新建论文</button></div>
+        <div id="papers"></div>
+      </article>
+      <article class="panel">
+        <div class="panel-head"><h2><span data-icon="flask"></span>实验记录</h2>
+          <div class="actions">
+            <button class="outline" data-form="experiment"><span data-icon="plus"></span>单独记录实验</button>
+            <button class="primary" data-form="bundle"><span data-icon="layers"></span>打包录入实验 + 任务</button>
+          </div>
+        </div>
+        <form id="research-filters" class="filters">
+          <select name="paper_id" aria-label="按论文筛选"></select>
+          <input type="search" name="run_code" aria-label="实验编号" placeholder="输入完整实验编号">
+          <button class="outline">筛选</button><button type="reset">重置</button>
+        </form>
+        <div id="experiments"></div>
+      </article>
+    </section>
+    <section id="tasks" class="panel" hidden>
+      <div class="panel-head"><h2><span data-icon="tasks"></span>任务管理 <small id="task-count"></small></h2>
+        <div class="actions"><button id="export-plan" class="outline" disabled>导出当前清单</button>
+          <button class="primary" data-form="task"><span data-icon="plus"></span>新建任务</button></div>
+      </div>
+      <form id="task-filters" class="filters">
+        <select name="paper_id" aria-label="按论文筛选"></select>
+        <select name="experiment_id" aria-label="按实验筛选"></select>
+        <select name="status" aria-label="按状态筛选"><option value="">全部状态</option><option value="todo">待办</option><option value="done">已完成</option></select>
+        <select name="priority" aria-label="按优先级筛选"><option value="">全部优先级</option><option value="3">优先级 3</option><option value="2">优先级 2</option><option value="1">优先级 1</option></select>
+        <input type="search" id="find-task" placeholder="搜索标题、内容或来源" aria-label="搜索任务">
+        <select id="deadline" aria-label="按截止日期筛选">
+          <option value="all">全部日期</option><option value="overdue">已逾期</option>
+          <option value="today">今天到期</option><option value="week">未来 7 天</option>
+          <option value="unscheduled">未排期</option>
+        </select>
+        <input name="task_type" placeholder="任务类型" aria-label="任务类型">
+        <button class="outline">筛选</button><button type="reset">重置</button>
+      </form>
+      <div id="task-list"></div>
+    </section>
+    <section id="documents" hidden>
+      <article class="panel">
+        <div class="panel-head">
+          <h2><span data-icon="file"></span>论文文档 <small id="doc-count"></small></h2>
+          <button id="add-document" class="primary"><span data-icon="plus"></span>导入 / 新建</button>
+        </div>
+        <div class="filters">
+          <select id="document-type" aria-label="文档类型">
+            <option value="">全部类型</option><option value="draft">论文草稿</option><option value="review">审稿意见</option><option value="reference">参考文献</option>
+          </select>
+        </div>
+        <details id="imports" hidden open>
+          <summary id="job-count">后台导入</summary>
+          <div id="job-list"></div>
+        </details>
+        <div id="library" aria-live="polite"></div>
+      </article>
+      <article class="panel">
+        <div class="panel-head">
+          <h2><span data-icon="search"></span>文档搜索与精读</h2>
+          <span id="search-scope" class="badge phase"></span>
+        </div>
+        <form id="search-documents">
+          <textarea name="query" required rows="3" aria-label="检索问题" placeholder="例如，审稿人对 R61 南向图像重建结果有什么疑问？"></textarea>
+          <div class="row">
+            <label>最多返回 <input type="number" name="top_k" value="5" min="1" max="10" required> 个片段</label>
+            <button class="primary"><span data-icon="search"></span>检索原文</button>
+          </div>
+        </form>
+        <div id="hits" aria-live="polite"></div>
+      </article>
+    </section>
+    <section id="matrix" class="stack" hidden>
+      <article class="panel">
+        <div class="panel-head"><h2><span data-icon="layers"></span>文献对比矩阵</h2>
+          <div class="actions"><button class="outline" id="add-reference"><span data-icon="plus"></span>导入参考文献</button>
+            <button id="compare" class="primary" disabled>生成矩阵</button></div></div>
+        <div class="matrix-tools">
+          <div class="row"><p>选择同一项目下的 2–5 篇参考文献。按章节和关键词摘录原文，全程本地处理。</p><small id="picked"></small></div>
+          <div id="reference-list"></div>
+          <div class="sample-notes actions">公开论文阅读笔记 · 确认保存后加入所选项目
+            <button class="outline" data-sample="0">ResNet · CVPR 2016</button>
+            <button class="outline" data-sample="1">Inception · CVPR 2015</button>
+          </div>
+        </div>
+      </article>
+      <article id="comparison" class="panel" aria-live="polite" hidden></article>
+    </section>
+    <section id="journal" hidden>
+      <p id="journal-empty" class="empty">请先在顶部选择一个论文项目。</p>
+      <div class="journal-grid" hidden>
+        <article class="panel">
+          <div class="panel-head"><h2><span data-icon="book"></span>项目长期记忆</h2><small id="memory-count"></small></div>
+          <form id="note-form">
+            <label>记录类型<select name="category"><option value="goal">研究目标</option><option value="decision">实验决策</option><option value="preference">协作偏好</option></select></label>
+            <textarea aria-label="记忆内容" name="content" maxlength="400" rows="4" required placeholder="例如：先报告基线和样本量，所有对比标明划分方式。"></textarea>
+            <label><input type="checkbox" name="enabled">允许 Agent 跨对话参考此条记忆</label>
+            <p>默认仅本地保存。开启后，问答和规划可能把本项目最多 5 条记忆发给模型。请勿填写密钥或未获准分享的内容。</p>
+            <div class="actions"><button class="primary">保存记忆</button><button type="reset">取消编辑</button></div>
+          </form>
+          <div id="notes"></div>
+        </article>
+        <article class="panel">
+          <div class="panel-head"><h2><span data-icon="calendar"></span>科研周报</h2>
+            <div class="actions"><button id="copy-week" class="outline">复制</button><button id="download-week" class="primary">导出 Markdown</button></div>
+          </div>
+          <div class="actions week-controls">
+            <button id="last-week">上一周</button><input id="report-day" type="date" aria-label="周报日期">
+            <button id="next-week">下一周</button><button class="outline" id="this-week">本周</button>
+          </div>
+          <p class="report-hint">按所选日期所在周自动汇总本地记录，不调用模型。可编辑后导出，切换周或刷新将重新生成。</p>
+          <textarea id="report-text" rows="24" aria-label="周报草稿"></textarea>
+        </article>
+      </div>
+    </section>
+    <section id="benchmark" class="panel" hidden>
+      <div class="panel-head"><h2>检索评测</h2><a download href="./retrieval.json">下载逐题报告 ↓</a></div>
+      <div id="bench-body"></div>
+    </section>
+    <section id="audit" class="panel" hidden>
+      <div class="panel-head"><h2><span data-icon="history"></span>运行审计</h2>
+        <select id="limit" aria-label="显示数量"><option value="20">最近 20 条</option><option value="50">最近 50 条</option><option value="100">最近 100 条</option></select>
+      </div>
+      <div class="scroll"><table><thead><tr><th>运行时间</th><th>状态</th><th>Request ID</th><th>步数</th><th>Token</th><th>耗时</th><th>模型</th></tr></thead><tbody id="runs"></tbody></table></div>
+    </section>
+  </main>
+  <dialog id="csv-box" aria-labelledby="csv-title">
+    <div class="panel-head"><h2 id="csv-title">批量导入实验</h2><button id="csv-close">关闭</button></div>
+    <div class="csv-body">
+      <strong id="csv-target"></strong>
+      <p>UTF-8 或 GB18030，最多 1 MiB、500 条。实验编号和实验设置必填，结论选填，其余列作为指标。已有编号将阻止整批导入。</p>
+      <div class="actions"><button id="csv-template" class="outline">下载示例 CSV</button>
+        <input type="file" id="csv-file" aria-label="实验 CSV" accept=".csv,text/csv"></div>
+      <div id="csv-preview" aria-live="polite"></div>
+      <button id="csv-confirm" class="primary" disabled>确认整批导入</button>
+    </div>
+  </dialog>
+  <dialog id="reader" aria-labelledby="reader-title">
+    <div class="panel-head"><h2 id="reader-title"></h2>
+      <button id="reader-close" aria-label="关闭原文"><span data-icon="close"></span></button>
+    </div>
+    <p id="reader-info"></p>
+    <div class="reading">
+      <aside aria-label="章节大纲"><h3>章节大纲</h3><div id="outline"></div></aside>
+      <article id="reader-text" aria-live="polite" tabindex="0"></article>
+    </div>
+  </dialog>
+  <dialog id="modal" aria-labelledby="modal-title">
+    <div class="panel-head"><h2 id="modal-title"></h2><button id="close" aria-label="关闭"><span data-icon="close"></span></button></div>
+    <form id="editor"><div id="fields"></div><div id="form-error" role="alert"></div>
+      <div class="actions"><button type="button" id="cancel">取消</button><button class="primary" id="save">保存</button></div>
+    </form>
+  </dialog>
+  <div id="notice" role="status" hidden></div>
+<dialog id="lookup">
+    <form id="lookup-form">
+      <button type="button" id="close-lookup" style="float:right">关闭</button>
+      <h3>Crossref 文献检索</h3>
+      <label>关键词查 Crossref，或输入 DOI 直接导入<input name="query" required minlength="2" maxlength="160" placeholder="graph neural networks traffic forecasting"></label>
+      <label>起始年份（选填）<input name="year" type="number" min="1800" max="2100"></label>
+      <button class="primary">检索题录</button>
+    </form>
+    <div id="lookup-results" aria-live="polite"></div>
+  </dialog>
+</body>
+</html>

@@ -1,0 +1,1650 @@
+{
+  "version": 1,
+  "repeats": 5,
+  "corpus": [
+    {
+      "document_id": 1,
+      "chunk_index": 1,
+      "section_title": "Southbound",
+      "snippet": "R61 showed a 2.31% gain, not significant under bootstrap."
+    },
+    {
+      "document_id": 2,
+      "chunk_index": 1,
+      "section_title": "Ablation study",
+      "snippet": "Removing the spatial gate increased error by 4%."
+    },
+    {
+      "document_id": 3,
+      "chunk_index": 1,
+      "section_title": "Graph neural networks",
+      "snippet": "Sensor links are learned from historical speeds."
+    },
+    {
+      "document_id": 4,
+      "chunk_index": 1,
+      "section_title": "Graph convolutional network",
+      "snippet": "We use a fixed road adjacency matrix."
+    },
+    {
+      "document_id": 5,
+      "chunk_index": 1,
+      "section_title": "Precipitation",
+      "snippet": "Radar estimates were corrected with gauges."
+    },
+    {
+      "document_id": 6,
+      "chunk_index": 1,
+      "section_title": "Weather forecasting",
+      "snippet": "The atmospheric model predicts pressure six hours ahead."
+    },
+    {
+      "document_id": 7,
+      "chunk_index": 1,
+      "section_title": "Traffic flow",
+      "snippet": "Vehicle counts are aggregated every five minutes."
+    },
+    {
+      "document_id": 8,
+      "chunk_index": 1,
+      "section_title": "Temporal split",
+      "snippet": "Time series were divided chronologically to prevent leakage."
+    },
+    {
+      "document_id": 9,
+      "chunk_index": 1,
+      "section_title": "Multi-scale",
+      "snippet": "The encoder uses hourly and weekly resolutions."
+    },
+    {
+      "document_id": 10,
+      "chunk_index": 1,
+      "section_title": "Self-supervised objective",
+      "snippet": "Masked station readings are reconstructed without labels."
+    },
+    {
+      "document_id": 11,
+      "chunk_index": 1,
+      "section_title": "Contrastive learning",
+      "snippet": "Positive pairs use nearby timestamps."
+    },
+    {
+      "document_id": 12,
+      "chunk_index": 1,
+      "section_title": "Evaluation",
+      "snippet": "RMSE on the urban test split was 3.7 km/h."
+    },
+    {
+      "document_id": 13,
+      "chunk_index": 1,
+      "section_title": "Robustness",
+      "snippet": "Mean absolute error under sensor dropout was 2.1."
+    },
+    {
+      "document_id": 14,
+      "chunk_index": 1,
+      "section_title": "Training loss",
+      "snippet": "We minimize MSE after normalization."
+    },
+    {
+      "document_id": 15,
+      "chunk_index": 1,
+      "section_title": "Dataset",
+      "snippet": "PEMS08 contains highway stations in California."
+    },
+    {
+      "document_id": 16,
+      "chunk_index": 1,
+      "section_title": "Baseline",
+      "snippet": "The persistence predictor repeats the last value."
+    },
+    {
+      "document_id": 17,
+      "chunk_index": 1,
+      "section_title": "Limitations",
+      "snippet": "The model was not evaluated in winter."
+    },
+    {
+      "document_id": 18,
+      "chunk_index": 1,
+      "section_title": "Transfer learning",
+      "snippet": "Weights are transferred between cities with sparse observations."
+    },
+    {
+      "document_id": 19,
+      "chunk_index": 1,
+      "section_title": "Remote sensing",
+      "snippet": "Satellite imagery is aligned with ground stations."
+    },
+    {
+      "document_id": 20,
+      "chunk_index": 1,
+      "section_title": "Anomaly detection",
+      "snippet": "Thresholds were fitted on healthy devices only."
+    },
+    {
+      "document_id": 21,
+      "chunk_index": 1,
+      "section_title": "实验设置",
+      "snippet": "R64 与 R65 固定随机种子复现实验，重复运行五次。"
+    },
+    {
+      "document_id": 22,
+      "chunk_index": 1,
+      "section_title": "掩码语言模型",
+      "snippet": "随机遮盖部分输入词元并恢复原词。"
+    },
+    {
+      "document_id": 23,
+      "chunk_index": 1,
+      "section_title": "微调策略",
+      "snippet": "冻结前六层参数，仅更新分类头。"
+    },
+    {
+      "document_id": 24,
+      "chunk_index": 1,
+      "section_title": "硬件记录",
+      "snippet": "量子电路仿真占用显存八吉字节。"
+    },
+    {
+      "document_id": 25,
+      "chunk_index": 1,
+      "section_title": "R61 setup",
+      "snippet": "Bootstrap confidence intervals are not computed in this training script."
+    },
+    {
+      "document_id": 26,
+      "chunk_index": 1,
+      "section_title": "Temporal ablation",
+      "snippet": "The temporal gate was disabled on holidays."
+    },
+    {
+      "document_id": 27,
+      "chunk_index": 1,
+      "section_title": "Graph neural networks",
+      "snippet": "An overview of molecular property prediction with graph networks."
+    },
+    {
+      "document_id": 28,
+      "chunk_index": 1,
+      "section_title": "Precipitation forecast",
+      "snippet": "Gauge data are unavailable offshore. The model predicts rainfall totals."
+    },
+    {
+      "document_id": 29,
+      "chunk_index": 1,
+      "section_title": "Traffic flow",
+      "snippet": "The traffic flow predictor relies on historical speed and occupancy."
+    },
+    {
+      "document_id": 30,
+      "chunk_index": 1,
+      "section_title": "Remote sensing",
+      "snippet": "A remote sensing model predicts crop yields from monthly satellite images."
+    },
+    {
+      "document_id": 31,
+      "chunk_index": 1,
+      "section_title": "Evaluation metrics",
+      "snippet": "RMSE and MSE have different physical units."
+    },
+    {
+      "document_id": 32,
+      "chunk_index": 1,
+      "section_title": "Self-supervised pretraining",
+      "snippet": "Language encoders use a masked language model objective."
+    },
+    {
+      "document_id": 33,
+      "chunk_index": 1,
+      "section_title": "迁移学习",
+      "snippet": "跨域训练用到了自监督对比学习。"
+    },
+    {
+      "document_id": 34,
+      "chunk_index": 1,
+      "section_title": "量子实验",
+      "snippet": "量子电路深度固定，硬件阶段尚未启动。"
+    },
+    {
+      "document_id": 35,
+      "chunk_index": 1,
+      "section_title": "训练配置",
+      "snippet": "R64 使用不同学习率选择最优模型。"
+    },
+    {
+      "document_id": 36,
+      "chunk_index": 1,
+      "section_title": "城市数据集",
+      "snippet": "交通流数据集在节假日存在系统性偏差。"
+    }
+  ],
+  "cases": [
+    {
+      "query": "R61 bootstrap",
+      "group": "同语种",
+      "target": 1,
+      "hybrid": {
+        "ids": [
+          25,
+          1,
+          27,
+          29,
+          18,
+          3,
+          4,
+          7,
+          11,
+          14
+        ],
+        "rank": 2,
+        "ms": 0.6556
+      },
+      "bm25": {
+        "ids": [
+          25,
+          1,
+          27,
+          29,
+          18,
+          3,
+          4,
+          7,
+          11,
+          14
+        ],
+        "rank": 2,
+        "ms": 0.6129
+      }
+    },
+    {
+      "query": "Removing spatial gate",
+      "group": "同语种",
+      "target": 2,
+      "bm25": {
+        "ids": [
+          2,
+          26,
+          30,
+          19,
+          18,
+          17,
+          7,
+          5,
+          14,
+          6
+        ],
+        "rank": 1,
+        "ms": 0.6412
+      },
+      "hybrid": {
+        "ids": [
+          2,
+          26,
+          30,
+          19,
+          18,
+          17,
+          7,
+          5,
+          14,
+          6
+        ],
+        "rank": 1,
+        "ms": 0.6678
+      }
+    },
+    {
+      "query": "learned sensor links",
+      "group": "同语种",
+      "target": 3,
+      "hybrid": {
+        "ids": [
+          3,
+          13,
+          11,
+          18,
+          30,
+          19,
+          16,
+          8
+        ],
+        "rank": 1,
+        "ms": 0.6572
+      },
+      "bm25": {
+        "ids": [
+          3,
+          13,
+          11,
+          18,
+          30,
+          19,
+          16,
+          8
+        ],
+        "rank": 1,
+        "ms": 0.6328
+      }
+    },
+    {
+      "query": "fixed adjacency matrix",
+      "group": "同语种",
+      "target": 4,
+      "bm25": {
+        "ids": [
+          4,
+          31,
+          5,
+          29,
+          9,
+          16,
+          32,
+          25
+        ],
+        "rank": 1,
+        "ms": 0.6412
+      },
+      "hybrid": {
+        "ids": [
+          4,
+          31,
+          5,
+          29,
+          9,
+          16,
+          32,
+          25
+        ],
+        "rank": 1,
+        "ms": 0.6446
+      }
+    },
+    {
+      "query": "radar gauges",
+      "group": "同语种",
+      "target": 5,
+      "hybrid": {
+        "ids": [
+          5,
+          28,
+          30
+        ],
+        "rank": 1,
+        "ms": 0.607
+      },
+      "bm25": {
+        "ids": [
+          5,
+          28,
+          30
+        ],
+        "rank": 1,
+        "ms": 0.5865
+      }
+    },
+    {
+      "query": "pressure six hours",
+      "group": "同语种",
+      "target": 6,
+      "bm25": {
+        "ids": [
+          6,
+          9,
+          13,
+          28,
+          5,
+          32,
+          20,
+          10,
+          16,
+          8
+        ],
+        "rank": 1,
+        "ms": 0.6152
+      },
+      "hybrid": {
+        "ids": [
+          6,
+          9,
+          13,
+          28,
+          5,
+          32,
+          20,
+          10,
+          16,
+          8
+        ],
+        "rank": 1,
+        "ms": 0.6298
+      }
+    },
+    {
+      "query": "vehicle counts",
+      "group": "同语种",
+      "target": 7,
+      "hybrid": {
+        "ids": [
+          7,
+          1,
+          19
+        ],
+        "rank": 1,
+        "ms": 0.6189
+      },
+      "bm25": {
+        "ids": [
+          7,
+          1,
+          19
+        ],
+        "rank": 1,
+        "ms": 0.5957
+      }
+    },
+    {
+      "query": "prevent leakage",
+      "group": "同语种",
+      "target": 8,
+      "bm25": {
+        "ids": [
+          8,
+          32,
+          11,
+          18,
+          28,
+          31,
+          5,
+          30,
+          7,
+          3
+        ],
+        "rank": 1,
+        "ms": 0.6239
+      },
+      "hybrid": {
+        "ids": [
+          8,
+          32,
+          11,
+          18,
+          28,
+          31,
+          5,
+          30,
+          7,
+          3
+        ],
+        "rank": 1,
+        "ms": 0.6487
+      }
+    },
+    {
+      "query": "weekly resolutions",
+      "group": "同语种",
+      "target": 9,
+      "hybrid": {
+        "ids": [
+          9,
+          4,
+          13,
+          17,
+          20,
+          18,
+          15,
+          2,
+          5,
+          12
+        ],
+        "rank": 1,
+        "ms": 0.6659
+      },
+      "bm25": {
+        "ids": [
+          9,
+          4,
+          13,
+          17,
+          20,
+          18,
+          15,
+          2,
+          5,
+          12
+        ],
+        "rank": 1,
+        "ms": 0.6326
+      }
+    },
+    {
+      "query": "masked station readings",
+      "group": "同语种",
+      "target": 10,
+      "bm25": {
+        "ids": [
+          10,
+          32,
+          2,
+          5,
+          17,
+          28,
+          19,
+          15,
+          14,
+          12
+        ],
+        "rank": 1,
+        "ms": 0.8804
+      },
+      "hybrid": {
+        "ids": [
+          10,
+          32,
+          2,
+          5,
+          17,
+          28,
+          19,
+          15,
+          14,
+          12
+        ],
+        "rank": 1,
+        "ms": 0.7002
+      }
+    },
+    {
+      "query": "positive pairs",
+      "group": "同语种",
+      "target": 11,
+      "hybrid": {
+        "ids": [
+          11,
+          10,
+          32,
+          18,
+          7
+        ],
+        "rank": 1,
+        "ms": 0.6136
+      },
+      "bm25": {
+        "ids": [
+          11,
+          10,
+          32,
+          18,
+          7
+        ],
+        "rank": 1,
+        "ms": 0.5892
+      }
+    },
+    {
+      "query": "urban RMSE",
+      "group": "同语种",
+      "target": 12,
+      "bm25": {
+        "ids": [
+          12,
+          31
+        ],
+        "rank": 1,
+        "ms": 0.5742
+      },
+      "hybrid": {
+        "ids": [
+          12,
+          31
+        ],
+        "rank": 1,
+        "ms": 2.326
+      }
+    },
+    {
+      "query": "sensor dropout",
+      "group": "同语种",
+      "target": 13,
+      "hybrid": {
+        "ids": [
+          13,
+          3,
+          30,
+          19,
+          1,
+          10,
+          27
+        ],
+        "rank": 1,
+        "ms": 0.6228
+      },
+      "bm25": {
+        "ids": [
+          13,
+          3,
+          30,
+          19,
+          1,
+          10,
+          27
+        ],
+        "rank": 1,
+        "ms": 0.6022
+      }
+    },
+    {
+      "query": "MSE normalization",
+      "group": "同语种",
+      "target": 14,
+      "bm25": {
+        "ids": [
+          14,
+          31,
+          20,
+          2,
+          5,
+          12,
+          17,
+          26,
+          28,
+          15
+        ],
+        "rank": 1,
+        "ms": 0.6316
+      },
+      "hybrid": {
+        "ids": [
+          14,
+          31,
+          20,
+          2,
+          5,
+          12,
+          17,
+          26,
+          28,
+          15
+        ],
+        "rank": 1,
+        "ms": 2.3756
+      }
+    },
+    {
+      "query": "PEMS08 stations",
+      "group": "同语种",
+      "target": 15,
+      "hybrid": {
+        "ids": [
+          15,
+          19,
+          17,
+          5,
+          28,
+          10,
+          2,
+          12,
+          26,
+          31
+        ],
+        "rank": 1,
+        "ms": 0.6512
+      },
+      "bm25": {
+        "ids": [
+          15,
+          19,
+          17,
+          5,
+          28,
+          10,
+          2,
+          12,
+          26,
+          31
+        ],
+        "rank": 1,
+        "ms": 0.6128
+      }
+    },
+    {
+      "query": "persistence predictor",
+      "group": "同语种",
+      "target": 16,
+      "bm25": {
+        "ids": [
+          16,
+          29,
+          32,
+          28,
+          27,
+          6,
+          30,
+          3,
+          10,
+          25
+        ],
+        "rank": 1,
+        "ms": 0.6517
+      },
+      "hybrid": {
+        "ids": [
+          16,
+          29,
+          32,
+          28,
+          27,
+          6,
+          30,
+          3,
+          10,
+          25
+        ],
+        "rank": 1,
+        "ms": 0.6695
+      }
+    },
+    {
+      "query": "evaluated in winter",
+      "group": "同语种",
+      "target": 17,
+      "hybrid": {
+        "ids": [
+          17,
+          12,
+          31,
+          25,
+          15,
+          16,
+          5,
+          7,
+          14,
+          26
+        ],
+        "rank": 1,
+        "ms": 0.6432
+      },
+      "bm25": {
+        "ids": [
+          17,
+          12,
+          31,
+          25,
+          15,
+          16,
+          5,
+          7,
+          14,
+          26
+        ],
+        "rank": 1,
+        "ms": 0.6334
+      }
+    },
+    {
+      "query": "between cities",
+      "group": "同语种",
+      "target": 18,
+      "bm25": {
+        "ids": [
+          18,
+          27,
+          3,
+          4,
+          11,
+          9,
+          8,
+          29
+        ],
+        "rank": 1,
+        "ms": 0.6088
+      },
+      "hybrid": {
+        "ids": [
+          18,
+          27,
+          3,
+          4,
+          11,
+          9,
+          8,
+          29
+        ],
+        "rank": 1,
+        "ms": 0.6233
+      }
+    },
+    {
+      "query": "satellite imagery",
+      "group": "同语种",
+      "target": 19,
+      "hybrid": {
+        "ids": [
+          19,
+          30,
+          8,
+          7,
+          5,
+          32,
+          12,
+          17,
+          26,
+          2
+        ],
+        "rank": 1,
+        "ms": 0.6333
+      },
+      "bm25": {
+        "ids": [
+          19,
+          30,
+          8,
+          7,
+          5,
+          32,
+          12,
+          17,
+          26,
+          2
+        ],
+        "rank": 1,
+        "ms": 0.6178
+      }
+    },
+    {
+      "query": "healthy devices",
+      "group": "同语种",
+      "target": 20,
+      "bm25": {
+        "ids": [
+          20,
+          6
+        ],
+        "rank": 1,
+        "ms": 0.6075
+      },
+      "hybrid": {
+        "ids": [
+          20,
+          6
+        ],
+        "rank": 1,
+        "ms": 0.6151
+      }
+    },
+    {
+      "query": "R65 随机种子",
+      "group": "同语种",
+      "target": 21,
+      "hybrid": {
+        "ids": [
+          21,
+          22
+        ],
+        "rank": 1,
+        "ms": 0.5778
+      },
+      "bm25": {
+        "ids": [
+          21,
+          22
+        ],
+        "rank": 1,
+        "ms": 0.5693
+      }
+    },
+    {
+      "query": "遮盖输入词元",
+      "group": "同语种",
+      "target": 22,
+      "bm25": {
+        "ids": [
+          22
+        ],
+        "rank": 1,
+        "ms": 0.5595
+      },
+      "hybrid": {
+        "ids": [
+          22
+        ],
+        "rank": 1,
+        "ms": 0.5835
+      }
+    },
+    {
+      "query": "冻结分类头",
+      "group": "同语种",
+      "target": 23,
+      "hybrid": {
+        "ids": [
+          23
+        ],
+        "rank": 1,
+        "ms": 0.57
+      },
+      "bm25": {
+        "ids": [
+          23
+        ],
+        "rank": 1,
+        "ms": 0.5632
+      }
+    },
+    {
+      "query": "量子电路显存",
+      "group": "同语种",
+      "target": 24,
+      "bm25": {
+        "ids": [
+          34,
+          24
+        ],
+        "rank": 2,
+        "ms": 0.5592
+      },
+      "hybrid": {
+        "ids": [
+          34,
+          24
+        ],
+        "rank": 2,
+        "ms": 0.5775
+      }
+    },
+    {
+      "query": "南向显著性检验",
+      "group": "跨语种",
+      "target": 1,
+      "hybrid": {
+        "ids": [],
+        "rank": 0,
+        "ms": 0.5876
+      },
+      "bm25": {
+        "ids": [],
+        "rank": 0,
+        "ms": 0.5729
+      }
+    },
+    {
+      "query": "空间门控消融实验",
+      "group": "跨语种",
+      "target": 2,
+      "bm25": {
+        "ids": [
+          21,
+          34
+        ],
+        "rank": 0,
+        "ms": 0.5731
+      },
+      "hybrid": {
+        "ids": [
+          2,
+          26,
+          21,
+          34
+        ],
+        "rank": 1,
+        "ms": 2.3378
+      }
+    },
+    {
+      "query": "图神经网络的传感器连接",
+      "group": "跨语种",
+      "target": 3,
+      "hybrid": {
+        "ids": [
+          3,
+          27
+        ],
+        "rank": 1,
+        "ms": 2.3023
+      },
+      "bm25": {
+        "ids": [],
+        "rank": 0,
+        "ms": 0.597
+      }
+    },
+    {
+      "query": "图卷积网络邻接矩阵",
+      "group": "跨语种",
+      "target": 4,
+      "bm25": {
+        "ids": [],
+        "rank": 0,
+        "ms": 0.5836
+      },
+      "hybrid": {
+        "ids": [
+          4
+        ],
+        "rank": 1,
+        "ms": 2.2628
+      }
+    },
+    {
+      "query": "降雨雷达校准",
+      "group": "跨语种",
+      "target": 5,
+      "hybrid": {
+        "ids": [
+          5,
+          28
+        ],
+        "rank": 1,
+        "ms": 2.2548
+      },
+      "bm25": {
+        "ids": [],
+        "rank": 0,
+        "ms": 0.5629
+      }
+    },
+    {
+      "query": "气象预测时间跨度",
+      "group": "跨语种",
+      "target": 6,
+      "bm25": {
+        "ids": [],
+        "rank": 0,
+        "ms": 0.5833
+      },
+      "hybrid": {
+        "ids": [
+          6
+        ],
+        "rank": 1,
+        "ms": 2.2732
+      }
+    },
+    {
+      "query": "交通流的统计间隔",
+      "group": "跨语种",
+      "target": 7,
+      "hybrid": {
+        "ids": [
+          36,
+          7,
+          29
+        ],
+        "rank": 2,
+        "ms": 2.2989
+      },
+      "bm25": {
+        "ids": [
+          36
+        ],
+        "rank": 0,
+        "ms": 0.5852
+      }
+    },
+    {
+      "query": "时间序列怎么切分",
+      "group": "跨语种",
+      "target": 8,
+      "bm25": {
+        "ids": [],
+        "rank": 0,
+        "ms": 0.5641
+      },
+      "hybrid": {
+        "ids": [
+          8
+        ],
+        "rank": 1,
+        "ms": 2.3064
+      }
+    },
+    {
+      "query": "多尺度编码器",
+      "group": "跨语种",
+      "target": 9,
+      "hybrid": {
+        "ids": [
+          9
+        ],
+        "rank": 1,
+        "ms": 2.2848
+      },
+      "bm25": {
+        "ids": [],
+        "rank": 0,
+        "ms": 0.5667
+      }
+    },
+    {
+      "query": "自监督重建目标",
+      "group": "跨语种",
+      "target": 10,
+      "bm25": {
+        "ids": [
+          33
+        ],
+        "rank": 0,
+        "ms": 0.571
+      },
+      "hybrid": {
+        "ids": [
+          33,
+          10,
+          32
+        ],
+        "rank": 2,
+        "ms": 2.2857
+      }
+    },
+    {
+      "query": "对比学习正样本",
+      "group": "跨语种",
+      "target": 11,
+      "hybrid": {
+        "ids": [
+          33,
+          11,
+          35
+        ],
+        "rank": 2,
+        "ms": 2.2803
+      },
+      "bm25": {
+        "ids": [
+          33,
+          35
+        ],
+        "rank": 0,
+        "ms": 0.5867
+      }
+    },
+    {
+      "query": "城市测试集均方根误差",
+      "group": "跨语种",
+      "target": 12,
+      "bm25": {
+        "ids": [
+          36
+        ],
+        "rank": 0,
+        "ms": 0.5826
+      },
+      "hybrid": {
+        "ids": [
+          12,
+          31,
+          36
+        ],
+        "rank": 1,
+        "ms": 2.3111
+      }
+    },
+    {
+      "query": "传感器失效的平均绝对误差",
+      "group": "跨语种",
+      "target": 13,
+      "hybrid": {
+        "ids": [
+          13
+        ],
+        "rank": 1,
+        "ms": 2.2918
+      },
+      "bm25": {
+        "ids": [],
+        "rank": 0,
+        "ms": 0.5898
+      }
+    },
+    {
+      "query": "归一化均方误差",
+      "group": "跨语种",
+      "target": 14,
+      "bm25": {
+        "ids": [],
+        "rank": 0,
+        "ms": 0.5684
+      },
+      "hybrid": {
+        "ids": [
+          14,
+          31
+        ],
+        "rank": 1,
+        "ms": 2.2706
+      }
+    },
+    {
+      "query": "高速公路数据集",
+      "group": "跨语种",
+      "target": 15,
+      "hybrid": {
+        "ids": [
+          36,
+          15
+        ],
+        "rank": 2,
+        "ms": 2.304
+      },
+      "bm25": {
+        "ids": [
+          36
+        ],
+        "rank": 0,
+        "ms": 0.5768
+      }
+    },
+    {
+      "query": "持久性基线",
+      "group": "跨语种",
+      "target": 16,
+      "bm25": {
+        "ids": [],
+        "rank": 0,
+        "ms": 0.5699
+      },
+      "hybrid": {
+        "ids": [
+          16
+        ],
+        "rank": 1,
+        "ms": 2.2592
+      }
+    },
+    {
+      "query": "季节局限性",
+      "group": "跨语种",
+      "target": 17,
+      "hybrid": {
+        "ids": [
+          17
+        ],
+        "rank": 1,
+        "ms": 2.2472
+      },
+      "bm25": {
+        "ids": [],
+        "rank": 0,
+        "ms": 0.5575
+      }
+    },
+    {
+      "query": "跨城市迁移学习",
+      "group": "跨语种",
+      "target": 18,
+      "bm25": {
+        "ids": [
+          33,
+          36,
+          35
+        ],
+        "rank": 0,
+        "ms": 0.5762
+      },
+      "hybrid": {
+        "ids": [
+          33,
+          18,
+          36,
+          35
+        ],
+        "rank": 2,
+        "ms": 2.3182
+      }
+    },
+    {
+      "query": "遥感影像对齐",
+      "group": "跨语种",
+      "target": 19,
+      "hybrid": {
+        "ids": [
+          19,
+          30
+        ],
+        "rank": 1,
+        "ms": 2.2604
+      },
+      "bm25": {
+        "ids": [],
+        "rank": 0,
+        "ms": 0.5606
+      }
+    },
+    {
+      "query": "异常检测阈值",
+      "group": "跨语种",
+      "target": 20,
+      "bm25": {
+        "ids": [],
+        "rank": 0,
+        "ms": 0.557
+      },
+      "hybrid": {
+        "ids": [
+          20
+        ],
+        "rank": 1,
+        "ms": 2.2761
+      }
+    },
+    {
+      "query": "reproducibility random seeds",
+      "group": "跨语种",
+      "target": 21,
+      "hybrid": {
+        "ids": [
+          18,
+          3,
+          8,
+          16,
+          27,
+          12,
+          29,
+          19,
+          30
+        ],
+        "rank": 0,
+        "ms": 0.6839
+      },
+      "bm25": {
+        "ids": [
+          18,
+          3,
+          8,
+          16,
+          27,
+          12,
+          29,
+          19,
+          30
+        ],
+        "rank": 0,
+        "ms": 0.6416
+      }
+    },
+    {
+      "query": "masked language model",
+      "group": "跨语种",
+      "target": 22,
+      "bm25": {
+        "ids": [
+          32,
+          10,
+          17,
+          6,
+          30,
+          28,
+          19,
+          8,
+          9
+        ],
+        "rank": 0,
+        "ms": 0.6229
+      },
+      "hybrid": {
+        "ids": [
+          32,
+          22,
+          10,
+          17,
+          6,
+          30,
+          28,
+          19,
+          8,
+          9
+        ],
+        "rank": 2,
+        "ms": 2.3652
+      }
+    },
+    {
+      "query": "fine-tuning layers",
+      "group": "跨语种",
+      "target": 23,
+      "hybrid": {
+        "ids": [
+          23,
+          16,
+          32,
+          11,
+          14,
+          18,
+          30,
+          31,
+          6,
+          19
+        ],
+        "rank": 1,
+        "ms": 2.3623
+      },
+      "bm25": {
+        "ids": [
+          16,
+          32,
+          11,
+          14,
+          18,
+          30,
+          31,
+          6,
+          19,
+          25
+        ],
+        "rank": 0,
+        "ms": 0.6253
+      }
+    },
+    {
+      "query": "quantum simulator memory",
+      "group": "跨语种",
+      "target": 24,
+      "bm25": {
+        "ids": [
+          2,
+          30,
+          9,
+          26,
+          19,
+          1,
+          29,
+          27,
+          3,
+          16
+        ],
+        "rank": 0,
+        "ms": 0.6344
+      },
+      "hybrid": {
+        "ids": [
+          2,
+          30,
+          9,
+          26,
+          19,
+          1,
+          29,
+          27,
+          3,
+          16
+        ],
+        "rank": 0,
+        "ms": 0.6594
+      }
+    },
+    {
+      "query": "斑马望远镜",
+      "group": "无答案",
+      "target": null,
+      "hybrid": {
+        "ids": [],
+        "rank": 0,
+        "ms": 0.5694
+      },
+      "bm25": {
+        "ids": [],
+        "rank": 0,
+        "ms": 0.5553
+      }
+    },
+    {
+      "query": "CRISPR",
+      "group": "无答案",
+      "target": null,
+      "bm25": {
+        "ids": [
+          25
+        ],
+        "rank": 0,
+        "ms": 0.5681
+      },
+      "hybrid": {
+        "ids": [
+          25
+        ],
+        "rank": 0,
+        "ms": 0.5777
+      }
+    },
+    {
+      "query": "月球采矿",
+      "group": "无答案",
+      "target": null,
+      "hybrid": {
+        "ids": [],
+        "rank": 0,
+        "ms": 0.5649
+      },
+      "bm25": {
+        "ids": [],
+        "rank": 0,
+        "ms": 0.5466
+      }
+    },
+    {
+      "query": "量子密钥分发",
+      "group": "无答案",
+      "target": null,
+      "bm25": {
+        "ids": [
+          34,
+          24
+        ],
+        "rank": 0,
+        "ms": 0.5685
+      },
+      "hybrid": {
+        "ids": [
+          34,
+          24
+        ],
+        "rank": 0,
+        "ms": 0.5756
+      }
+    },
+    {
+      "query": "火星交通流政策",
+      "group": "无答案",
+      "target": null,
+      "hybrid": {
+        "ids": [
+          36,
+          7,
+          29
+        ],
+        "rank": 0,
+        "ms": 2.2973
+      },
+      "bm25": {
+        "ids": [
+          36
+        ],
+        "rank": 0,
+        "ms": 0.5736
+      }
+    },
+    {
+      "query": "海洋酸化",
+      "group": "无答案",
+      "target": null,
+      "bm25": {
+        "ids": [],
+        "rank": 0,
+        "ms": 0.5543
+      },
+      "hybrid": {
+        "ids": [],
+        "rank": 0,
+        "ms": 0.5621
+      }
+    },
+    {
+      "query": "R900",
+      "group": "无答案",
+      "target": null,
+      "hybrid": {
+        "ids": [],
+        "rank": 0,
+        "ms": 0.5562
+      },
+      "bm25": {
+        "ids": [],
+        "rank": 0,
+        "ms": 0.6387
+      }
+    },
+    {
+      "query": "satellite insurance",
+      "group": "无答案",
+      "target": null,
+      "bm25": {
+        "ids": [
+          19,
+          30,
+          18,
+          3,
+          27,
+          8,
+          15,
+          6,
+          29,
+          16
+        ],
+        "rank": 0,
+        "ms": 0.6898
+      },
+      "hybrid": {
+        "ids": [
+          19,
+          30,
+          18,
+          3,
+          27,
+          8,
+          15,
+          6,
+          29,
+          16
+        ],
+        "rank": 0,
+        "ms": 0.7185
+      }
+    }
+  ],
+  "metrics": {
+    "bm25": {
+      "hit1": 0.4583333333333333,
+      "hit3": 0.5,
+      "mrr10": 0.4791666666666667,
+      "false_positive": 0.5,
+      "p95_ms": 0.6517
+    },
+    "hybrid": {
+      "hit1": 0.7708333333333334,
+      "hit3": 0.9375,
+      "mrr10": 0.8541666666666666,
+      "false_positive": 0.5,
+      "p95_ms": 2.3623
+    }
+  }
+}
