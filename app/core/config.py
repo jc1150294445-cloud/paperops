@@ -50,3 +50,9 @@ CACHE_TTL = min(3600, positive_setting("PAPEROPS_CACHE_TTL", 180))
 
 IMPORT_MODE = "celery" if os.getenv("PAPEROPS_IMPORT_MODE") == "celery" else "local"
 BROKER_PORT = min(65535, positive_setting("PAPEROPS_BROKER_PORT", 6390))
+
+# 只从本地读取固定版本的模型；安装文件后重启生效。
+MODEL_DIR = Path(os.getenv("PAPEROPS_MODEL_DIR", "E:/AI-Tools/Models/paperops-v1" if os.name == "nt"
+                          else str(Path.home() / ".cache/paperops-v1")))
+VECTOR_ENABLED = os.getenv("PAPEROPS_VECTOR", "auto") != "0" and DB_CONFIG["dbname"] != "paperops_test"
+RERANK_ENABLED = os.getenv("PAPEROPS_RERANK", "1") != "0"

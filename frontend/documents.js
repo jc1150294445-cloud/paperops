@@ -1,6 +1,6 @@
 import { api } from "./api.js";
 import { createDocument, removeRecord } from "./forms.js";
-import { $, icon, escape, empty, showError } from "./ui.js";
+import { $, icon, escape, empty, showError, isDeveloper } from "./ui.js";
 
 export function typeName(type) {
   if (type === "reference") return "参考文献";
@@ -28,11 +28,13 @@ function documentRow(doc, paper) {
   </div>`;
 }
 
+const strategies = {keyword:"关键词", vector:"E5 向量", hybrid:"混合召回", rerank:"BGE 精排"};
+
 function hitRow(hit, paper) {
   return `<article class="hit">
     <div class="row"><span class="badge section-name">${escape(hit.section_title || "正文")}</span>
       <span>${escape(paper)} · 片段 #${hit.chunk_index}</span>
-      <strong class="dev-only">BM25 ${hit.score.toFixed(4)}</strong></div>
+      <strong class="dev-only">${strategies[hit.retrieval] || strategies.keyword} ${hit.score.toFixed(4)}</strong></div>
     <blockquote>${escape(hit.snippet)}</blockquote>
     <div class="hit-links">${icon("file")}<span>${escape(hit.document_title)}</span>
       <button class="doc-title" data-doc="${hit.document_id}" data-chunk="${hit.chunk_index}">精读本节</button>
@@ -116,6 +118,26 @@ export function setupDocuments(state, refresh) {
   let documents = [];
   let libraryVersion = 0;
   let queryVersion = 0;
+  let statusVersion = 0;
+  async function retrievalStatus() {
+    const version = ++statusVersion;
+    const target = $("#retrieval-state");
+    target.textContent = "正在检查索引…";
+    try {
+      const info = await api("/documents/retrieval/status", {filters:{paper_id:state.paperId}});
+      if (version !== statusVersion) return;
+      for (const option of $("#retrieval-strategy").options) {
+        option.disabled = !["auto","keyword"].includes(option.value) && (info.mode === "keyword" || (option.value === "rerank" && info.mode !== "rerank"));
+      }
+      if ($("#retrieval-strategy").selectedOptions[0]?.disabled) $("#retrieval-strategy").value = "auto";
+      target.textContent = info.ready
+        ? `默认 · ${strategies[info.mode]} · 已索引 ${info.indexed}/${info.total} 个片段`
+        : "使用关键词检索 · 未启用本地向量索引";
+    } catch (error) {
+      if (version === statusVersion) target.textContent = error.message;
+    }
+  }
+  $("#retrieval-strategy").onchange = resetResults;
 
   async function loadLibrary() {
     const version = ++libraryVersion;
@@ -151,12 +173,14 @@ export function setupDocuments(state, refresh) {
     }
     const version = ++queryVersion;
     const body = { query, top_k: Number(form.elements.top_k.value) };
+    if (isDeveloper()) body.strategy = $("#retrieval-strategy").value;
     if (state.paperId) body.paper_id = Number(state.paperId);
     form.querySelector("button").disabled = true;
     results.innerHTML = empty("正在检索…");
     try {
       const data = await api("/documents/search", { method: "POST", body });
       if (version !== queryVersion) return;
+      retrievalStatus();
       results.innerHTML = data.items.map(hit => hitRow(hit, paper(hit.paper_id))).join("") ||
         empty("没有匹配片段，试试其他关键词或切换论文。");
     } catch (error) {
@@ -247,6 +271,7 @@ export function setupDocuments(state, refresh) {
   }
 
   function load() {
+    retrievalStatus();
     panel.hidden = true;
     loadJobs();
     resetResults();

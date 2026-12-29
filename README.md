@@ -6,6 +6,45 @@ PaperOps 将审稿意见、论文原文、实验依据和修订任务放在同�
 
 [项目总览截图](docs/overview.png) · [文献矩阵截图](docs/matrix.png) · [实验对比截图](docs/runs.png)（均使用隔离库的演示数据）
 
+## 本地向量检索与精排
+
+在「论文文档」搜索问题，或让 Agent 检索文档、对比多篇参考文献。系统先按论文和文档类型限定范围，再从两条路径召回片段。关键词与双语词表保留实验编号等精确匹配，[multilingual-e5-small](https://huggingface.co/Xenova/multilingual-e5-small) 将问题和片段编码为 384 维向量，由 PostgreSQL 的 [pgvector](https://github.com/pgvector/pgvector) 在范围内按余弦距离精确检索。两路各取最多 16 条，按倒数排名融合去重，再由 [BGE reranker](https://huggingface.co/Xenova/bge-reranker-base) 对最多 16 个问题与片段对重新打分。向量计算和精排使用本机 ONNX Runtime CPU，检索过程无需 API Key。Agent 生成回答仍遵循原有模型配置。
+
+### 启用与验证
+
+1. 安装项目依赖，并在当前 PostgreSQL **服务端**安装匹配主版本的 pgvector 扩展文件。应用启动时会尝试注册扩展和补齐列。如果应用账号权限不足，请由管理员在目标库执行 `CREATE EXTENSION IF NOT EXISTS vector`，并确保应用能迁移自己的表。
+2. 首次使用时在项目根目录运行以下命令。下载脚本只获取固定版本的量化权重和分词器，校验 SHA-256，已验证的文件可复用。Windows 默认模型目录在 E 盘，换位置时请让 `PAPEROPS_MODEL_DIR` 与下载目录一致。
+
+```powershell
+$env:PAPEROPS_MODEL_DIR = 'E:\AI-Tools\Models\paperops-v1'
+.\.venv\Scripts\python.exe scripts/prepare_models.py --directory $env:PAPEROPS_MODEL_DIR
+.\.venv\Scripts\python.exe run.py
+```
+
+3. 打开 [论文文档](http://127.0.0.1:8000/console/#documents)，在设置中开启开发者视图，刷新查看已索引片段数。后台每批处理 8 个新旧片段，正文或章节变更后自动重算。索引补齐前，自动模式仍可使用关键词。可用 `GET /documents/retrieval/status` 查看全库进度，也可传 `paper_id`。
+4. 对同一个问题切换检索方式，比较排在首位的原文和章节。接口 `POST /documents/search` 的可选 `strategy` 支持 `auto`（默认）、`keyword`、`vector`、`hybrid`、`rerank`。仅向量用于诊断，可能返回不相关的近邻。不同方式的分数不可直接比较，也不代表答案的可信概率。
+
+缺少扩展或 E5 时自动回退关键词。BGE 不可用时保留混合召回。模型推理失败后冷却 30 秒再尝试。可在启动前设置 `PAPEROPS_VECTOR=0` 关闭向量路径，或设置 `PAPEROPS_RERANK=0` 仅关闭精排。
+
+### 四组检索对照
+
+开发者视图 → [检索评测](http://127.0.0.1:8000/console/#benchmark) 可查看[固定快照](frontend/semantic.json)，按改善、退步或共同失误逐题比较。下表的关键词组沿用原有 BM25 与双语词表融合方案。36 个模拟片段、48 道有目标的问题和 8 道无答案问题均来自[公开样例](evals/retrieval_cases.py)。
+
+| 方式 | 首位命中 | 前三命中 | MRR@10 | 无答案仍返回候选 | P95 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 关键词与双语词表 | 37/48 | 45/48 | 0.854 | 4/8 | 3.43 ms |
+| 仅 E5 向量 | 23/48 | 29/48 | 0.578 | 8/8 | 4.62 ms |
+| 混合召回 | 35/48 | 44/48 | 0.821 | 4/8 | 7.52 ms |
+| 混合召回 + BGE 精排 | 41/48 | 47/48 | 0.917 | 4/8 | 116.98 ms |
+
+这是**调参集**，纯向量候选的精排门槛（原始分数 −2.5）参考了这组结果。每题每组只运行一次，P95 包含本机数据库查询和模型推理，不含建库、预热、HTTP 和 LLM。精排提高了这组题的首位命中，增加了延迟，仍有一半无答案问题返回候选。不能据此推断独立论文库的效果或回答准确率。
+
+复测前通过当前进程的数据库环境变量提供本机测试连接。脚本禁用 dotenv，强制使用 `paperops_test` 和临时表，运行本地模型，不访问真实 LLM。默认只输出终端成绩，附加 `--output frontend/semantic.json` 才会更新页面快照。
+
+```powershell
+.\.venv\Scripts\python.exe evals/semantic_eval.py
+```
+
 ## 实验导入、项目记忆和科研周报
 
 [CSV 预览](docs/csv.png) · [项目记忆和周报](docs/journal.png)

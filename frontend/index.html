@@ -202,6 +202,14 @@
           <span id="search-scope" class="badge phase"></span>
         </div>
         <form id="search-documents">
+          <div class="retrieval-tools dev-only">
+            <label>检索方式 <select id="retrieval-strategy">
+              <option value="auto">自动</option><option value="keyword">关键词与双语词表</option>
+              <option value="vector">仅向量（诊断）</option><option value="hybrid">混合召回</option>
+              <option value="rerank">混合召回 + 精排</option>
+            </select></label>
+            <span id="retrieval-state" role="status"></span>
+          </div>
           <textarea name="query" required rows="3" aria-label="检索问题" placeholder="例如，审稿人对 R61 南向图像重建结果有什么疑问？"></textarea>
           <div class="row">
             <label>最多返回 <input type="number" name="top_k" value="5" min="1" max="10" required> 个片段</label>
@@ -255,7 +263,9 @@
       </div>
     </section>
     <section id="benchmark" class="panel" hidden>
-      <div class="panel-head"><h2>检索评测</h2><a download href="./retrieval.json">下载逐题报告 ↓</a></div>
+      <div class="panel-head"><h2>检索评测</h2>
+        <select id="bench-kind" aria-label="选择评测快照"><option value="semantic">本地向量与精排 · 四组对照</option><option value="retrieval">关键词与双语词表 · 两组对照</option></select>
+        <a id="bench-download" download href="./semantic.json">下载逐题报告 ↓</a></div>
       <div id="bench-body"></div>
     </section>
     <section id="audit" class="panel" hidden>

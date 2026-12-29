@@ -10,7 +10,7 @@ from psycopg2.extras import execute_values
 from app.core.db import connect_db, timestamp
 from app.core import cache
 from app.schemas.document import DocumentCreate
-from app.services import hybrid
+from app.services import hybrid, vector_service
 from app.services import (
     PaperNotFoundError,
     check_paper_id_range,
@@ -139,6 +139,8 @@ def cached_read(operation, arguments, load):
     with closing(connect_db()) as conn, conn.cursor() as cursor:
         cursor.execute("SELECT version::text AS revision FROM document_revision WHERE singleton")
         revision = cursor.fetchone()["revision"]
+        if operation in ("search-e5-v1", "review-e5-v1"):
+            revision += repr(vector_service.cache_version(arguments[-1]))
         return cache.documents.read(revision, operation, arguments, lambda: load(cursor, *arguments))
 
 
@@ -300,15 +302,16 @@ def rank_chunks(rows, query: str, top_k: int, *, lexical_only=False):
     return hybrid.fuse(rows, query, hits, top_k)
 
 
-def search_documents(query: str, paper_id: int | None = None, top_k: int = 5, doc_type=None):
+def search_documents(query: str, paper_id: int | None = None, top_k: int = 5, doc_type=None, strategy="auto"):
     if paper_id is not None and not is_int32(paper_id):
         return []
     if not is_int32(top_k) or not 1 <= top_k <= 10:
         raise ValueError("top_k 必须在 1 到 10 之间")
-    return cached_read("search", [query, paper_id, top_k, doc_type], _search_documents)
+    selected = vector_service.mode(strategy)
+    return cached_read("search-e5-v1", [query, paper_id, top_k, doc_type, selected], _search_documents)
 
 
-def _search_documents(cursor, query, paper_id, top_k, doc_type):
+def _search_documents(cursor, query, paper_id, top_k, doc_type, strategy):
     # 先限定论文范围，再在本地对候选片段计算 BM25 分数。
     statement = """
         SELECT c.document_id, c.paper_id, d.title AS document_title, d.doc_type,
@@ -325,7 +328,10 @@ def _search_documents(cursor, query, paper_id, top_k, doc_type):
         statement += " WHERE " + " AND ".join(conditions)
     cursor.execute(statement, params)
     rows = cursor.fetchall()
-    return rank_chunks(rows, query, top_k)
+    sparse = [] if strategy == "vector" else rank_chunks(
+        rows, query, top_k if strategy == "keyword" else vector_service.DEPTH
+    )
+    return vector_service.combine(cursor, rows, sparse, query, top_k, strategy, paper_id, doc_type)
 
 
 def review_sources(paper_id, document_ids, query):
@@ -334,11 +340,11 @@ def review_sources(paper_id, document_ids, query):
             or len(set(document_ids)) != len(document_ids)
             or not all(is_int32(i) for i in document_ids)):
         return []
-    return cached_read("review", [paper_id, document_ids, query],
+    return cached_read("review-e5-v1", [paper_id, document_ids, query, vector_service.mode()],
                        _review_sources)
 
 
-def _review_sources(cursor, paper_id, document_ids, query):
+def _review_sources(cursor, paper_id, document_ids, query, strategy):
     cursor.execute("""
         SELECT c.document_id, d.title AS document_title, d.source_doi, c.section_title,
                c.chunk_index, c.content AS snippet
@@ -353,9 +359,13 @@ def _review_sources(cursor, paper_id, document_ids, query):
     if not all(groups.values()):
         return []
     evidence = []
-    for rows in groups.values():
+    for document_id, rows in groups.items():
         selected = {}
-        for prompt, count in [(query, 2), ("Abstract 摘要 研究方法", 1),
+        sparse = rank_chunks(rows, query, vector_service.DEPTH)
+        for hit in vector_service.combine(cursor, rows, sparse, query, 2, strategy, paper_id,
+                                          "reference", document_id):
+            selected[hit["chunk_index"]] = hit
+        for prompt, count in [("Abstract 摘要 研究方法", 1),
                               ("数据集 基线 实验结果 消融实验 评价指标", 2), ("局限性 conclusion 结论", 1)]:
             for hit in rank_chunks(rows, prompt, count):
                 selected[hit["chunk_index"]] = hit

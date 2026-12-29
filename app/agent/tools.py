@@ -42,7 +42,7 @@ class Tool:
 READ_TOOLS = {
     "list_paper_docs": Tool("列出论文文档及章节目录，使用返回的 id 作为 document_id", DocumentListArguments),
     "read_document_section": Tool("按章节名或片段起止编号精读原文，每次最多 10 个片段", ReadSectionArguments),
-    "search_paper_docs": Tool("按关键词检索论文草稿和审稿意见，返回原文、文档标题和片段编号", DocumentSearchArguments),
+    "search_paper_docs": Tool("检索论文草稿和审稿意见，支持关键词与本地语义匹配，返回原文、文档标题和片段编号", DocumentSearchArguments),
     "list_papers": Tool("列出论文", ToolArguments),
     "get_paper": Tool("按编号查询一篇论文", PaperArguments),
     "list_tasks": Tool("按状态、优先级、论文或类型筛选任务", TaskFilters),

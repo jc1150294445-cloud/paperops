@@ -1,0 +1,71 @@
+"""Offline pairing on fixed synthetic data; never reads application tables."""
+import argparse
+import json
+import os
+import sys
+from contextlib import closing
+from pathlib import Path
+from time import perf_counter
+
+if __name__ == "__main__":
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    os.environ.update(PYTHON_DOTENV_DISABLED="1", DB_NAME="paperops_test", LLM_API_KEY="", LLM_BASE_URL="")
+
+from app.core import db, semantic
+from app.services import document_service, vector_service
+from evals.retrieval import metrics, run
+
+
+def evaluate():
+    if db.DB_CONFIG["dbname"] != "paperops_test" or db.DB_CONFIG["host"] not in ("localhost", "127.0.0.1", "::1"):
+        raise RuntimeError("Only local paperops_test is allowed")
+    report = run(1)
+    methods = ("keyword", "vector", "hybrid", "rerank")
+    with closing(db.connect_db()) as conn, conn.cursor() as cursor:
+        cursor.execute("SELECT current_database() AS name")
+        if cursor.fetchone()["name"] != "paperops_test":
+            raise RuntimeError("Test database required")
+        cursor.execute("CREATE EXTENSION IF NOT EXISTS vector")
+        cursor.execute("CREATE TEMP TABLE paper_documents(id int, paper_id int, title text, doc_type text)")
+        cursor.execute("""CREATE TEMP TABLE document_chunks(
+            document_id int, paper_id int, chunk_index int, section_title text, content text,
+            embedding vector(384), embedding_model text)""")
+        corpus = report["corpus"]
+        for start in range(0, len(corpus), 8):
+            rows = corpus[start:start+8]
+            vectors = semantic.embed([vector_service._text(r) for r in rows])
+            for row, v in zip(rows, vectors, strict=True):
+                cursor.execute("INSERT INTO pg_temp.paper_documents VALUES (%s,1,%s,'reference')",
+                               (row["document_id"], row["section_title"]))
+                cursor.execute("INSERT INTO pg_temp.document_chunks VALUES (%s,1,1,%s,%s,%s::vector,%s)",
+                               (row["document_id"], row["section_title"], row["snippet"],
+                                vector_service._literal(v), semantic.MODEL))
+        semantic.rerank("test", ["test"])
+        cases = []
+        for i, sample in enumerate(report["cases"]):
+            case = {k: sample[k] for k in ("query", "group", "target")}
+            for method in (methods if i % 2 else methods[::-1]):
+                before = perf_counter()
+                hits = document_service._search_documents(cursor, case["query"], 1, 10, "reference", method)
+                ms = round((perf_counter() - before) * 1000, 2)
+                if any(vector_service.cooldown.values()):
+                    raise RuntimeError("Model fallback during evaluation")
+                ids = [row["document_id"] for row in hits]
+                case[method] = {"ids": ids, "rank": ids.index(case["target"]) + 1 if case["target"] in ids else 0,
+                                "ms": ms}
+            cases.append(case)
+    return {"cases": cases, "metrics": {m: metrics(cases, m) for m in methods},
+            "models": [semantic.MODEL, semantic.RANKER], "corpus": report["corpus"], "repeats": 1}
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--output", type=Path)
+    args = parser.parse_args()
+    try:
+        result = evaluate()
+    except Exception as error:
+        raise SystemExit("Check paperops_test, pgvector and local ONNX files: " + type(error).__name__) from None
+    print(json.dumps(result["metrics"], indent=2))
+    if args.output:
+        args.output.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf8")

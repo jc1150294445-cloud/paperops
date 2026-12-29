@@ -14,16 +14,18 @@ from app import worker
 from app.core.db import init_db
 from app.core.middleware import REQUEST_ID_HEADER, RequestLoggingMiddleware
 from app.routers import agent, documents, experiments, papers, tasks, workspace
-from app.services import database_health
+from app.services import database_health, vector_service
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     await run_in_threadpool(init_db)
     shutdown = worker.start()
+    stop_indexer = vector_service.start()
     try:
         yield
     finally:
+        await run_in_threadpool(stop_indexer)
         await run_in_threadpool(shutdown)
 
 

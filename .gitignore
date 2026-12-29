@@ -17,4 +17,7 @@ PaperOps-week-*.md
 PaperOps-matrix-*.md
 PaperOps-review.md
 PaperOps-*.txt
+*.onnx
+*.onnx_data
+models/
 !.env.example

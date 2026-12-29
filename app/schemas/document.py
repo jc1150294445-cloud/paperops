@@ -1,4 +1,4 @@
-from typing import Annotated
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, Field, StringConstraints, model_validator
 
@@ -17,6 +17,10 @@ class DocumentSearch(BaseModel):
     query: NonBlankText
     paper_id: int | None = None
     top_k: int = Field(default=5, ge=1, le=10)
+
+
+class SearchRequest(DocumentSearch):
+    strategy: Literal["auto", "keyword", "vector", "hybrid", "rerank"] = "auto"
 
 
 class SectionFilters(BaseModel):

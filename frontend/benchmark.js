@@ -1,7 +1,7 @@
 import { $, escape } from "./ui.js";
 
-const names = {bm25: "BM25", hybrid: "混合检索"};
-const methods = Object.keys(names);
+let names, methods, baseline, final;
+let generation = 0;
 const percent = x => (x * 100).toFixed(1) + "%";
 
 function compare(metrics, key, label) {
@@ -17,19 +17,24 @@ function compare(metrics, key, label) {
 
 function outcome(row) {
   const quality = hit => row.target == null ? Number(!hit.ids.length) : hit.rank ? 1 / hit.rank : 0;
-  const delta = quality(row.hybrid) - quality(row.bm25);
+  const delta = quality(row[final]) - quality(row[baseline]);
   if (delta) return delta > 0 ? "改善" : "退步";
-  return quality(row.hybrid) === 1 ? "持平" : "共同失误";
+  return quality(row[final]) === 1 ? "持平" : "共同失误";
 }
 
-function draw({cases, corpus, metrics, repeats}, root) {
+function draw({cases, corpus, metrics, repeats, models}, root) {
+  names = models ? {keyword:"关键词与双语词表", vector:"E5 向量", hybrid:"混合召回", rerank:"混合 + BGE 精排"}
+    : {bm25:"BM25", hybrid:"双语词表融合"};
+  methods = Object.keys(names);
+  baseline = methods[0];
+  final = methods.at(-1);
   const byId = new Map(corpus.map(row => [row.document_id, row]));
   const count = cases.filter(row => row.target != null).length;
   const filters = ["全部", "改善", "退步", "共同失误", "同语种", "跨语种", "无答案"];
   root.innerHTML = `<p>离线快照 · ${corpus.length} 个合成片段 · ${count} 个单目标问题 · ${cases.length-count} 个无答案问题</p>
     <div id="bench-cards">${[["hit1","首位命中率 ↑"], ["hit3","前三命中率 ↑"], ["mrr10","MRR@10 ↑"],
       ["false_positive","无答案误召回率 ↓"], ["p95_ms","排序 P95 ↓"]].map(args => compare(metrics, ...args)).join("")}</div>
-    <p>相同候选集与标注。每题取 ${repeats} 次排序耗时中位数，再计算 P95，不含网络、数据库或模型。未命中计零。术语覆盖会影响跨语种结果。</p>
+    <p>${models ? "固定调参集，每题每组一次，含本机数据库与模型推理，不含建库和预热。复盘比较第一组和最后一组。不可外推到私人论文。" : `每题取 ${repeats} 次排序耗时中位数，再计算 P95，不含网络、数据库或模型。`}</p>
     <div class="row"><h3>逐题复盘</h3><select id="bench-filter" aria-label="筛选案例">${filters.map(f => `<option>${f}</option>`).join("")}</select></div>
     <div id="bench-cases"></div>`;
 
@@ -56,12 +61,18 @@ function draw({cases, corpus, metrics, repeats}, root) {
 
 export async function renderBenchmark() {
   const root = $("#bench-body");
+  const ticket = ++generation;
+  const selector = $("#bench-kind");
+  selector.onchange = renderBenchmark;
+  const url = new URL(`./${selector.value}.json`, import.meta.url);
+  $("#bench-download").href = url.href;
   root.textContent = "正在读取离线报告…";
   try {
-    const response = await fetch(new URL("./retrieval.json", import.meta.url), {cache: "no-store"});
+    const response = await fetch(url, {cache: "no-store"});
     if (!response.ok) throw new Error();
-    draw(await response.json(), root);
+    const report = await response.json();
+    if (ticket === generation) draw(report, root);
   } catch {
-    root.textContent = "报告读取失败，请检查 frontend/retrieval.json 是否已生成。";
+    if (ticket === generation) root.textContent = "报告读取失败，请检查所选评测快照。";
   }
 }

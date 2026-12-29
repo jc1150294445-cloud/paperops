@@ -1,3 +1,4 @@
+import logging
 from contextlib import closing
 from datetime import datetime
 
@@ -6,6 +7,50 @@ from psycopg2 import sql
 from psycopg2.extras import Json, RealDictCursor
 
 from app.core.config import DB_CONFIG
+from app.core import config, semantic
+
+
+vector_ready = False
+
+
+def prepare_vector(cursor):
+    """Optional extension migration. A failed extension install cannot abort normal startup."""
+    if not config.VECTOR_ENABLED or not semantic.installed("embed"):
+        return False
+    cursor.execute("SAVEPOINT optional_vector")
+    try:
+        cursor.execute("CREATE EXTENSION IF NOT EXISTS vector")
+        cursor.execute("""
+            ALTER TABLE document_chunks
+              ADD COLUMN IF NOT EXISTS embedding vector(384),
+              ADD COLUMN IF NOT EXISTS embedding_model TEXT
+        """)
+        cursor.execute("""
+            CREATE INDEX IF NOT EXISTS chunks_waiting_e5_v1 ON document_chunks(id)
+            WHERE embedding IS NULL OR embedding_model IS DISTINCT FROM %s
+        """, (semantic.MODEL,))
+        cursor.execute("""
+            CREATE OR REPLACE FUNCTION invalidate_chunk_embedding() RETURNS trigger
+            LANGUAGE plpgsql AS $$
+            BEGIN
+                NEW.embedding := NULL;
+                NEW.embedding_model := NULL;
+                RETURN NEW;
+            END
+            $$
+        """)
+        cursor.execute("DROP TRIGGER IF EXISTS reset_embedding ON document_chunks")
+        cursor.execute("""
+            CREATE TRIGGER reset_embedding BEFORE UPDATE OF content, section_title ON document_chunks
+            FOR EACH ROW EXECUTE FUNCTION invalidate_chunk_embedding()
+        """)
+    except psycopg2.Error:
+        cursor.execute("ROLLBACK TO SAVEPOINT optional_vector")
+        logging.warning("vector_extension_unavailable")
+        return False
+    finally:
+        cursor.execute("RELEASE SAVEPOINT optional_vector")
+    return True
 
 
 def connect_db():
@@ -17,6 +62,7 @@ def timestamp():
 
 
 def init_db():
+    global vector_ready
     with closing(connect_db()) as conn, conn.cursor() as cursor:
         # 与旧任务应用使用同一把事务锁，避免并发初始化。
         cursor.execute("SELECT pg_advisory_xact_lock(%s)", (734219051,))
@@ -201,7 +247,9 @@ def init_db():
             CREATE INDEX IF NOT EXISTS project_memory_idx ON project_memories(paper_id, id DESC)
         """)
         seed_empty_tables(cursor)
+        ready = prepare_vector(cursor)
         conn.commit()
+        vector_ready = ready
 
 
 def seed_empty_tables(cursor):

@@ -90,6 +90,11 @@
   #comparison tr > :first-child { min-width:68px; }
 }
 
+.retrieval-tools { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:12px; font-size:13px; color:#5b5579; }
+.retrieval-tools select { padding:6px; }
+.retrieval-tools label { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+#bench-cards .rerank::-webkit-meter-optimum-value { background:#168368; }
+#bench-cards .vector::-webkit-meter-optimum-value { background:#5182c4; }
 /* Project notebook, editable weekly report and CSV preview. */
 .journal-grid { display:grid; grid-template-columns:minmax(0, .85fr) minmax(0,1.4fr); align-items:start; gap:20px; }
 #note-form, .csv-body { display:grid; grid-template-columns:minmax(0,1fr); padding:20px 24px; gap:14px; }

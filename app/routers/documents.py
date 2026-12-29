@@ -5,12 +5,12 @@ from starlette.concurrency import run_in_threadpool
 
 from app.schemas.agent import LiteratureQuery
 from app.schemas.document import LiteratureImport, ImportBatch, ReferenceComparison
-from app.services import comparison_service
+from app.services import comparison_service, vector_service
 from app.services import import_service
 from app import worker
 from app.services import fulltext_service
 from app.services import literature_service
-from app.schemas.document import DocumentCreate, DocumentSearch, NonBlankText, SectionFilters
+from app.schemas.document import DocumentCreate, SearchRequest, NonBlankText, SectionFilters
 from app.services import PaperNotFoundError, document_service, file_service
 
 
@@ -49,7 +49,7 @@ def list_documents(paper_id: int | None = None, doc_type: NonBlankText | None = 
 
 
 @router.post("/search")
-def search_documents(search: DocumentSearch):
+def search_documents(search: SearchRequest):
     items = document_service.search_documents(**search.model_dump())
     return {"total": len(items), "items": items}
 
@@ -60,6 +60,14 @@ def compare_references(body: ReferenceComparison):
     if items is None:
         raise HTTPException(404, "当前论文中找不到所选参考文献，请刷新后重新选择。")
     return {"paper_id": body.paper_id, "items": items}
+
+
+@router.get("/retrieval/status")
+def retrieval_status(paper_id: int | None = None):
+    result = vector_service.status(paper_id)
+    if result is None:
+        raise HTTPException(404, "无效的项目编号")
+    return result
 
 
 @router.get("/{doc_id}")
