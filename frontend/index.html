@@ -23,7 +23,10 @@
         <button class="primary" disabled>登录</button>
       </form>
       <div id="login-note" role="status">正在检查服务…</div>
-      <div id="first-account" hidden>首次使用时，请在项目根目录的本机终端执行以下命令，按提示创建管理员，然后刷新本页。
+      <div id="first-account" hidden>请在项目根目录的终端选择当前部署方式对应的命令。创建管理员后刷新本页。
+        Docker 版（默认端口 18000）
+        <code>docker exec -it paperops-api-1 python -m app.bootstrap_admin</code>
+        本机 Python 版（默认端口 8000）
         <code>.\.venv\Scripts\python.exe -m app.bootstrap_admin</code>
       </div>
       <div class="login-endpoint">登录到 <span id="login-host"></span><button id="login-local">恢复默认</button></div>

@@ -13,7 +13,7 @@ from app.core import config
 
 
 def redis_client():
-    return Redis(host="127.0.0.1", port=config.REDIS_PORT, socket_timeout=0.2,
+    return Redis(host=config.REDIS_HOST, port=config.REDIS_PORT, socket_timeout=0.2,
                  socket_connect_timeout=0.2, retry=Retry(NoBackoff(), 0), max_connections=16)
 
 

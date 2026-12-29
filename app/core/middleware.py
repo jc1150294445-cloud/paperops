@@ -4,6 +4,7 @@ import time
 import traceback
 import uuid
 
+from app.core import metrics
 from starlette.datastructures import MutableHeaders
 from starlette.requests import Request
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
@@ -55,3 +56,5 @@ class RequestLoggingMiddleware:
         else:
             duration_ms = (time.perf_counter() - started_at) * 1000
             logger.info(log_format, *fields, status_code or 500, duration_ms)
+        finally:
+            metrics.record_http(scope, status_code or 500, time.perf_counter() - started_at)

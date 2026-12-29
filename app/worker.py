@@ -9,7 +9,7 @@ from app.services import import_service as jobs
 
 
 TESTING = config.DB_CONFIG["dbname"] == "paperops_test"
-broker = "memory://" if TESTING else f"redis://127.0.0.1:{config.BROKER_PORT}/0"
+broker = "memory://" if TESTING else f"redis://{config.BROKER_HOST}:{config.BROKER_PORT}/0"
 celery_app = Celery("paperops", broker=broker)
 celery_app.conf.update(task_default_queue="paperops.imports", task_ignore_result=True,
                        accept_content=["json"], worker_prefetch_multiplier=1,

@@ -11,7 +11,7 @@ from fastapi.responses import JSONResponse, RedirectResponse
 from starlette.concurrency import run_in_threadpool
 
 from app.core.config import CORS_ORIGINS
-from app.core import cache
+from app.core import cache, metrics
 from app import worker
 from app.agent import extraction, workflow
 from app.core.db import init_db
@@ -28,7 +28,8 @@ async def lifespan(app: FastAPI):
     stop_workflows = workflow.start()
     stop_extraction = extraction.start()
     try:
-        yield
+        with metrics.exporter():
+            yield
     finally:
         await run_in_threadpool(stop_extraction)
         await run_in_threadpool(stop_workflows)

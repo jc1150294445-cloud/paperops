@@ -6,6 +6,80 @@ PaperOps 将审稿意见、论文原文、实验依据和修订任务放在同�
 
 [知识图谱截图](docs/graph.png) · [科研工作流截图](docs/workflow.png) · [项目总览截图](docs/overview.png) · [文献矩阵截图](docs/matrix.png) · [实验对比截图](docs/runs.png)（均使用隔离库的演示数据）
 
+## Docker 本地工作站
+
+使用 Linux 容器，在项目根目录用 PowerShell 启动。无需安装本机 Python 或 PostgreSQL。以下命令禁用 Compose 自动读取项目环境文件，默认不提供模型凭据。
+
+```powershell
+$env:COMPOSE_DISABLE_ENV_FILE = "1"
+docker compose up -d --build --wait
+docker compose ps
+docker compose exec api python -m app.bootstrap_admin
+```
+
+最后一条仅首次执行，按提示设置管理员和密码，然后访问 [控制台](http://127.0.0.1:18000/console/)。API 同时托管前端，入口只绑定本机。可提前设置 `PAPEROPS_PORT` 改端口。首次启动后 `init-key` 正常退出，其余七个服务应为 healthy。可用 `docker compose stop` 暂停，`docker compose up -d --wait` 恢复。
+
+- 容器数据库 `paperops` 与宿主机的库、账号和资料相互独立。数据库口令自动生成，保存在专用卷中。请同时保留数据库卷和密钥卷，勿使用 `down -v`。Docker 内部的 PostgreSQL 和 Redis 都不向宿主机发布端口。
+- 文档读缓存使用独立 Redis，96 MiB 上限，LRU 淘汰。Celery 消息队列使用另一实例，启用 AOF，禁止淘汰。worker 等待 API 完成建表后才启动。缓存故障时仍可使用原有进程内缓存。
+- 提供 pgvector 扩展，未打包本机模型文件，默认可用关键词检索。本配置面向 Windows 本机开发，默认不自动读取宿主机的模型密钥。
+
+#### 同步已有百炼模型
+
+启动上述服务后，在项目根目录按需运行下列命令。仅在你要导入或轮换凭据时执行同步。脚本通过宿主机项目配置模块加载本地配置，将模型名、阿里云 HTTPS 地址和密钥经标准输入同步到专用 Docker 卷。不会复制数据库配置。若缺少基础镜像，先运行 `docker pull python:3.12-slim`。
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.sync_model
+if ($LASTEXITCODE -eq 0) { docker restart paperops-api-1 }
+```
+
+仅 API 只读挂载该卷。配置以文件形式保存在本机 Docker 数据盘，重启或重建后继续使用。Docker 管理员仍能访问，勿公开该卷或备份。请勿使用 `down -v`，它也会删除数据库。聊天会将所需上下文发送给模型服务，可能产生费用。
+
+### 本机运行监控
+
+运行上面的 Compose 启动命令后，打开 [Grafana 看板](http://127.0.0.1:13000/d/paperops-overview) 即可只读查看。Grafana 和 [Prometheus](http://127.0.0.1:19090/) 仅发布到本机回环地址。两者免登录，适用于可信单用户电脑，不要转发到局域网或公网。监控数据保存在 Docker 卷中。
+
+- 每 10 秒抓取 API 进程，业务流量图排除健康检查和控制台静态文件。HTTP 延迟包括流式发送时间，P95 是最近 5 分钟的直方图估算。无请求时可能没有样本。
+- Agent 面板按已写入审计的运行计数，区分完成、待确认、失败和步数超限。SSE 即使返回 HTTP 200 也可能记录为失败。工具统计仅覆盖编排器的工具分发，Token 统计依赖上游上报。进程重启后累计值归零。
+- 缓存命中率包含进程内与 Redis 命中。缓存策略显示当前使用的模式。CPU 和内存仅指 API 进程。图表不展示论文内容、用户输入、请求 ID 或原始参数。
+- [抓取状态](http://127.0.0.1:19090/targets) 中的 paperops 应为 UP。[告警页](http://127.0.0.1:19090/alerts) 检查抓取中断、Redis 回退和 Agent 失败，当前仅本机展示，没有外部推送。
+- 复查时可打开控制台刷新数次，登录后重复同一文档检索，再等待两个采集周期。Agent 图表需有真实对话记录。未使用的指标显示空白或零。
+- 仅 API 容器通过内部端口 9108 提供指标，业务端口不提供 /metrics。原生单进程运行默认关闭，按需设置 `PAPEROPS_METRICS_PORT=9108`，默认只监听 127.0.0.1。Prometheus 以 7 天和 512 MB 为历史数据保留目标，另有写入日志等开销。
+
+### 文档检索缓存基准
+
+先按上文构建应用镜像。以下命令仅运行独立的临时环境，使用无外网的内部网络、内存数据库 `paperops_test` 与专用 Redis，不读工作站文档或调用模型。
+
+```powershell
+$env:COMPOSE_DISABLE_ENV_FILE = "1"
+$env:PAPEROPS_BENCH_PASSWORD = [guid]::NewGuid().ToString("N")
+try {
+    docker compose -f compose.bench.yaml run --rm benchmark
+    if ($LASTEXITCODE -ne 0) { throw "基准测试失败" }
+} finally {
+    docker compose -f compose.bench.yaml down
+    Remove-Item Env:PAPEROPS_BENCH_PASSWORD
+}
+```
+
+每次生成 40 篇模拟文档、200 个片段。对同一组 8 条关键词查询预热后，按无缓存、进程内缓存、Redis 顺序各执行 128 次，4 线程并发。脚本检查所有结果一致、热缓存全部命中、另一客户端可读共享结果，否则报错。耗时包括 PostgreSQL 版本查询，不含 HTTP、登录和模型推理。输出仅代表本机重复查询场景。
+
+## 持续集成（CI）
+
+[PaperOps CI](.github/workflows/ci.yml) 在推送到 `main`、提交或更新目标为 `main` 的 Pull Request 时运行。也可以在 GitHub 的 **Actions → PaperOps CI → Run workflow** 手动触发。工作流进入默认分支后才会出现手动入口。
+
+1. 在 Ubuntu 上创建 Python 3.12 虚拟环境，安装开发依赖，检查依赖冲突和 Python 语法。
+2. 启动独立的 PostgreSQL 18 + pgvector 服务，运行全量 pytest。业务测试仅在 `paperops_test` 中执行。向量集成测试使用真实扩展和模拟向量。测试失败、没有收集到测试或有跳过项都会使 CI 失败。
+3. 运行 `evals/run_eval.py` 的离线 Agent 场景，任一用例失败都会使 CI 失败。打开该次运行的 **Summary** 查看测试计数和评测成绩，失败详情在对应步骤的日志里。
+
+无需配置 GitHub Secrets、真实模型或本地 Docker。CI 禁用 dotenv，清空模型凭据，使用临时数据库和模拟模型。工作流仅做检查，不发布或部署服务。离线分数衡量固定场景的执行结果，不代表线上模型准确率。
+
+本地复查时，在项目根目录使用配置好测试库连接的 PowerShell 依次执行以下命令。pytest 会重置 `paperops_test` 的业务表，请勿在该库保存个人数据。
+
+```powershell
+.\.venv\Scripts\pytest.exe -v
+.\.venv\Scripts\python.exe evals/run_eval.py
+```
+
 ## 首次登录与课题组协作
 
 首次升级在项目根目录使用本机交互式 PowerShell。先停止旧服务。以下初始化命令会在当前配置的 PostgreSQL 数据库内执行建表、兼容升级与原有的空表初始化，并提示输入首个管理员的用户名和密码。用户名为 3–48 个字母、数字、点、短横线或下划线，统一转成小写。密码为 12–128 个字符，不要放在命令行参数中。没有默认密码或公开注册入口。

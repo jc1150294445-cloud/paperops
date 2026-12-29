@@ -1,0 +1,19 @@
+groups:
+  - name: paperops
+    rules:
+      - alert: PaperOpsScrapeDown
+        expr: up{job="paperops"} == 0
+        for: 1m
+        labels: {severity: critical}
+        annotations:
+          summary: PaperOps 指标端点已连续一分钟无法抓取，请检查 API 服务和监控网络。
+      - alert: PaperOpsCacheFallback
+        expr: paperops_cache_mode{mode="fallback"} == 1
+        labels: {severity: warning}
+        annotations:
+          summary: Redis 读取异常，文档缓存已切换到进程内。
+      - alert: PaperOpsAgentFailures
+        expr: sum(increase(paperops_agent_runs_total{status="failed"}[5m])) >= 3
+        labels: {severity: warning}
+        annotations:
+          summary: 最近五分钟 Agent 失败次数估计值达到三次，请检查运行审计。

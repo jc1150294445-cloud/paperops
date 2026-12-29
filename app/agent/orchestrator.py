@@ -7,6 +7,7 @@ import psycopg2
 from app.agent import citations, evidence, literature, planning, review, routing, team, tools
 from app.agent.context import Context
 from app.services import workspace_service
+from app.core import metrics
 from app.agent.llm_client import LLMClient, LLMUnavailableError, TOKEN_FIELDS
 from app.core import config
 from app.services import ExperimentNotFoundError, PaperNotFoundError
@@ -85,6 +86,8 @@ def handle_tool_call(call, trace, pending_actions, context=None):
     except psycopg2.Error:
         result = result_summary = {"ok": False, "error": "数据库工具暂时不可用"}
 
+    label = call.name if call.name in tools.READ_TOOLS or call.name in tools.WRITE_TOOLS else "unknown"
+    metrics.record_tool(label, result["ok"], perf_counter() - start)
     trace.append({
         "tool_name": call.name.replace("\0", ""),
         "arguments": arguments,
@@ -318,6 +321,7 @@ def _run_events(message, request_id, llm_client, *, streaming, conversation_id, 
         "error_message": error_message,
         **usage,
     }, pending_actions)
+    metrics.record_run(agent_mode, status, usage)
     if status == "failed":
         yield "error", {"detail": error_message, "run_id": run_id, "request_id": request_id}
         return

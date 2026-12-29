@@ -1,0 +1,43 @@
+name: paperops-bench
+services:
+  testdb:
+    image: pgvector/pgvector:pg18
+    environment:
+      POSTGRES_USER: bench
+      POSTGRES_DB: paperops_test
+      POSTGRES_PASSWORD: ${PAPEROPS_BENCH_PASSWORD:?Provide a temporary benchmark password}
+    tmpfs: [/var/lib/postgresql]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "bench", "-d", "paperops_test"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  testcache:
+    image: redis:7-alpine
+    tmpfs: [/data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 2s
+      retries: 15
+  benchmark:
+    image: paperops-local:dev
+    pull_policy: never
+    environment:
+      DB_HOST: testdb
+      DB_NAME: paperops_test
+      DB_USER: bench
+      DB_PASSWORD: ${PAPEROPS_BENCH_PASSWORD:?Provide a temporary benchmark password}
+      PAPEROPS_REDIS_HOST: testcache
+      PAPEROPS_REDIS_PORT: "6379"
+      LLM_API_KEY: ""
+      LLM_BASE_URL: ""
+    depends_on:
+      testdb: {condition: service_healthy}
+      testcache: {condition: service_healthy}
+    volumes:
+      - ./scripts/bench_cache.py:/srv/paperops/bench_cache.py:ro
+    command: ["python", "bench_cache.py"]
+networks:
+  default:
+    internal: true
