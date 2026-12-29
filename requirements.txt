@@ -3,6 +3,7 @@ uvicorn
 psycopg2-binary
 python-dotenv
 pydantic
+PyYAML>=6.0.2,<7
 openai
 httpx
 pypdf>=7.4.2,<8

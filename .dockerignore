@@ -3,6 +3,9 @@
 !app/
 app/**
 !app/**/*.py
+!skills/
+skills/**
+!skills/*/SKILL.md
 !frontend/
 frontend/**
 !frontend/*.html

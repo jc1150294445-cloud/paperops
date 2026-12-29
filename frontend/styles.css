@@ -158,13 +158,33 @@ input[type=checkbox]:checked::after { content: ""; width: 8px; height: 4px; bord
 .mode-picker button[aria-pressed=true] { background: var(--light); color: var(--accent); font-weight: 600; }
 #mode-hint { margin-left: auto; font-size: 12px; color: var(--muted); }
 .team-results .badge { white-space: normal; color: #375763; background: #ecf7f5; }
-#composer { padding: 10px 21px 15px; }
+#composer { padding: 10px 21px 15px; max-height: 80%; overflow-y: auto; }
 .composer-box { border: 1px solid #d9d9e9; padding: 13px 15px 12px; border-radius: 14px; box-shadow: 0 3px 8px #4228a109; }
 .composer-box:focus-within { border-color: #9280ea; box-shadow: 0 0 0 3px #f2efff; }
 #message { width: 100%; padding: 0; resize: none; border: 0; outline: none; background: transparent; }
 ::placeholder { color: #9093a9; }
 .context { font-size: 12px; color: #6351be; background: #f3f1ff; padding: 4px 9px; border-radius: 6px; overflow-wrap: anywhere; }
 .context svg { width: 14px; }
+.composer-tools { flex-wrap: wrap; gap: 6px; }
+.composer-tools .context { max-width: 100%; }
+.composer-tools .send { margin-left: auto; }
+#choose-skill, #skill-example { gap: 5px; font-size: 12px; padding: 4px 8px; color: var(--accent); }
+#choose-skill { border: 1px solid var(--line); }
+#choose-skill.active, .skill-tag { background: var(--light); color: var(--accent); }
+#choose-skill .icon { width: 14px; height: 14px; }
+.skill-tag { display: inline-block; font-size: 12px; font-weight: 500; padding: 2px 8px; border-radius: 6px; }
+.skill-body { padding: 16px 22px 18px; font-size: 13px; }
+.skill-body p, #skill-status { color: #5e637a; }
+#skill-list { margin: 15px 0 10px; display: grid; gap: 8px; }
+#skill-list button { padding: 12px; border-color: var(--line); text-align: left; gap: 12px; white-space: normal; }
+#skill-list button[aria-pressed=true] { background: var(--light); border-color: #b2a4f4; }
+#skill-list .skill-icon { display: grid; place-items: center; background: var(--light); border-radius: 10px; width: 34px; height: 34px; flex: none; color: var(--accent); }
+#skill-list strong { display: block; color: var(--ink); font-size: 14px; }
+#skill-list .skill-summary { flex: 1; color: #5e637a; font-weight: 400; overflow-wrap: anywhere; }
+#skill-list button > .icon { color: var(--accent); }
+#skill-status { background: transparent; padding: 0; white-space: normal; }
+.skill-body .row { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 12px; }
+.skill-body .row button { color: var(--accent); font-size: 13px; }
 .send { border-radius: 10px; padding: 8px; }
 .send svg { width: 19px; height: 19px; stroke-width: 2.2; }
 .footnote { justify-content: center; gap: 5px; font-size: 12px; color: #81869b; margin-top: 13px; }
@@ -183,6 +203,9 @@ input[type=checkbox]:checked::after { content: ""; width: 8px; height: 4px; bord
 }
 .reply b svg { color: var(--accent); }
 .reply p, .trace { margin-block: 10px; }
+.reply .refill { color: var(--accent); background: var(--light); font-size: 13px; padding: 5px 10px; margin: 8px 0; }
+.reply .refill .icon { width: 14px; height: 14px; }
+.reply .refill:hover { border-color: #c1b6f3; }
 .trace, .approval details { color: #545875; font-size: 13px; }
 .trace summary { color: var(--accent); }
 pre { white-space: pre-wrap; overflow-wrap: anywhere; background: #f5f5fa; padding: 12px; border-radius: 9px; font: 13px/1.65 Consolas, monospace; }
@@ -335,6 +358,17 @@ legend { color: var(--accent); }
   .task-row label { min-width: 100%; }
   .paper-row > div:first-child { min-width: 100%; }
   .agent .panel-head, #composer { padding-inline: 14px; }
+  #skill-picker .panel-head { min-height: 48px; padding: 8px 14px; }
+  .skill-body { padding: 10px 14px 12px; }
+  #skill-list { margin: 10px 0; gap: 6px; }
+  #skill-list button { gap: 8px; padding: 8px; line-height: 1.45; }
+  #skill-list .skill-icon { width: 29px; height: 29px; }
+  .skill-body .row { margin-top: 8px; padding-top: 8px; }
+  .composer-tools:has(#choose-skill.active) { flex-wrap: nowrap; }
+  .composer-tools .context { min-width: 0; padding-inline: 5px; }
+  .composer-tools #context { text-overflow: ellipsis; overflow: hidden; white-space: nowrap; }
+  .composer-tools:has(#choose-skill.active) .context svg { display: none; }
+  #choose-skill, #skill-example { padding-inline: 5px; }
   .grid { grid-template-columns: 1fr; }
   .filters > :is(input,select) { flex: 1 1 140px; max-width: none; }
   .agent { height: 680px; }
@@ -343,6 +377,10 @@ legend { color: var(--accent); }
   .experiment .row .badge { max-width: 100%; }
 }
 
+@media (max-width: 360px) {
+  .composer-tools:has(#choose-skill.active) { flex-wrap: wrap; }
+  .composer-tools:has(#choose-skill.active) .context { flex-basis: 100%; background: transparent; }
+}
 .import-box, #discovery { padding: 12px; border-radius: 10px; background: var(--light); color: var(--muted); font-size: 13px; margin-bottom: 10px; }
 #discovery button { color: var(--accent); font-size: 12px; margin-top: 6px; }
 .citation { display: grid; gap: 5px; padding: 12px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; line-height: 1.5; }

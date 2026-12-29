@@ -64,6 +64,21 @@
       <a href="#audit" class="dev-only"><span data-icon="history"></span>运行审计</a>
     </nav>
   </header>
+  <dialog id="skill-picker" aria-labelledby="skill-heading">
+    <div class="panel-head">
+      <h2 id="skill-heading"><span data-icon="layers"></span>科研技能</h2>
+      <form method="dialog"><button aria-label="关闭科研技能"><span data-icon="close"></span></button></form>
+    </div>
+    <div class="skill-body">
+      <p>选一个技能用于本次提问。选中后可以填入示例，发送前仍可编辑。</p>
+      <div id="skill-list"></div>
+      <small id="skill-status" role="status"></small>
+      <div class="row">
+        <button type="button" data-skill="off">本次不用技能</button>
+        <button type="button" data-skill="" class="outline">自动匹配</button>
+      </div>
+    </div>
+  </dialog>
   <dialog id="guide" aria-labelledby="guide-title">
     <div class="panel-head"><h2 id="guide-title">第一次使用 PaperOps</h2>
       <form method="dialog"><button class="outline">关闭</button></form>
@@ -159,8 +174,12 @@
           <div id="query-plan" role="status" hidden></div>
           <div class="composer-box">
             <textarea id="message" rows="3" required aria-label="发送给 Agent 的消息" placeholder="描述目标，例如「结合审稿意见和 R61 制定下周复核计划」…"></textarea>
-            <div class="row">
+            <div class="row composer-tools">
               <span class="context"><span data-icon="book"></span><span id="context"></span></span>
+              <button type="button" id="choose-skill" aria-haspopup="dialog" aria-controls="skill-picker">
+                <span data-icon="layers"></span><span id="skill-label">科研技能</span>
+              </button>
+              <button type="button" id="skill-example" hidden>填入示例</button>
               <button class="primary send" type="submit" title="发送消息 (Enter)" aria-label="发送消息"><span data-icon="up"></span></button>
             </div>
           </div>

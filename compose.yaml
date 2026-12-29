@@ -92,6 +92,7 @@ services:
     volumes:
       - db-key:/run/db-key:ro
       - model-config:/run/model-config:ro
+      - ./skills:/srv/paperops/skills:ro
     ports:
       - "127.0.0.1:${PAPEROPS_PORT:-18000}:8000"
     depends_on:

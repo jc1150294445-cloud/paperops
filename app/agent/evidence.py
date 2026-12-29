@@ -77,7 +77,7 @@ def assess(rows, kinds, terms, codes):
 
 def check(context, question, messages, execute):
     calls = {c.id: c for c in context.calls}
-    doc = None
+    doc = doc_type = None
     missing = []
     for msg in messages:
         call = calls.get(msg.get("tool_call_id"))
@@ -87,19 +87,31 @@ def check(context, question, messages, execute):
         if not result.get("ok"):
             context.meta["verification"] = {"status": "blocked", "missing": [], "retries": 0}
             return "取证工具暂时不可用，请稍后重试。"
+        if call.name == "list_paper_docs" and not result["data"]:
+            kind = json.loads(call.arguments).get("doc_type")
+            if kind in TYPES:
+                context.meta["verification"] = {"status": "blocked", "missing": [TYPES[kind]], "retries": 0}
+                return "当前范围内没有" + TYPES[kind] + "。请直接粘贴原文，或先在「论文文档」中导入。"
         if call.name == "list_experiments":
             code = json.loads(call.arguments).get("run_code")
             if code and not any(r["run_code"] == code for r in result["data"]):
                 missing.append(code)
         if call.name == "search_paper_docs":
             doc = msg
+            doc_type = json.loads(call.arguments).get("doc_type")
     if missing:
         context.meta["verification"] = {"status": "blocked", "missing": missing, "retries": 0}
         return "找不到指定实验 " + "、".join(missing) + "，请核对编号或补录实验。"
     if doc is None:
         return None
 
-    kinds, terms = requirements(question)
+    if doc_type:
+        # 技能动作描述不是原文关键词。仍校验主题、原文短语和指定的材料类型。
+        query = re.sub(r"模拟审稿|审稿回复|回复审稿人|起草|逐条|回复|润色|学术|审阅|评审|文稿|英文|中文", " ", question)
+        _, terms = requirements(query)
+        kinds = [doc_type]
+    else:
+        kinds, terms = requirements(question)
     codes = set(RUN.findall(question.upper()))
     rows = json.loads(doc["content"])["data"]
     report = context.meta["verification"] = {"status": "checking", "retries": 0, "rounds": [], "accepted": []}

@@ -2,9 +2,9 @@ import json
 from uuid import UUID
 
 from fastapi import APIRouter, HTTPException, Query, Request
-from fastapi.responses import StreamingResponse
+from fastapi.responses import JSONResponse, StreamingResponse
 
-from app.agent import orchestrator, planning
+from app.agent import grounded_reply, orchestrator, planning, skills
 from app.agent.context import RUN
 from app.agent.llm_client import LLMUnavailableError
 from app.schemas.agent import AgentChat, ConfirmAction
@@ -19,8 +19,14 @@ def chat_context(body, preview=False):
     if access.projects() is not None and body.paper_id is None:
         raise HTTPException(422, "请选择可编辑的项目后再使用 Agent")
     access.require(body.paper_id, "editor")
+    target = planning.route(body.message) if body.agent_mode == "auto" else None
+    try:
+        skill = skills.select(body.agent_mode, body.message, body.skill, target)
+    except skills.SkillUnavailable as error:
+        raise HTTPException(503, str(error)) from None
+    if skill and body.agent_mode == "auto":
+        target = orchestrator.auto_route(body.message, skill)
     if body.agent_mode == "auto" and not preview:
-        target = planning.route(body.message)
         if target == "literature":
             raise HTTPException(409, "请确认联网后使用找文献模式。")
         if target == "review":
@@ -32,7 +38,13 @@ def chat_context(body, preview=False):
     if body.paper_id is not None and paper_service.get_paper(body.paper_id) is None:
         raise HTTPException(status_code=404, detail="找不到该论文")
     return {"conversation_id": body.conversation_id, "paper_id": body.paper_id, "agent_mode": body.agent_mode,
-            **({"document_ids": body.document_ids} if body.agent_mode == "review" else {})}
+            **({"document_ids": body.document_ids} if body.agent_mode == "review" else {}),
+            **({"skill": skill} if skill else {})}
+
+
+@router.get("/skills")
+def list_skills():
+    return skills.catalog()
 
 
 @router.get("/conversations/{conversation_id}")
@@ -43,13 +55,20 @@ def conversation(conversation_id: UUID, paper_id: int | None = None):
 
 @router.post("/plan")
 def plan(body: AgentChat):
-    return orchestrator.preview_plan(body.message, **chat_context(body, preview=True))
+    context = chat_context(body, preview=True)
+    result = orchestrator.preview_plan(body.message, **context)
+    if skill := context.get("skill"):
+        result["skill"] = skill.meta
+    return result
 
 
 @router.post("/chat")
 def chat(body: AgentChat, request: Request):
     try:
         return orchestrator.run_agent(body.message, getattr(request.state, "request_id", ""), **chat_context(body))
+    except grounded_reply.IncompleteReply as error:
+        return JSONResponse(status_code=503, content={"detail": str(error), "answer": error.answer,
+                                                       "run_id": error.run_id, "status": "failed"})
     except LLMUnavailableError as error:
         raise HTTPException(status_code=503, detail=str(error)) from None
 

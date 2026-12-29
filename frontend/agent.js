@@ -1,4 +1,5 @@
 import { api, backend, streamApi, profile } from "./api.js";
+import { setupSkills, skillTag } from "./skills.js";
 import { $, escape, icon, json, plane, showError, empty, isDeveloper, metricTags, notify } from "./ui.js";
 
 const history = new Map();
@@ -230,7 +231,7 @@ function evidenceNote(meta) {
 
 function citationNote(audit) {
   if (!audit) return "";
-  const note = audit.status === "blocked" ? "引用检查未通过，已隐藏生成内容"
+  const note = audit.status === "blocked" ? "这次的引用没有全部核对上"
     : audit.status === "matched" ? `已核对 ${audit.matched.length} 处引用位置 · 结论需对照原文确认`
     : "未标出可核对的原文出处";
   const nli = audit.nli;
@@ -245,19 +246,36 @@ function citationNote(audit) {
   return `<small class="citation-note">${escape(note)}${message ? "<br>" + escape(message) : ""}</small>`;
 }
 
-function answer(run) {
+function refillButton(index) {
+  return index == null ? "" : `<button class="refill" type="button" data-refill="${index}">${icon("edit")}填回问题</button>`;
+}
+
+function interrupted(item, index) {
+  const note = item.text ? "连接中断了，以上是已收到的部分内容。可以刷新页面查看是否保存了完整回复。"
+    : item.error.replace(/\s*X-Request-ID:.*$/, "") + " 原问题已保留，可以编辑后再发。";
   return `<div class="reply"><b>${icon("spark")} PaperOps Agent</b>
-    <p>${escape(run.answer || run.final_answer || run.error_message)}</p>
-    ${run.answer || run.final_answer ? '<button data-save-note class="subtle">摘录到项目记忆</button>' : ""}
+    ${item.text ? `<p>${escape(item.text)}</p>` : ""}<p>${escape(note)}</p>${refillButton(index)}
+    ${isDeveloper() ? `<small>${escape(item.error)}</small>` : ""}</div>`;
+}
+
+function answer(run, index) {
+  const meta = run.context_meta;
+  const partial = meta?.fallback;
+  const retry = partial || run.status === "failed" || meta?.citations?.status === "blocked";
+  const output = run.answer || run.final_answer || run.error_message || "这次没有收到完整的回答。请稍后再试。";
+  return `<div class="reply"><b>${icon("spark")} PaperOps Agent ${skillTag(meta?.skill)}</b>
+    <p>${escape(output)}</p>
+    ${retry ? refillButton(index) : ""}
+    ${(run.answer || run.final_answer) && !partial && !retry ? '<button data-save-note class="subtle">摘录到项目记忆</button>' : ""}
     ${citations(run.tool_trace.find(step => step.tool_name === "search_literature")?.result_summary.sources || [])}
     ${run.context_meta?.mode === "review" && run.context_meta.team ? '<button type="button" data-export-review>导出 Markdown</button>' : ""}
     ${run.context_meta?.plan ? `<details class="plan-note"><summary>${escape(run.context_meta.plan.label)} · 查看依据</summary>
       ${escape(run.context_meta.plan.reason)}<br>${run.context_meta.plan.steps.map(escape).join(" → ")}</details>` : ""}
     ${run.context_meta?.routing?.escalated ? "<small>首次校验未通过，已升级审查流程</small>" : ""}
     ${run.context_meta?.memory_ids?.length ? `<small>已参考 ${run.context_meta.memory_ids.length} 条项目记忆</small>` : ""}
-    ${citationNote(run.context_meta?.citations)}
+    ${partial ? "" : citationNote(meta?.citations)}
     ${evidenceNote(run.context_meta)}
-    ${teamSummary(run.context_meta?.team)}${references(run.tool_trace, run.context_meta)}
+    ${teamSummary(meta?.team)}${partial ? "" : references(run.tool_trace, meta)}
     ${isDeveloper() && run.context_meta?.mode ? `<details class="trace"><summary>上下文 · ${escape(run.context_meta.label)} · ${run.context_meta.history_turns} 轮历史</summary>
       ${json(run.context_meta)}</details>` : ""}
     ${isDeveloper() ? trace(run) : ""}
@@ -286,6 +304,7 @@ function liveReply(item) {
   if (item.route) {
     const debug = isDeveloper() ? ` · ${escape(item.route.mode)}` : "";
     progress.unshift(`<span>${escape(item.route.routing?.label || item.route.label)}${debug}</span>`);
+    if (item.route.skill) progress.unshift(skillTag(item.route.skill));
   }
   if (!progress.length || item.thinking) progress.push("<span>正在分析问题</span>");
   return `<div class="progress-line" role="status">${progress.join(" → ")}…</div>`;
@@ -347,11 +366,22 @@ export function setupAgent(state, refresh) {
     message.focus();
   };
   let revision = 0;
-  $("#review-example").onclick = () => {
-    message.value = "请对比所选论文的方法创新、实验数据集、评价指标与局限，指出值得验证的研究方向。";
+  function fillExample(text) {
+    if (message.value.trim() && message.value !== text && !confirm("用示例替换当前未发送的草稿？")) return;
+    message.value = text;
     message.oninput();
     message.focus();
-  };
+  }
+  $("#review-example").onclick = () => fillExample("请对比所选论文的方法创新、实验数据集、评价指标与局限，指出值得验证的研究方向。");
+  const skills = setupSkills(id => {
+    clearPlan();
+    if (id === "literature-review") {
+      if (agentMode !== "review") selectMode("review");
+    } else if (!id || (id !== "off" && ["review", "literature"].includes(agentMode))) {
+      selectMode("auto");
+    }
+    message.focus();
+  }, fillExample);
   async function listReferences(ids = []) {
     const version = ++revision;
     const list = $("#review-list");
@@ -371,6 +401,9 @@ export function setupAgent(state, refresh) {
       if (version === revision) list.textContent = error.message;
     }
   }
+  $("#review-list").addEventListener("change", () => {
+    $("#review-feedback").textContent = "";
+  });
   const preview = $("#preview-plan");
   const plan = $("#query-plan");
   let ticket = 0;
@@ -382,6 +415,10 @@ export function setupAgent(state, refresh) {
   composer.addEventListener("input", clearPlan);
   function selectMode(mode, ids = []) {
     clearPlan();
+    if (skills.name && skills.name !== "off" &&
+        (mode === "literature" || (mode === "review") !== (skills.name === "literature-review"))) {
+      skills.clear();
+    }
     $("#review-picker").hidden = mode !== "review";
     if (mode === "review") listReferences(ids);
     $("#discovery").hidden = mode !== "literature";
@@ -391,10 +428,7 @@ export function setupAgent(state, refresh) {
     $("#mode-hint").textContent = mode === "auto" ? "按问题选择资料与分工" : mode === "review" ? "方法对比 · 实证分析 · 综述核验" : mode === "literature" ? "公开题录" : mode === "multi" ? "按需协作 · 可能消耗更多额度" : "日常问答";
   }
   selectMode(agentMode);
-  for (const button of modes) button.onclick = () => {
-    selectMode(button.dataset.mode);
-
-  };
+  for (const button of modes) button.onclick = () => selectMode(button.dataset.mode);
 
   async function restore(key, chat) {
     chat.restore = false;
@@ -419,20 +453,27 @@ export function setupAgent(state, refresh) {
     $("#new-chat").disabled = chat.waiting;
     composer.querySelector(".send").disabled = chat.waiting;
     for (const button of modes) button.disabled = chat.waiting;
-    if (activeKey !== key && activeKey !== undefined && ["review", "literature"].includes(agentMode)) selectMode("auto");
+    skills.disable(chat.waiting);
+    if (activeKey !== key && activeKey !== undefined) {
+      skills.clear();
+      if (["review", "literature"].includes(agentMode)) selectMode("auto");
+    }
     if (activeKey !== key) {
       clearPlan();
       message.value = chat.draft;
     }
     activeKey = key;
-    conversation.innerHTML = chat.items.length ? chat.items.map(item =>
+    conversation.innerHTML = chat.items.length ? chat.items.map((item, index) =>
       `<div class="question">${escape(item.question)}</div>
-       ${item.run ? answer(item.run) : item.error ? `<p class="failure">${escape(item.error)}</p>` :
+       ${item.run ? answer(item.run, index) : item.error ? interrupted(item, index) :
         `<div class="live">${liveReply(item)}</div>`}`
     ).join("") : welcome(paper, state.experiments);
     if (chat.items.length) {
       const questions = conversation.querySelectorAll(".question");
-      const target = questions[questions.length - 1];
+      const question = questions[questions.length - 1];
+      // 粘贴长篇原文后直接定位到回复，避免整屏只剩下用户问题。
+      const target = question.offsetHeight > conversation.clientHeight / 2
+        ? question.nextElementSibling : question;
       conversation.scrollTop += target.getBoundingClientRect().top - conversation.getBoundingClientRect().top - 15;
     }
   }
@@ -457,6 +498,7 @@ export function setupAgent(state, refresh) {
     if (!step || step.disabled || current()?.code !== "VISION-DEMO" || thread(state.paperId).waiting) return;
     if (message.value.trim() && !confirm("用演示问题替换当前未发送的草稿？")) return;
     guide.close();
+    skills.clear();
     location.hash = "work";
     selectMode("auto");
     message.value = demoSteps[Number(step.dataset.step)][1];
@@ -466,6 +508,8 @@ export function setupAgent(state, refresh) {
 
   $("#new-chat").onclick = () => {
     clearPlan();
+    skills.clear();
+    if (agentMode === "review") selectMode("auto");
     localStorage.removeItem(storageKey(state.paperId));
     history.delete(state.paperId);
     message.value = "";
@@ -484,6 +528,23 @@ export function setupAgent(state, refresh) {
   };
   conversation.onclick = event => {
     if (event.target.closest("[data-guide]")) return openGuide();
+    const refill = event.target.closest("[data-refill]");
+    if (refill) {
+      const chat = thread(state.paperId);
+      if (chat.waiting) return notify("请等当前回复结束后再填回问题。");
+      const item = chat.items[Number(refill.dataset.refill)];
+      if (!item || (message.value.trim() && !confirm("用原问题替换当前未发送的草稿？"))) return;
+      const meta = item.run?.context_meta;
+      const ids = item.ids || item.run?.tool_trace.find(s => s.tool_name === "review_sources")?.arguments.document_ids || [];
+      const mode = item.mode || (meta?.mode === "review" ? "review" : "auto");
+      // 填回只恢复草稿，联网检索仍须重新确认。
+      skills.restore(item.skill || (meta?.skill?.source === "manual" ? meta.skill : null));
+      selectMode(mode === "literature" ? "auto" : mode, ids);
+      message.value = item.question;
+      message.oninput();
+      message.focus();
+      return;
+    }
     if (event.target.closest("[data-export-review]")) {
       const text = event.target.closest(".reply").querySelector("p").textContent;
       const link = document.createElement("a");
@@ -506,7 +567,9 @@ export function setupAgent(state, refresh) {
     const question = message.value.trim();
     if (!question || chat.waiting) return;
     const body = { message: question, agent_mode: agentMode, conversation_id: chat.id, paper_id: key ? Number(key) : null };
+    if (skills.name) body.skill = skills.name;
     if (agentMode === "review") {
+      $("#review-feedback").textContent = "";
       body.document_ids = [...$("#review-list").querySelectorAll("input:checked")].map(box => Number(box.value));
       if (!key || body.document_ids.length < 2 || body.document_ids.length > 5) {
         $("#review-feedback").textContent = "请选择目标论文和 2–5 篇参考文献。";
@@ -526,7 +589,8 @@ export function setupAgent(state, refresh) {
     try {
       const data = await api("/agent/plan", {method: "POST", body});
       if (ticket !== currentTicket) return;
-      plan.innerHTML = `<strong>${escape(data.label)}</strong> · ${escape(data.reason)}
+      const heading = data.label === data.skill?.label ? "" : `<strong>${escape(data.label)}</strong> · `;
+      plan.innerHTML = `${skillTag(data.skill)} ${heading}${escape(data.reason)}
         <div>${data.steps.map(escape).join(" → ")}</div>
         ${data.roles?.length ? `<small>协作分工 · ${data.roles.map(escape).join(" / ")}</small>` : ""}
         <small>仅预览 · 未调用模型，未执行操作。发送后可能按需补查。</small>`;
@@ -565,15 +629,20 @@ export function setupAgent(state, refresh) {
           return;
         }
       } catch (error) {
-        if (currentTicket === ticket) showError(error);
+        if (currentTicket === ticket) {
+          plan.hidden = false;
+          plan.textContent = error.message.replace(/\s*X-Request-ID:.*$/, "") + " 问题已留在输入框里。";
+        }
         return;
       } finally {
         send.disabled = thread(state.paperId).waiting;
       }
     }
     localStorage.setItem(storageKey(key), chat.id);
+    const item = { question, text: "", progress: [], thinking: true,
+      skill: skills.current, mode: body.agent_mode, ids: body.document_ids };
+    skills.clear();
     if (["review", "literature"].includes(agentMode)) selectMode("auto");
-    const item = { question, text: "", progress: [], thinking: true };
     chat.items.push(item);
     chat.waiting = true;
     chat.draft = message.value = "";
@@ -656,7 +725,9 @@ export function setupAgent(state, refresh) {
     }
     if (message.value.trim() && !confirm("用文献对比问题替换当前未发送的草稿？")) return;
     location.hash = "work";
+    skills.clear();
     selectMode("review", ids);
+    message.value = "";
     $("#review-example").click();
     requestAnimationFrame(() => message.focus());
   }
@@ -665,6 +736,7 @@ export function setupAgent(state, refresh) {
     if (chat.waiting) return notify("请等待当前对话结束后再提问。");
     if (chat.draft.trim() && !confirm("用图谱问题替换当前未发送的草稿？")) return;
     location.hash = "work";
+    skills.clear();
     selectMode("auto");
     message.value = `只读，用知识图谱查看“${label}”的关联记录，区分直接记录与文本线索。`;
     message.oninput();

@@ -3,8 +3,8 @@ import re
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from time import perf_counter
 
-from app.agent import citations, team
-from app.agent.llm_client import LLMUnavailableError, TOKEN_FIELDS
+from app.agent import citations, grounded_reply, team
+from app.agent.llm_client import TOKEN_FIELDS
 from app.core import config
 from app.services.document_service import review_sources
 
@@ -17,7 +17,7 @@ def check_refs(text, evidence, ids):
     return refs, unknown, missing
 
 
-def synthesize(client, question, paper_id, ids, usage, trace, meta):
+def synthesize(client, question, paper_id, ids, usage, trace, meta, *, skill_prompt=""):
     if config.AGENT_MAX_STEPS < 3:
         return "文献综述需要至少 3 步，请调整 Agent 步数上限。"
     progress = {"tool_name": "review_sources", "label": "正在逐篇检索原文证据"}
@@ -56,12 +56,15 @@ def synthesize(client, question, paper_id, ids, usage, trace, meta):
             if result:
                 reports[futures[future]] = result.content[:2500]
     if not reports:
-        raise LLMUnavailableError("分析专家暂时不可用，请稍后重试")
+        answer = grounded_reply.compose(question, meta, "unavailable", documents=rows)
+        raise grounded_reply.IncompleteReply("分析专家暂时不可用，请稍后重试", answer)
     yield "agent_start", {"role": "synthesis", "label": team.ROLES["synthesis"][0]}
-    result, record = team.invoke(client, "synthesis", question, {"证据": evidence, "专家意见": reports}, [])
+    result, record = team.invoke(client, "synthesis", question, {"证据": evidence, "专家意见": reports},
+                                 [], skill_prompt=skill_prompt)
     yield finish(record)
     if not result:
-        raise LLMUnavailableError("综述核验服务暂时不可用")
+        answer = grounded_reply.compose(question, meta, "unavailable", documents=rows)
+        raise grounded_reply.IncompleteReply("综述核验服务暂时不可用", answer)
     refs, unknown, missing = check_refs(result.content, evidence, ids)
     unsupported, contradictions = citations.review_issues(result.content, evidence)
     nli = citations.review_semantics(result.content, evidence) if refs and not (
@@ -75,7 +78,7 @@ def synthesize(client, question, paper_id, ids, usage, trace, meta):
             "语义冲突句数": nli.get("conflicts", 0),
             "无同句原文支持的数值个数": unsupported, "指标或显著性冲突": contradictions,
             "未知引用": unknown[:20], "尚未引用的文档编号": missing,
-        }, [])
+        }, [], skill_prompt=skill_prompt)
         accepted = False
         if revised:
             new_refs, invalid, uncovered = check_refs(revised.content, evidence, ids)
@@ -96,14 +99,9 @@ def synthesize(client, question, paper_id, ids, usage, trace, meta):
         "matched": [[evidence[r]["document_id"], evidence[r]["chunk_index"]] for r in refs if r in evidence],
         "contradictions": contradictions, "invalid": len(unknown), "unsupported_numbers": unsupported,
     }
-    if not refs or unknown:
-        return "综述未通过引用编号校验，已隐藏生成内容。请缩小问题范围后重试。"
-    if nli.get("status") == "conflict":
-        return "语义核验发现综述与引用原文可能冲突，已隐藏生成内容。请对照原文复核。"
-    if contradictions:
-        return "综述中的指标或显著性表述与引用不符，已隐藏生成内容。请核对原文。"
-    if unsupported:
-        return "综述包含无法从同句所引原文核对的数值，已隐藏生成内容。请核对原文。"
+    if blocked:
+        reason = grounded_reply.citation_reason(meta["citations"])
+        return grounded_reply.compose(question, meta, reason, documents=rows)
     cited = {evidence[ref]["document_id"] for ref in refs}
     warnings = []
     if len(cited) != len(ids):

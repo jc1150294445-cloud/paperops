@@ -113,6 +113,10 @@ export async function streamApi(path, body, onEvent) {
           if (data.length) {
             const payload = JSON.parse(data.join("\n"));
             await onEvent(event, payload, requestId);
+            // 失败事件也可能带有后端根据已查记录整理的答复，保留其 failed 状态。
+            if (event === "error" && path === "/agent/chat/stream" && payload.status === "failed" && payload.answer?.trim()) {
+              return payload;
+            }
             if (event === "error") throw new UserError(`${payload.detail} X-Request-ID: ${requestId}`);
             if (event === "done") return payload;
           }

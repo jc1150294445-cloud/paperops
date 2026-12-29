@@ -1,3 +1,4 @@
+from enum import StrEnum
 from typing import Annotated, Literal
 from uuid import UUID
 
@@ -8,12 +9,26 @@ from app.schemas.experiment import ExperimentCreate, ExperimentWithTasksCreate
 from app.schemas.task import TaskCreate, TaskUpdate
 
 
+class SkillName(StrEnum):
+    POLISH = "academic-polishing"
+    PEER = "peer-review"
+    REVIEW = "literature-review"
+    ABLATION = "ablation-analysis"
+    REBUTTAL = "rebuttal-writing"
+
+
 class AgentChat(BaseModel):
+    skill: SkillName | Literal["off"] | None = Field(default=None, description="指定本轮技能，off 关闭匹配")
     agent_mode: Literal["auto", "single", "multi", "literature", "review"] = "single"
     document_ids: list[StrictInt] = Field(default_factory=list, max_length=5)
 
     @model_validator(mode="after")
     def validate_review(self):
+        if self.skill not in (None, "off"):
+            if self.agent_mode == "literature":
+                raise ValueError("联网找文献不能使用科研技能")
+            if (self.agent_mode == "review") != (self.skill == SkillName.REVIEW):
+                raise ValueError("文献综述技能须在综述模式下选取参考文献，其他技能请使用普通对话")
         if self.agent_mode == "review":
             if (self.paper_id is None or len(self.document_ids) < 2
                     or len(set(self.document_ids)) != len(self.document_ids)):
