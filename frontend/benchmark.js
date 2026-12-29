@@ -40,9 +40,23 @@ function citationChecks(report) {
   </details>`;
 }
 
-function draw({cases, corpus, metrics, repeats, models, citations}, root) {
+function nliChecks(claims) {
+  if (!claims) return "";
+  const labels = {supported:"支持", uncertain:"待核实", conflict:"冲突"};
+  const correct = claims.filter(c => c.actual === c.expected).length;
+  return `<details class="probe-list nli-list">
+    <summary>语义核验 · ${correct}/${Number(claims.length)} 条符合标注</summary>
+    <p>本地模型逐对核对原文与陈述。待核实包含证据不足和模型把握较低的情况。判断不一致的样例排在前面。</p>
+    ${[...claims].sort((a,b) => Number(a.actual === a.expected)-Number(b.actual === b.expected)).map(c =>
+      `<article><b>${c.expected === c.actual ? "一致" : "需复核"} · 标注为${escape(labels[c.expected])}，模型判为${escape(labels[c.actual])}</b>
+      <p>原文　${escape(c.premise)}<br>陈述　${escape(c.claim)}</p></article>`).join("")}
+  </details>`;
+}
+
+function draw({cases, corpus, metrics, repeats, models, citations, claims}, root) {
   const holdout = !!metrics.verified;
-  names = holdout ? {rerank:"BGE 精排", verified:"精排 + 严格筛选"} : models ? {keyword:"关键词与双语词表", vector:"E5 向量", hybrid:"混合召回", rerank:"混合 + BGE 精排"}
+  names = metrics.adaptive ? {verified:"固定筛选", rerank:"BGE 精排", adaptive:"自适应筛选"}
+    : holdout ? {rerank:"BGE 精排", verified:"精排 + 严格筛选"} : models ? {keyword:"关键词与双语词表", vector:"E5 向量", hybrid:"混合召回", rerank:"混合 + BGE 精排"}
     : {bm25:"BM25", hybrid:"双语词表融合"};
   methods = Object.keys(names);
   baseline = methods[0];
@@ -53,9 +67,11 @@ function draw({cases, corpus, metrics, repeats, models, citations}, root) {
   root.innerHTML = `<p>离线快照 · ${corpus.length} 个合成片段 · ${count} 个单目标问题 · ${cases.length-count} 个无答案问题</p>
     <div id="bench-cards">${[["hit1","首位命中率 ↑"], ["hit3","前三命中率 ↑"], ["mrr10","MRR@10 ↑"],
       ["false_positive","无答案误召回率 ↓"], ...(holdout ? [["false_reject","有答案误拒率 ↓"]] : []), ["p95_ms","检索 P95 ↓"]].map(args => compare(metrics, ...args)).join("")}</div>
-    <p>${holdout ? "独立模拟集 v1 · 每题每组一次，含数据库与本机模型推理。误拒指有答案却未返回任何候选，误召回指无答案仍返回候选。严格筛选可能漏掉跨语种证据。"
+    <p>${metrics.adaptive ? (claims ? "新增跨语种模拟集" : "旧题复测，已用于选择阈值") +
+      " · 每题每组一次，含本机数据库与模型耗时。逐题比较固定筛选与自适应筛选。误拒指有答案却未返回候选。"
+      : holdout ? "独立模拟集 v1 · 每题每组一次，含数据库与本机模型推理。误拒指有答案却未返回任何候选，误召回指无答案仍返回候选。严格筛选可能漏掉跨语种证据。"
       : models ? "固定调参集，每题每组一次，含本机数据库与模型推理，不含建库和预热。复盘比较第一组和最后一组。不可外推到私人论文。" : `每题取 ${repeats} 次排序耗时中位数，再计算 P95，不含网络、数据库或模型。`}</p>
-    ${citationChecks(citations)}
+    ${citationChecks(citations)}${nliChecks(claims)}
     <div class="row"><h3>逐题复盘</h3><select id="bench-filter" aria-label="筛选案例">${filters.map(f => `<option>${f}</option>`).join("")}</select></div>
     <div id="bench-cases"></div>`;
 
@@ -71,7 +87,8 @@ function draw({cases, corpus, metrics, repeats, models, citations}, root) {
         <small>${methods.map(m => names[m] + " " + (row.target == null ?
           (row[m].ids.length ? "误召回" : "空结果") : (row[m].rank ? "#"+row[m].rank : "未命中"))).join("　")}</small>
       </summary>
-      ${row.verification ? "<p>" + row.verification.rounds.map((r,i) => (i ? "补查" : "初查") +
+      ${row.adaptive_check?.cross_language ? "<p>跨语种匹配通过，已保留首位证据。</p>" : ""}
+      ${row.verification ? "<p>" + (row.adaptive_check || row.verification).rounds.map((r,i) => (i ? "补查" : "初查") +
           " · 保留 " + Number(r.accepted) + "/" + Number(r.candidates)).join("　") + "</p>" : ""}
         <strong>目标证据</strong>${row.target ? passage(row.target) : "<p>无相关片段，期望空结果。</p>"}
       <div class="bench-pair">${methods.map(m => `<article><strong>${names[m]} · 前三条</strong>

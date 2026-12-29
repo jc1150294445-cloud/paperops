@@ -8,6 +8,9 @@ import argparse
 import httpx
 
 MODELS = {
+    "nli": ("mDeBERTa-v3-base-xnli-multilingual-nli-2mil7", "0864ced79bf1ef851bfaf9dd9de0aa54d735d9d0",
+            "ccb655bf617edf1d3b0ccdc5b4576a4322e28cee5ce9ab8cd21af4b1f13e6836",
+            "e23095eb61ba944c7be3a5d3e8ec19e37ce7ced0daa03550bde03e83c21b3f8a"),
     "embed": ("multilingual-e5-small", "761b726dd34fb83930e26aab4e9ac3899aa1fa78",
               "f80102d3f2a1229f387d3c81909990d8945513e347b0eab049f7de3c6f98c193",
               "0b44a9d7b51c3c62626640cda0e2c2f70fdacdc25bbbd68038369d14ebdf4c39"),

@@ -116,3 +116,17 @@ def test_review_rejects_fabricated_value(client, review):
     assert len(calls) == 4 and "98.2" not in run["answer"]
     assert run["context_meta"]["citations"]["unsupported_numbers"] == 1
     assert run["context_meta"]["citations"]["status"] == "blocked"
+
+
+def test_nli_review_repair(client, review, monkeypatch):
+    from app.core import config, semantic
+    monkeypatch.setattr(config, "NLI_ENABLED", True)
+    monkeypatch.setattr(semantic, "installed", lambda name: name == "nli")
+    outputs = iter([[[.01, .01, .98], [.9, .05, .05]], [[.9, .08, .02], [.91, .05, .04]]])
+    monkeypatch.setattr(semantic, "infer_nli", lambda pairs: next(outputs))
+    body, calls, options = review
+    options["answer"] = "降水预测 [S1]。预训练 [S2]。"
+    run = client.post("/agent/chat", json=body).json()
+    assert run["context_meta"]["team"]["agents"][-1]["accepted"]
+    assert run["context_meta"]["citations"]["nli"]["supported"] == 2
+    assert len(calls) == 4

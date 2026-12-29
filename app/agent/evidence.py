@@ -103,9 +103,19 @@ def check(context, question, messages, execute):
     codes = set(RUN.findall(question.upper()))
     rows = json.loads(doc["content"])["data"]
     report = context.meta["verification"] = {"status": "checking", "retries": 0, "rounds": [], "accepted": []}
+    # Relax topic overlap only for a single, read-only, high-margin cross-language lookup.
+    bridge = None
+    if not context.write_requested and len(kinds) == 1 and context.meta["mode"] == "rag":
+        bridge = quality.cross_candidate(NOISE.sub(" ", question), rows)
+        if bridge and ((kinds[0] and bridge["doc_type"] != kinds[0]) or
+                       not quality.anchors_match(question, bridge["section_title"] + " " + bridge["snippet"])):
+            bridge = None
     attempted = set()
     for iteration in range(3):
         selected, missing_types, gaps = assess(rows, kinds, terms, codes)
+        if not iteration and bridge and (gaps or missing_types):
+            selected, missing_types, gaps = [bridge], [], []
+            report["cross_language"] = True
         missing = [TYPES.get(k, "相关原文") for k in missing_types] + gaps
         # 引号内的短语必须逐字出现，不能靠别名或零散关键词满足。
         for literal in quality.QUOTED.findall(question):

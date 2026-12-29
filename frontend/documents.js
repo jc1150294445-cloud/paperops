@@ -185,6 +185,7 @@ export function setupDocuments(state, refresh) {
       retrievalStatus();
       const check = data.verification;
       const note = check?.status === "blocked" ? "没有片段满足筛选条件。可关闭严格筛选查看候选，或换用原文语言。"
+        : check?.cross_language ? "发现跨语种匹配，请对照原文核实。"
         : check?.status === "recovered" ? "改写问题后找到相关片段，请对照原文核实。"
         : "以下片段符合筛选条件，请对照原文核实。";
       const rounds = check?.rounds.map((r,i) => (i ? "补查" : "初查") + " · 保留 " + r.accepted + "/" + r.candidates).join("　");

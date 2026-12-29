@@ -1,0 +1,1978 @@
+{
+  "cases": [
+    {
+      "query": "R301 河道流速采样间隔",
+      "group": "同语种",
+      "target": 1,
+      "adaptive_check": {
+        "status": "ready",
+        "rounds": [
+          {
+            "candidates": 2,
+            "accepted": 1
+          }
+        ]
+      },
+      "adaptive": {
+        "ids": [
+          1
+        ],
+        "rank": 1,
+        "ms": 132.58
+      },
+      "verification": {
+        "status": "ready",
+        "rounds": [
+          {
+            "candidates": 2,
+            "accepted": 1
+          }
+        ]
+      },
+      "verified": {
+        "ids": [
+          1
+        ],
+        "rank": 1,
+        "ms": 144.46
+      },
+      "rerank": {
+        "ids": [
+          1,
+          17
+        ],
+        "rank": 1,
+        "ms": 135.54
+      }
+    },
+    {
+      "query": "剪枝后的推理延迟",
+      "group": "同语种",
+      "target": 2,
+      "rerank": {
+        "ids": [
+          2
+        ],
+        "rank": 1,
+        "ms": 115.51
+      },
+      "verification": {
+        "status": "ready",
+        "rounds": [
+          {
+            "candidates": 1,
+            "accepted": 1
+          }
+        ]
+      },
+      "verified": {
+        "ids": [
+          2
+        ],
+        "rank": 1,
+        "ms": 104.31
+      },
+      "adaptive_check": {
+        "status": "ready",
+        "rounds": [
+          {
+            "candidates": 1,
+            "accepted": 1
+          }
+        ]
+      },
+      "adaptive": {
+        "ids": [
+          2
+        ],
+        "rank": 1,
+        "ms": 116.23
+      }
+    },
+    {
+      "query": "薄膜厚度的校准仪器",
+      "group": "同语种",
+      "target": 3,
+      "adaptive_check": {
+        "status": "ready",
+        "rounds": [
+          {
+            "candidates": 1,
+            "accepted": 1
+          }
+        ]
+      },
+      "adaptive": {
+        "ids": [
+          3
+        ],
+        "rank": 1,
+        "ms": 114.06
+      },
+      "verification": {
+        "status": "ready",
+        "rounds": [
+          {
+            "candidates": 1,
+            "accepted": 1
+          }
+        ]
+      },
+      "verified": {
+        "ids": [
+          3
+        ],
+        "rank": 1,
+        "ms": 120.9
+      },
+      "rerank": {
+        "ids": [
+          3
+        ],
+        "rank": 1,
+        "ms": 107.07
+      }
+    },
+    {
+      "query": "R305 字错误率的置信区间",
+      "group": "同语种",
+      "target": 4,
+      "rerank": {
+        "ids": [
+          4
+        ],
+        "rank": 1,
+        "ms": 115.41
+      },
+      "verification": {
+        "status": "ready",
+        "rounds": [
+          {
+            "candidates": 1,
+            "accepted": 1
+          }
+        ]
+      },
+      "verified": {
+        "ids": [
+          4
+        ],
+        "rank": 1,
+        "ms": 130.14
+      },
+      "adaptive_check": {
+        "status": "ready",
+        "rounds": [
+          {
+            "candidates": 1,
+            "accepted": 1
+          }
+        ]
+      },
+      "adaptive": {
+        "ids": [
+          4
+        ],
+        "rank": 1,
+        "ms": 123.63
+      }
+    },
+    {
+      "query": "浮标盐度缺测插值",
+      "group": "同语种",
+      "target": 5,
+      "adaptive_check": {
+        "status": "ready",
+        "rounds": [
+          {
+            "candidates": 2,
+            "accepted": 1
+          }
+        ]
+      },
+      "adaptive": {
+        "ids": [
+          5
+        ],
+        "rank": 1,
+        "ms": 120.76
+      },
+      "verification": {
+        "status": "ready",
+        "rounds": [
+          {
+            "candidates": 2,
+            "accepted": 1
+          }
+        ]
+      },
+      "verified": {
+        "ids": [
+          5
+        ],
+        "rank": 1,
+        "ms": 111.25
+      },
+      "rerank": {
+        "ids": [
+          5,
+          17
+        ],
+        "rank": 1,
+        "ms": 107.61
+      }
+    },
+    {
+      "query": "视觉里程计累计漂移",
+      "group": "同语种",
+      "target": 6,
+      "rerank": {
+        "ids": [
+          6,
+          14
+        ],
+        "rank": 1,
+        "ms": 103.26
+      },
+      "verification": {
+        "status": "ready",
+        "rounds": [
+          {
+            "candidates": 2,
+            "accepted": 1
+          }
+        ]
+      },
+      "verified": {
+        "ids": [
+          6
+        ],
+        "rank": 1,
+        "ms": 122.41
+      },
+      "adaptive_check": {
+        "status": "ready",
+        "rounds": [
+          {
+            "candidates": 2,
+            "accepted": 1
+          }
+        ]
+      },
+      "adaptive": {
+        "ids": [
+          6
+        ],
+        "rank": 1,
+        "ms": 130.17
+      }
+    },
+    {
+      "query": "hearing study sample size",
+      "group": "同语种",
+      "target": 7,
+      "adaptive_check": {
+        "status": "ready",
+        "rounds": [
+          {
+            "candidates": 8,
+            "accepted": 1
+          }
+        ]
+      },
+      "adaptive": {
+        "ids": [
+          7
+        ],
+        "rank": 1,
+        "ms": 109.89
+      },
+      "verification": {
+        "status": "ready",
+        "rounds": [
+          {
+            "candidates": 8,
+            "accepted": 1
+          }
+        ]
+      },
+      "verified": {
+        "ids": [
+          7
+        ],
+        "rank": 1,
+        "ms": 97.22
+      },
+      "rerank": {
+        "ids": [
+          7,
+          18,
+          10,
+          12,
+          15,
+          11,
+          16,
+          8
+        ],
+        "rank": 1,
+        "ms": 91.66
+      }
+    },
+    {
+      "query": "dust detection precision",
+      "group": "同语种",
+      "target": 8,
+      "rerank": {
+        "ids": [
+          8,
+          15,
+          7,
+          18,
+          10,
+          12,
+          9
+        ],
+        "rank": 1,
+        "ms": 93.61
+      },
+      "verification": {
+        "status": "ready",
+        "rounds": [
+          {
+            "candidates": 7,
+            "accepted": 1
+          }
+        ]
+      },
+      "verified": {
+        "ids": [
+          8
+        ],
+        "rank": 1,
+        "ms": 98.25
+      },
+      "adaptive_check": {
+        "status": "ready",
+        "rounds": [
+          {
+            "candidates": 7,
+            "accepted": 1
+          }
+        ]
+      },
+      "adaptive": {
+        "ids": [
+          8
+        ],
+        "rank": 1,
+        "ms": 110.33
+      }
+    },
+    {
+      "query": "cold storage energy consumption",
+      "group": "同语种",
+      "target": 9,
+      "adaptive_check": {
+        "status": "ready",
+        "rounds": [
+          {
+            "candidates": 7,
+            "accepted": 1
+          }
+        ]
+      },
+      "adaptive": {
+        "ids": [
+          9
+        ],
+        "rank": 1,
+        "ms": 105.16
+      },
+      "verification": {
+        "status": "ready",
+        "rounds": [
+          {
+            "candidates": 7,
+            "accepted": 1
+          }
+        ]
+      },
+      "verified": {
+        "ids": [
+          9
+        ],
+        "rank": 1,
+        "ms": 98.58
+      },
+      "rerank": {
+        "ids": [
+          9,
+          16,
+          12,
+          8,
+          11,
+          10,
+          15
+        ],
+        "rank": 1,
+        "ms": 91.54
+      }
+    },
+    {
+      "query": "speech encoder learning rate",
+      "group": "同语种",
+      "target": 10,
+      "rerank": {
+        "ids": [
+          10,
+          18,
+          7,
+          8,
+          11,
+          9,
+          12,
+          15,
+          16
+        ],
+        "rank": 1,
+        "ms": 106.07
+      },
+      "verification": {
+        "status": "ready",
+        "rounds": [
+          {
+            "candidates": 9,
+            "accepted": 1
+          }
+        ]
+      },
+      "verified": {
+        "ids": [
+          10
+        ],
+        "rank": 1,
+        "ms": 110.64
+      },
+      "adaptive_check": {
+        "status": "ready",
+        "rounds": [
+          {
+            "candidates": 9,
+            "accepted": 1
+          }
+        ]
+      },
+      "adaptive": {
+        "ids": [
+          10
+        ],
+        "rank": 1,
+        "ms": 108.32
+      }
+    },
+    {
+      "query": "weekly bicycle counts",
+      "group": "同语种",
+      "target": 11,
+      "adaptive_check": {
+        "status": "ready",
+        "rounds": [
+          {
+            "candidates": 2,
+            "accepted": 1
+          }
+        ]
+      },
+      "adaptive": {
+        "ids": [
+          11
+        ],
+        "rank": 1,
+        "ms": 103.9
+      },
+      "verification": {
+        "status": "ready",
+        "rounds": [
+          {
+            "candidates": 2,
+            "accepted": 1
+          }
+        ]
+      },
+      "verified": {
+        "ids": [
+          11
+        ],
+        "rank": 1,
+        "ms": 102.05
+      },
+      "rerank": {
+        "ids": [
+          11,
+          16
+        ],
+        "rank": 1,
+        "ms": 96.32
+      }
+    },
+    {
+      "query": "invoice table extraction recall",
+      "group": "同语种",
+      "target": 12,
+      "rerank": {
+        "ids": [
+          12,
+          15,
+          9,
+          18,
+          10,
+          8
+        ],
+        "rank": 1,
+        "ms": 106.06
+      },
+      "verification": {
+        "status": "ready",
+        "rounds": [
+          {
+            "candidates": 6,
+            "accepted": 1
+          }
+        ]
+      },
+      "verified": {
+        "ids": [
+          12
+        ],
+        "rank": 1,
+        "ms": 98.96
+      },
+      "adaptive_check": {
+        "status": "ready",
+        "rounds": [
+          {
+            "candidates": 6,
+            "accepted": 1
+          }
+        ]
+      },
+      "adaptive": {
+        "ids": [
+          12
+        ],
+        "rank": 1,
+        "ms": 102.49
+      }
+    },
+    {
+      "query": "R301 river velocity sampling interval",
+      "group": "跨语种",
+      "target": 1,
+      "adaptive_check": {
+        "status": "ready",
+        "cross_language": true,
+        "rounds": [
+          {
+            "candidates": 10,
+            "accepted": 1
+          }
+        ]
+      },
+      "adaptive": {
+        "ids": [
+          1
+        ],
+        "rank": 1,
+        "ms": 124.22
+      },
+      "verification": {
+        "status": "blocked",
+        "rounds": [
+          {
+            "candidates": 10,
+            "accepted": 0
+          },
+          {
+            "candidates": 10,
+            "accepted": 0
+          }
+        ]
+      },
+      "verified": {
+        "ids": [],
+        "rank": 0,
+        "ms": 217.09
+      },
+      "rerank": {
+        "ids": [
+          1,
+          16,
+          8,
+          10,
+          9,
+          11,
+          18,
+          7,
+          12,
+          15
+        ],
+        "rank": 1,
+        "ms": 127.68
+      }
+    },
+    {
+      "query": "inference latency after pruning",
+      "group": "跨语种",
+      "target": 2,
+      "rerank": {
+        "ids": [
+          2,
+          18,
+          8,
+          11,
+          16,
+          7,
+          12,
+          10,
+          15
+        ],
+        "rank": 1,
+        "ms": 119.42
+      },
+      "verification": {
+        "status": "blocked",
+        "rounds": [
+          {
+            "candidates": 9,
+            "accepted": 0
+          },
+          {
+            "candidates": 9,
+            "accepted": 0
+          }
+        ]
+      },
+      "verified": {
+        "ids": [],
+        "rank": 0,
+        "ms": 252.71
+      },
+      "adaptive_check": {
+        "status": "ready",
+        "cross_language": true,
+        "rounds": [
+          {
+            "candidates": 9,
+            "accepted": 1
+          }
+        ]
+      },
+      "adaptive": {
+        "ids": [
+          2
+        ],
+        "rank": 1,
+        "ms": 109.74
+      }
+    },
+    {
+      "query": "thin film thickness calibration",
+      "group": "跨语种",
+      "target": 3,
+      "adaptive_check": {
+        "status": "ready",
+        "cross_language": true,
+        "rounds": [
+          {
+            "candidates": 7,
+            "accepted": 1
+          }
+        ]
+      },
+      "adaptive": {
+        "ids": [
+          3
+        ],
+        "rank": 1,
+        "ms": 113.46
+      },
+      "verification": {
+        "status": "blocked",
+        "rounds": [
+          {
+            "candidates": 7,
+            "accepted": 0
+          }
+        ]
+      },
+      "verified": {
+        "ids": [],
+        "rank": 0,
+        "ms": 103.11
+      },
+      "rerank": {
+        "ids": [
+          3,
+          15,
+          12,
+          16,
+          10,
+          8,
+          9
+        ],
+        "rank": 1,
+        "ms": 100.54
+      }
+    },
+    {
+      "query": "R305 dialect confidence interval",
+      "group": "跨语种",
+      "target": 4,
+      "rerank": {
+        "ids": [
+          4,
+          10,
+          18,
+          8,
+          12,
+          9,
+          11,
+          16,
+          7
+        ],
+        "rank": 1,
+        "ms": 105.04
+      },
+      "verification": {
+        "status": "ready",
+        "rounds": [
+          {
+            "candidates": 9,
+            "accepted": 1
+          }
+        ]
+      },
+      "verified": {
+        "ids": [
+          4
+        ],
+        "rank": 1,
+        "ms": 120.21
+      },
+      "adaptive_check": {
+        "status": "ready",
+        "rounds": [
+          {
+            "candidates": 9,
+            "accepted": 1
+          }
+        ]
+      },
+      "adaptive": {
+        "ids": [
+          4
+        ],
+        "rank": 1,
+        "ms": 109.78
+      }
+    },
+    {
+      "query": "missing data in buoy salinity",
+      "group": "跨语种",
+      "target": 5,
+      "adaptive_check": {
+        "status": "blocked",
+        "rounds": [
+          {
+            "candidates": 8,
+            "accepted": 0
+          },
+          {
+            "candidates": 9,
+            "accepted": 0
+          }
+        ]
+      },
+      "adaptive": {
+        "ids": [],
+        "rank": 0,
+        "ms": 268.91
+      },
+      "verification": {
+        "status": "blocked",
+        "rounds": [
+          {
+            "candidates": 8,
+            "accepted": 0
+          },
+          {
+            "candidates": 9,
+            "accepted": 0
+          }
+        ]
+      },
+      "verified": {
+        "ids": [],
+        "rank": 0,
+        "ms": 248.17
+      },
+      "rerank": {
+        "ids": [
+          12,
+          15,
+          18,
+          8,
+          7,
+          11,
+          16,
+          10
+        ],
+        "rank": 0,
+        "ms": 104.77
+      }
+    },
+    {
+      "query": "visual odometry drift",
+      "group": "跨语种",
+      "target": 6,
+      "rerank": {
+        "ids": [
+          6
+        ],
+        "rank": 1,
+        "ms": 101.84
+      },
+      "verification": {
+        "status": "blocked",
+        "rounds": [
+          {
+            "candidates": 1,
+            "accepted": 0
+          }
+        ]
+      },
+      "verified": {
+        "ids": [],
+        "rank": 0,
+        "ms": 107.89
+      },
+      "adaptive_check": {
+        "status": "ready",
+        "cross_language": true,
+        "rounds": [
+          {
+            "candidates": 1,
+            "accepted": 1
+          }
+        ]
+      },
+      "adaptive": {
+        "ids": [
+          6
+        ],
+        "rank": 1,
+        "ms": 92.96
+      }
+    },
+    {
+      "query": "听力配对试验样本量",
+      "group": "跨语种",
+      "target": 7,
+      "adaptive_check": {
+        "status": "blocked",
+        "rounds": [
+          {
+            "candidates": 1,
+            "accepted": 0
+          },
+          {
+            "candidates": 1,
+            "accepted": 0
+          }
+        ]
+      },
+      "adaptive": {
+        "ids": [],
+        "rank": 0,
+        "ms": 246.92
+      },
+      "verification": {
+        "status": "blocked",
+        "rounds": [
+          {
+            "candidates": 1,
+            "accepted": 0
+          },
+          {
+            "candidates": 1,
+            "accepted": 0
+          }
+        ]
+      },
+      "verified": {
+        "ids": [],
+        "rank": 0,
+        "ms": 213.92
+      },
+      "rerank": {
+        "ids": [
+          7
+        ],
+        "rank": 1,
+        "ms": 136.81
+      }
+    },
+    {
+      "query": "灰尘检测精确率",
+      "group": "跨语种",
+      "target": 8,
+      "rerank": {
+        "ids": [
+          8,
+          6
+        ],
+        "rank": 1,
+        "ms": 110.88
+      },
+      "verification": {
+        "status": "blocked",
+        "rounds": [
+          {
+            "candidates": 2,
+            "accepted": 0
+          },
+          {
+            "candidates": 7,
+            "accepted": 0
+          }
+        ]
+      },
+      "verified": {
+        "ids": [],
+        "rank": 0,
+        "ms": 225.97
+      },
+      "adaptive_check": {
+        "status": "ready",
+        "cross_language": true,
+        "rounds": [
+          {
+            "candidates": 2,
+            "accepted": 1
+          }
+        ]
+      },
+      "adaptive": {
+        "ids": [
+          8
+        ],
+        "rank": 1,
+        "ms": 109.64
+      }
+    },
+    {
+      "query": "冷库夜间能耗",
+      "group": "跨语种",
+      "target": 9,
+      "adaptive_check": {
+        "status": "ready",
+        "cross_language": true,
+        "rounds": [
+          {
+            "candidates": 1,
+            "accepted": 1
+          }
+        ]
+      },
+      "adaptive": {
+        "ids": [
+          9
+        ],
+        "rank": 1,
+        "ms": 109.17
+      },
+      "verification": {
+        "status": "blocked",
+        "rounds": [
+          {
+            "candidates": 1,
+            "accepted": 0
+          },
+          {
+            "candidates": 7,
+            "accepted": 0
+          }
+        ]
+      },
+      "verified": {
+        "ids": [],
+        "rank": 0,
+        "ms": 254.06
+      },
+      "rerank": {
+        "ids": [
+          9
+        ],
+        "rank": 1,
+        "ms": 113.29
+      }
+    },
+    {
+      "query": "语音编码器学习率",
+      "group": "跨语种",
+      "target": 10,
+      "rerank": {
+        "ids": [
+          10,
+          13,
+          4
+        ],
+        "rank": 1,
+        "ms": 129.16
+      },
+      "verification": {
+        "status": "ready",
+        "rounds": [
+          {
+            "candidates": 3,
+            "accepted": 1
+          }
+        ]
+      },
+      "verified": {
+        "ids": [
+          13
+        ],
+        "rank": 0,
+        "ms": 123.8
+      },
+      "adaptive_check": {
+        "status": "ready",
+        "cross_language": true,
+        "rounds": [
+          {
+            "candidates": 3,
+            "accepted": 2
+          }
+        ]
+      },
+      "adaptive": {
+        "ids": [
+          10,
+          13
+        ],
+        "rank": 1,
+        "ms": 118.05
+      }
+    },
+    {
+      "query": "桥梁自行车每周统计",
+      "group": "跨语种",
+      "target": 11,
+      "adaptive_check": {
+        "status": "ready",
+        "cross_language": true,
+        "rounds": [
+          {
+            "candidates": 1,
+            "accepted": 1
+          }
+        ]
+      },
+      "adaptive": {
+        "ids": [
+          11
+        ],
+        "rank": 1,
+        "ms": 97.9
+      },
+      "verification": {
+        "status": "blocked",
+        "rounds": [
+          {
+            "candidates": 1,
+            "accepted": 0
+          }
+        ]
+      },
+      "verified": {
+        "ids": [],
+        "rank": 0,
+        "ms": 116.8
+      },
+      "rerank": {
+        "ids": [
+          11
+        ],
+        "rank": 1,
+        "ms": 107.46
+      }
+    },
+    {
+      "query": "发票表格抽取召回率",
+      "group": "跨语种",
+      "target": 12,
+      "rerank": {
+        "ids": [
+          12
+        ],
+        "rank": 1,
+        "ms": 108.24
+      },
+      "verification": {
+        "status": "blocked",
+        "rounds": [
+          {
+            "candidates": 1,
+            "accepted": 0
+          },
+          {
+            "candidates": 4,
+            "accepted": 0
+          }
+        ]
+      },
+      "verified": {
+        "ids": [],
+        "rank": 0,
+        "ms": 239.23
+      },
+      "adaptive_check": {
+        "status": "ready",
+        "cross_language": true,
+        "rounds": [
+          {
+            "candidates": 1,
+            "accepted": 1
+          }
+        ]
+      },
+      "adaptive": {
+        "ids": [
+          12
+        ],
+        "rank": 1,
+        "ms": 110.14
+      }
+    },
+    {
+      "query": "R302 河道流速采样间隔",
+      "group": "无答案",
+      "target": null,
+      "adaptive_check": {
+        "status": "blocked",
+        "rounds": [
+          {
+            "candidates": 2,
+            "accepted": 0
+          },
+          {
+            "candidates": 3,
+            "accepted": 0
+          }
+        ]
+      },
+      "adaptive": {
+        "ids": [],
+        "rank": 0,
+        "ms": 247.47
+      },
+      "verification": {
+        "status": "blocked",
+        "rounds": [
+          {
+            "candidates": 2,
+            "accepted": 0
+          },
+          {
+            "candidates": 3,
+            "accepted": 0
+          }
+        ]
+      },
+      "verified": {
+        "ids": [],
+        "rank": 0,
+        "ms": 270.66
+      },
+      "rerank": {
+        "ids": [
+          1,
+          17
+        ],
+        "rank": 0,
+        "ms": 127.89
+      }
+    },
+    {
+      "query": "R305 盐度插值",
+      "group": "无答案",
+      "target": null,
+      "rerank": {
+        "ids": [
+          17,
+          5,
+          4
+        ],
+        "rank": 0,
+        "ms": 103.57
+      },
+      "verification": {
+        "status": "blocked",
+        "rounds": [
+          {
+            "candidates": 3,
+            "accepted": 0
+          },
+          {
+            "candidates": 3,
+            "accepted": 0
+          }
+        ]
+      },
+      "verified": {
+        "ids": [],
+        "rank": 0,
+        "ms": 223.47
+      },
+      "adaptive_check": {
+        "status": "blocked",
+        "rounds": [
+          {
+            "candidates": 3,
+            "accepted": 0
+          },
+          {
+            "candidates": 3,
+            "accepted": 0
+          }
+        ]
+      },
+      "adaptive": {
+        "ids": [],
+        "rank": 0,
+        "ms": 213.18
+      }
+    },
+    {
+      "query": "“卫星遥测”置信区间",
+      "group": "无答案",
+      "target": null,
+      "adaptive_check": {
+        "status": "blocked",
+        "rounds": [
+          {
+            "candidates": 1,
+            "accepted": 0
+          },
+          {
+            "candidates": 8,
+            "accepted": 0
+          }
+        ]
+      },
+      "adaptive": {
+        "ids": [],
+        "rank": 0,
+        "ms": 239.49
+      },
+      "verification": {
+        "status": "blocked",
+        "rounds": [
+          {
+            "candidates": 1,
+            "accepted": 0
+          },
+          {
+            "candidates": 8,
+            "accepted": 0
+          }
+        ]
+      },
+      "verified": {
+        "ids": [],
+        "rank": 0,
+        "ms": 264.92
+      },
+      "rerank": {
+        "ids": [
+          4
+        ],
+        "rank": 0,
+        "ms": 120.7
+      }
+    },
+    {
+      "query": "海洋浮标的电池寿命",
+      "group": "无答案",
+      "target": null,
+      "rerank": {
+        "ids": [
+          5,
+          17
+        ],
+        "rank": 0,
+        "ms": 109.14
+      },
+      "verification": {
+        "status": "blocked",
+        "rounds": [
+          {
+            "candidates": 2,
+            "accepted": 0
+          },
+          {
+            "candidates": 2,
+            "accepted": 0
+          }
+        ]
+      },
+      "verified": {
+        "ids": [],
+        "rank": 0,
+        "ms": 226.39
+      },
+      "adaptive_check": {
+        "status": "blocked",
+        "rounds": [
+          {
+            "candidates": 2,
+            "accepted": 0
+          },
+          {
+            "candidates": 2,
+            "accepted": 0
+          }
+        ]
+      },
+      "adaptive": {
+        "ids": [],
+        "rank": 0,
+        "ms": 202.89
+      }
+    },
+    {
+      "query": "火山灰沉积厚度",
+      "group": "无答案",
+      "target": null,
+      "adaptive_check": {
+        "status": "blocked",
+        "rounds": [
+          {
+            "candidates": 1,
+            "accepted": 0
+          }
+        ]
+      },
+      "adaptive": {
+        "ids": [],
+        "rank": 0,
+        "ms": 113.41
+      },
+      "verification": {
+        "status": "blocked",
+        "rounds": [
+          {
+            "candidates": 1,
+            "accepted": 0
+          }
+        ]
+      },
+      "verified": {
+        "ids": [],
+        "rank": 0,
+        "ms": 120.9
+      },
+      "rerank": {
+        "ids": [
+          3
+        ],
+        "rank": 0,
+        "ms": 104.34
+      }
+    },
+    {
+      "query": "薄膜折射率与光谱反射率",
+      "group": "无答案",
+      "target": null,
+      "rerank": {
+        "ids": [
+          3,
+          4
+        ],
+        "rank": 0,
+        "ms": 137.93
+      },
+      "verification": {
+        "status": "blocked",
+        "rounds": [
+          {
+            "candidates": 2,
+            "accepted": 0
+          },
+          {
+            "candidates": 1,
+            "accepted": 0
+          }
+        ]
+      },
+      "verified": {
+        "ids": [],
+        "rank": 0,
+        "ms": 220.48
+      },
+      "adaptive_check": {
+        "status": "blocked",
+        "rounds": [
+          {
+            "candidates": 2,
+            "accepted": 0
+          },
+          {
+            "candidates": 1,
+            "accepted": 0
+          }
+        ]
+      },
+      "adaptive": {
+        "ids": [],
+        "rank": 0,
+        "ms": 217.98
+      }
+    },
+    {
+      "query": "方言识别模型的碳排放",
+      "group": "无答案",
+      "target": null,
+      "adaptive_check": {
+        "status": "blocked",
+        "rounds": [
+          {
+            "candidates": 2,
+            "accepted": 0
+          },
+          {
+            "candidates": 2,
+            "accepted": 0
+          }
+        ]
+      },
+      "adaptive": {
+        "ids": [],
+        "rank": 0,
+        "ms": 223.1
+      },
+      "verification": {
+        "status": "blocked",
+        "rounds": [
+          {
+            "candidates": 2,
+            "accepted": 0
+          },
+          {
+            "candidates": 2,
+            "accepted": 0
+          }
+        ]
+      },
+      "verified": {
+        "ids": [],
+        "rank": 0,
+        "ms": 243.63
+      },
+      "rerank": {
+        "ids": [
+          2,
+          4
+        ],
+        "rank": 0,
+        "ms": 109.76
+      }
+    },
+    {
+      "query": "中微子振荡概率",
+      "group": "无答案",
+      "target": null,
+      "rerank": {
+        "ids": [],
+        "rank": 0,
+        "ms": 123.48
+      },
+      "verification": {
+        "status": "blocked",
+        "rounds": [
+          {
+            "candidates": 0,
+            "accepted": 0
+          }
+        ]
+      },
+      "verified": {
+        "ids": [],
+        "rank": 0,
+        "ms": 107.43
+      },
+      "adaptive_check": {
+        "status": "blocked",
+        "rounds": [
+          {
+            "candidates": 0,
+            "accepted": 0
+          }
+        ]
+      },
+      "adaptive": {
+        "ids": [],
+        "rank": 0,
+        "ms": 128.81
+      }
+    },
+    {
+      "query": "blood pressure sample size",
+      "group": "无答案",
+      "target": null,
+      "adaptive_check": {
+        "status": "blocked",
+        "rounds": [
+          {
+            "candidates": 3,
+            "accepted": 0
+          },
+          {
+            "candidates": 3,
+            "accepted": 0
+          }
+        ]
+      },
+      "adaptive": {
+        "ids": [],
+        "rank": 0,
+        "ms": 214.07
+      },
+      "verification": {
+        "status": "blocked",
+        "rounds": [
+          {
+            "candidates": 3,
+            "accepted": 0
+          },
+          {
+            "candidates": 3,
+            "accepted": 0
+          }
+        ]
+      },
+      "verified": {
+        "ids": [],
+        "rank": 0,
+        "ms": 219.8
+      },
+      "rerank": {
+        "ids": [
+          7,
+          15,
+          8
+        ],
+        "rank": 0,
+        "ms": 102.92
+      }
+    },
+    {
+      "query": "bicycle tyre pressure",
+      "group": "无答案",
+      "target": null,
+      "rerank": {
+        "ids": [
+          11,
+          8,
+          15
+        ],
+        "rank": 0,
+        "ms": 101.05
+      },
+      "verification": {
+        "status": "blocked",
+        "rounds": [
+          {
+            "candidates": 3,
+            "accepted": 0
+          }
+        ]
+      },
+      "verified": {
+        "ids": [],
+        "rank": 0,
+        "ms": 96.7
+      },
+      "adaptive_check": {
+        "status": "blocked",
+        "rounds": [
+          {
+            "candidates": 3,
+            "accepted": 0
+          }
+        ]
+      },
+      "adaptive": {
+        "ids": [],
+        "rank": 0,
+        "ms": 112.45
+      }
+    },
+    {
+      "query": "solar panel recycling cost",
+      "group": "无答案",
+      "target": null,
+      "adaptive_check": {
+        "status": "blocked",
+        "rounds": [
+          {
+            "candidates": 8,
+            "accepted": 0
+          }
+        ]
+      },
+      "adaptive": {
+        "ids": [],
+        "rank": 0,
+        "ms": 108.91
+      },
+      "verification": {
+        "status": "blocked",
+        "rounds": [
+          {
+            "candidates": 8,
+            "accepted": 0
+          }
+        ]
+      },
+      "verified": {
+        "ids": [],
+        "rank": 0,
+        "ms": 110.97
+      },
+      "rerank": {
+        "ids": [
+          16,
+          8,
+          12,
+          18,
+          11,
+          7,
+          15,
+          10
+        ],
+        "rank": 0,
+        "ms": 99.91
+      }
+    },
+    {
+      "query": "satellite image compression recall",
+      "group": "无答案",
+      "target": null,
+      "rerank": {
+        "ids": [
+          12,
+          15,
+          18,
+          10,
+          9,
+          11,
+          8
+        ],
+        "rank": 0,
+        "ms": 105.69
+      },
+      "verification": {
+        "status": "blocked",
+        "rounds": [
+          {
+            "candidates": 7,
+            "accepted": 0
+          },
+          {
+            "candidates": 7,
+            "accepted": 0
+          }
+        ]
+      },
+      "verified": {
+        "ids": [],
+        "rank": 0,
+        "ms": 230.51
+      },
+      "adaptive_check": {
+        "status": "blocked",
+        "rounds": [
+          {
+            "candidates": 7,
+            "accepted": 0
+          },
+          {
+            "candidates": 7,
+            "accepted": 0
+          }
+        ]
+      },
+      "adaptive": {
+        "ids": [],
+        "rank": 0,
+        "ms": 220.63
+      }
+    }
+  ],
+  "metrics": {
+    "rerank": {
+      "hit1": 0.9583333333333334,
+      "hit3": 0.9583333333333334,
+      "mrr10": 0.9583333333333334,
+      "false_positive": 0.9166666666666666,
+      "p95_ms": 136.81,
+      "false_reject": 0.0
+    },
+    "verified": {
+      "hit1": 0.5416666666666666,
+      "hit3": 0.5416666666666666,
+      "mrr10": 0.5416666666666666,
+      "false_positive": 0.0,
+      "p95_ms": 264.92,
+      "false_reject": 0.4166666666666667
+    },
+    "adaptive": {
+      "hit1": 0.9166666666666666,
+      "hit3": 0.9166666666666666,
+      "mrr10": 0.9166666666666666,
+      "false_positive": 0.0,
+      "p95_ms": 247.47,
+      "false_reject": 0.08333333333333333
+    }
+  },
+  "citations": {
+    "total": 16,
+    "accepted": 6,
+    "supported": 5,
+    "true_positive": 5,
+    "precision": 0.8333333333333334,
+    "recall": 1.0,
+    "evidence": [
+      {
+        "document_id": 1,
+        "document_title": "对照试验",
+        "section_title": "主结果",
+        "chunk_index": 1,
+        "snippet": "识别准确率为 91.2%，差异未达到统计显著。"
+      },
+      {
+        "document_id": 1,
+        "document_title": "对照试验",
+        "section_title": "效率",
+        "chunk_index": 2,
+        "snippet": "推理延迟为 18 ms。"
+      },
+      {
+        "document_id": 2,
+        "document_title": "补充结果",
+        "section_title": "验证",
+        "chunk_index": 1,
+        "snippet": "独立验证的准确率为 88.5%。"
+      }
+    ],
+    "cases": [
+      {
+        "text": "准确率为 91.2%《对照试验》· 主结果（片段 #1）",
+        "supported": true,
+        "accepted": true
+      },
+      {
+        "text": "推理延迟为 18ms《对照试验》· 效率（片段 #2）",
+        "supported": true,
+        "accepted": true
+      },
+      {
+        "text": "验证准确率为 88.50%《补充结果》· 验证（片段 #1）",
+        "supported": true,
+        "accepted": true
+      },
+      {
+        "text": "差异未达到统计显著《对照试验》片段 #1",
+        "supported": true,
+        "accepted": true
+      },
+      {
+        "text": "准确率为 91.2%《对照试验》· 主结果（片段 #1）。验证为 88.5%《补充结果》片段 #1",
+        "supported": true,
+        "accepted": true
+      },
+      {
+        "text": "准确率为 88.5%《对照试验》· 主结果（片段 #1）",
+        "supported": false,
+        "accepted": false
+      },
+      {
+        "text": "推理延迟为 18秒《对照试验》· 效率（片段 #2）",
+        "supported": false,
+        "accepted": false
+      },
+      {
+        "text": "准确率为 91.2%《补充结果》· 验证（片段 #1）",
+        "supported": false,
+        "accepted": false
+      },
+      {
+        "text": "准确率为 91.2%《不存在》片段 #1",
+        "supported": false,
+        "accepted": false
+      },
+      {
+        "text": "主结果见《对照试验》· 效率（片段 #1）",
+        "supported": false,
+        "accepted": false
+      },
+      {
+        "text": "主结果见《对照试验》片段 #9",
+        "supported": false,
+        "accepted": false
+      },
+      {
+        "text": "准确率为 90.2%。见《对照试验》片段 #1",
+        "supported": false,
+        "accepted": false
+      },
+      {
+        "text": "准确率为 91.2%",
+        "supported": false,
+        "accepted": false
+      },
+      {
+        "text": "采用新架构导致了性能提升《对照试验》· 主结果（片段 #1）",
+        "supported": false,
+        "accepted": true
+      },
+      {
+        "text": "差异达到统计显著《对照试验》· 主结果（片段 #1）",
+        "supported": false,
+        "accepted": false
+      },
+      {
+        "text": "召回率为 91.2%《对照试验》· 主结果（片段 #1）",
+        "supported": false,
+        "accepted": false
+      }
+    ]
+  },
+  "models": [
+    "e5-small-q8-761b726-v1",
+    "bge-base-q8-280bcc2-v1"
+  ],
+  "corpus": [
+    {
+      "document_id": 1,
+      "chunk_index": 1,
+      "section_title": "河道监测",
+      "snippet": "R301 使用声学传感器监测河道流速，采样间隔为 15 秒。"
+    },
+    {
+      "document_id": 2,
+      "chunk_index": 1,
+      "section_title": "模型压缩",
+      "snippet": "剪枝后的轻量网络采用八位整数，降低了推理延迟。"
+    },
+    {
+      "document_id": 3,
+      "chunk_index": 1,
+      "section_title": "计量实验",
+      "snippet": "在玻璃基板上测量薄膜厚度，使用椭偏仪校准。"
+    },
+    {
+      "document_id": 4,
+      "chunk_index": 1,
+      "section_title": "语音识别",
+      "snippet": "R305 用方言测试集报告字错误率与置信区间。"
+    },
+    {
+      "document_id": 5,
+      "chunk_index": 1,
+      "section_title": "海洋观测",
+      "snippet": "漂流浮标缺测时，仅对盐度序列进行分段插值。"
+    },
+    {
+      "document_id": 6,
+      "chunk_index": 1,
+      "section_title": "机器人导航",
+      "snippet": "视觉里程计的累计漂移采用回环检测修正。"
+    },
+    {
+      "document_id": 7,
+      "chunk_index": 1,
+      "section_title": "Trial design",
+      "snippet": "The pilot sample size was selected for a paired hearing study."
+    },
+    {
+      "document_id": 8,
+      "chunk_index": 1,
+      "section_title": "Outdoor evaluation",
+      "snippet": "Solar panels showed a precision drop during dust detection at dusk."
+    },
+    {
+      "document_id": 9,
+      "chunk_index": 1,
+      "section_title": "Storage",
+      "snippet": "The cold storage controller reduces overnight energy consumption."
+    },
+    {
+      "document_id": 10,
+      "chunk_index": 1,
+      "section_title": "Optimization",
+      "snippet": "A cosine schedule adjusts the learning rate in the speech encoder."
+    },
+    {
+      "document_id": 11,
+      "chunk_index": 1,
+      "section_title": "Urban planning",
+      "snippet": "Bicycle counts on bridges are aggregated into weekly summaries."
+    },
+    {
+      "document_id": 12,
+      "chunk_index": 1,
+      "section_title": "Document parsing",
+      "snippet": "Table extraction recall was evaluated on scanned invoices."
+    },
+    {
+      "document_id": 13,
+      "chunk_index": 1,
+      "section_title": "降噪",
+      "snippet": "语音编码器使用八位整数，但未讨论优化参数。"
+    },
+    {
+      "document_id": 14,
+      "chunk_index": 1,
+      "section_title": "传感器漂移",
+      "snippet": "在室内静置传感器以估算温度漂移。"
+    },
+    {
+      "document_id": 15,
+      "chunk_index": 1,
+      "section_title": "Image processing",
+      "snippet": "Precision of invoice classification depends on scan resolution."
+    },
+    {
+      "document_id": 16,
+      "chunk_index": 1,
+      "section_title": "Controller",
+      "snippet": "The controller uses a weekly schedule to balance heating costs."
+    },
+    {
+      "document_id": 17,
+      "chunk_index": 1,
+      "section_title": "盐度分析",
+      "snippet": "R308 分析海洋盐度与河道流速的关系。"
+    },
+    {
+      "document_id": 18,
+      "chunk_index": 1,
+      "section_title": "Speech latency",
+      "snippet": "The microphone array introduces a fixed recording delay."
+    }
+  ],
+  "repeats": 1
+}

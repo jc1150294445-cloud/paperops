@@ -131,3 +131,7 @@
 .probe-list { padding:14px; border:1px solid var(--line); border-radius:12px; margin:16px 0; }
 .probe-list summary { cursor:pointer; font-weight:600; }
 .probe-list p { line-height:1.65; overflow-wrap:anywhere; }
+
+#bench-cards meter.adaptive::-webkit-meter-optimum-value { background:#6045d6; }
+.nli-list article { border-top:1px solid var(--line); padding:12px 0; }
+.nli-list article p { margin-bottom:0; }

@@ -1,9 +1,10 @@
-"""Check source coordinates and literal numeric evidence, not semantic entailment."""
+"""Check coordinates and literal facts before optional semantic verification."""
 import json
 import re
 import unicodedata
 from decimal import Decimal
 
+from app.agent import entailment
 from app.agent.facts import DIRECTIONS, metrics
 from app.agent.context import RUN
 from app.services.hybrid import key
@@ -86,6 +87,10 @@ def review_issues(text, evidence):
     return unsupported(text, REF, resolve), conflicts(text, REF, resolve)
 
 
+def review_semantics(text, evidence):
+    return entailment.assess(text, REF, lambda m: evidence.get(m[0][1:-1]))
+
+
 def chat(answer, messages, reused=None):
     rows = {}
     experiments = [reused] if reused else []
@@ -123,5 +128,8 @@ def chat(answer, messages, reused=None):
     numbers = unsupported(answer, LOCATION, resolve, experiments) if cited else 0
     contradictions = conflicts(answer, LOCATION, resolve) if cited else 0
     status = "blocked" if invalid or numbers or contradictions else "matched" if cited else "uncited"
-    return {"status": status, "matched": cited, "invalid": invalid, "unsupported_numbers": numbers,
+    nli = entailment.assess(answer, LOCATION, resolve, exclude_runs=bool(experiments)) if status == "matched" else None
+    if nli and nli["status"] == "conflict":
+        status = "blocked"
+    return {"status": status, "nli": nli, "matched": cited, "invalid": invalid, "unsupported_numbers": numbers,
             "contradictions": contradictions}

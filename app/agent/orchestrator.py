@@ -285,7 +285,7 @@ def _run_events(message, request_id, llm_client, *, streaming, conversation_id, 
             if audit["status"] == "blocked":
                 pending_actions.clear()
                 status = "completed"
-                answer = "引用位置、数值或指标表述与本轮证据不符，已隐藏回答，未生成审批。请指定章节后重试。"
+                answer = "引用或陈述与本轮证据可能不符，已隐藏回答，未生成审批。请指定章节后重试。"
             elif audit["status"] == "uncited" and automatic and context.meta["mode"] == "rag":
                 pending_actions.clear()
                 status = "completed"

@@ -207,6 +207,7 @@ function evidenceNote(meta) {
     const outcome = round.missing.length ? "缺少 " + round.missing.join("、") : "已覆盖检索条件";
     return `<li>${i ? "补查 " + i : "首次检索"} · ${round.accepted} 个匹配片段 · ${escape(outcome)}</li>`;
   });
+  if (check?.cross_language) rows.push("<li>结合精排结果核对跨语种原文</li>");
   if (revision && !reviews.some(r => r.status === "rejected")) rows.push(`<li>计划检查 · ${escape(revision)}</li>`);
   for (const fact of facts) {
     const result = fact.issues.length ? fact.issues.join("；") : "一致";
@@ -231,7 +232,16 @@ function citationNote(audit) {
   const note = audit.status === "blocked" ? "引用检查未通过，已隐藏生成内容"
     : audit.status === "matched" ? `已核对 ${audit.matched.length} 处引用位置 · 结论需对照原文确认`
     : "未标出可核对的原文出处";
-  return `<small class="citation-note">${escape(note)}</small>`;
+  const nli = audit.nli;
+  const message = {
+    supported: "已检查的陈述与所引原文相符",
+    conflict: "发现可能与原文矛盾的陈述",
+    uncertain: "部分陈述仍需对照原文核实",
+    unavailable: "语义模型暂不可用，仅完成规则检查",
+    disabled: "语义核验已关闭",
+    unchecked: "本次引用未做语义核验",
+  }[nli?.status];
+  return `<small class="citation-note">${escape(note)}${message ? "<br>" + escape(message) : ""}</small>`;
 }
 
 function answer(run) {

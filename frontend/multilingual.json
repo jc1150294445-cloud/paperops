@@ -1,0 +1,1304 @@
+{
+  "cases": [
+    {
+      "query": "nighttime hedgehog activity in woodland",
+      "group": "跨语种",
+      "target": 1,
+      "adaptive_check": {
+        "status": "ready",
+        "cross_language": true,
+        "rounds": [
+          {
+            "candidates": 6,
+            "accepted": 1
+          }
+        ]
+      },
+      "adaptive": {
+        "ids": [
+          1
+        ],
+        "rank": 1,
+        "ms": 89.78
+      },
+      "verification": {
+        "status": "blocked",
+        "rounds": [
+          {
+            "candidates": 6,
+            "accepted": 0
+          },
+          {
+            "candidates": 4,
+            "accepted": 0
+          }
+        ]
+      },
+      "verified": {
+        "ids": [],
+        "rank": 0,
+        "ms": 201.93
+      },
+      "rerank": {
+        "ids": [
+          1,
+          8,
+          9,
+          7,
+          10,
+          11
+        ],
+        "rank": 1,
+        "ms": 85.77
+      }
+    },
+    {
+      "query": "microscope imaging of cathode cracks",
+      "group": "跨语种",
+      "target": 2,
+      "rerank": {
+        "ids": [
+          11,
+          7,
+          10,
+          12
+        ],
+        "rank": 0,
+        "ms": 84.29
+      },
+      "verification": {
+        "status": "blocked",
+        "rounds": [
+          {
+            "candidates": 4,
+            "accepted": 0
+          },
+          {
+            "candidates": 4,
+            "accepted": 0
+          }
+        ]
+      },
+      "verified": {
+        "ids": [],
+        "rank": 0,
+        "ms": 170.83
+      },
+      "adaptive_check": {
+        "status": "blocked",
+        "rounds": [
+          {
+            "candidates": 4,
+            "accepted": 0
+          },
+          {
+            "candidates": 4,
+            "accepted": 0
+          }
+        ]
+      },
+      "adaptive": {
+        "ids": [],
+        "rank": 0,
+        "ms": 161.01
+      }
+    },
+    {
+      "query": "lidar vertical distribution of airborne dust",
+      "group": "跨语种",
+      "target": 3,
+      "adaptive_check": {
+        "status": "blocked",
+        "rounds": [
+          {
+            "candidates": 4,
+            "accepted": 0
+          },
+          {
+            "candidates": 4,
+            "accepted": 0
+          }
+        ]
+      },
+      "adaptive": {
+        "ids": [],
+        "rank": 0,
+        "ms": 180.82
+      },
+      "verification": {
+        "status": "blocked",
+        "rounds": [
+          {
+            "candidates": 4,
+            "accepted": 0
+          },
+          {
+            "candidates": 4,
+            "accepted": 0
+          }
+        ]
+      },
+      "verified": {
+        "ids": [],
+        "rank": 0,
+        "ms": 174.21
+      },
+      "rerank": {
+        "ids": [
+          3,
+          7,
+          10,
+          11
+        ],
+        "rank": 1,
+        "ms": 87.52
+      }
+    },
+    {
+      "query": "infrared recovery of faded manuscript text",
+      "group": "跨语种",
+      "target": 4,
+      "rerank": {
+        "ids": [
+          4,
+          11,
+          7
+        ],
+        "rank": 1,
+        "ms": 76.42
+      },
+      "verification": {
+        "status": "blocked",
+        "rounds": [
+          {
+            "candidates": 3,
+            "accepted": 0
+          },
+          {
+            "candidates": 3,
+            "accepted": 0
+          }
+        ]
+      },
+      "verified": {
+        "ids": [],
+        "rank": 0,
+        "ms": 180.59
+      },
+      "adaptive_check": {
+        "status": "ready",
+        "cross_language": true,
+        "rounds": [
+          {
+            "candidates": 3,
+            "accepted": 1
+          }
+        ]
+      },
+      "adaptive": {
+        "ids": [
+          4
+        ],
+        "rank": 1,
+        "ms": 73.29
+      }
+    },
+    {
+      "query": "R408 roof coating insulation during summer",
+      "group": "跨语种",
+      "target": 5,
+      "adaptive_check": {
+        "status": "ready",
+        "cross_language": true,
+        "rounds": [
+          {
+            "candidates": 4,
+            "accepted": 1
+          }
+        ]
+      },
+      "adaptive": {
+        "ids": [
+          5
+        ],
+        "rank": 1,
+        "ms": 74.13
+      },
+      "verification": {
+        "status": "blocked",
+        "rounds": [
+          {
+            "candidates": 4,
+            "accepted": 0
+          },
+          {
+            "candidates": 4,
+            "accepted": 0
+          }
+        ]
+      },
+      "verified": {
+        "ids": [],
+        "rank": 0,
+        "ms": 157.08
+      },
+      "rerank": {
+        "ids": [
+          5,
+          12,
+          10,
+          11
+        ],
+        "rank": 1,
+        "ms": 74.45
+      }
+    },
+    {
+      "query": "weekend borrowing of children's books",
+      "group": "跨语种",
+      "target": 6,
+      "rerank": {
+        "ids": [
+          6,
+          11,
+          7,
+          10,
+          12
+        ],
+        "rank": 1,
+        "ms": 85.07
+      },
+      "verification": {
+        "status": "blocked",
+        "rounds": [
+          {
+            "candidates": 5,
+            "accepted": 0
+          },
+          {
+            "candidates": 4,
+            "accepted": 0
+          }
+        ]
+      },
+      "verified": {
+        "ids": [],
+        "rank": 0,
+        "ms": 152.29
+      },
+      "adaptive_check": {
+        "status": "ready",
+        "cross_language": true,
+        "rounds": [
+          {
+            "candidates": 5,
+            "accepted": 1
+          }
+        ]
+      },
+      "adaptive": {
+        "ids": [
+          6
+        ],
+        "rank": 1,
+        "ms": 74.6
+      }
+    },
+    {
+      "query": "活性炭过滤废水中的抗生素",
+      "group": "跨语种",
+      "target": 7,
+      "adaptive_check": {
+        "status": "ready",
+        "cross_language": true,
+        "rounds": [
+          {
+            "candidates": 2,
+            "accepted": 1
+          }
+        ]
+      },
+      "adaptive": {
+        "ids": [
+          7
+        ],
+        "rank": 1,
+        "ms": 89.46
+      },
+      "verification": {
+        "status": "blocked",
+        "rounds": [
+          {
+            "candidates": 2,
+            "accepted": 0
+          },
+          {
+            "candidates": 1,
+            "accepted": 0
+          }
+        ]
+      },
+      "verified": {
+        "ids": [],
+        "rank": 0,
+        "ms": 187.93
+      },
+      "rerank": {
+        "ids": [
+          7,
+          4
+        ],
+        "rank": 1,
+        "ms": 82.54
+      }
+    },
+    {
+      "query": "无人机果园苹果树计数",
+      "group": "跨语种",
+      "target": 8,
+      "rerank": {
+        "ids": [
+          8
+        ],
+        "rank": 1,
+        "ms": 85.99
+      },
+      "verification": {
+        "status": "blocked",
+        "rounds": [
+          {
+            "candidates": 1,
+            "accepted": 0
+          }
+        ]
+      },
+      "verified": {
+        "ids": [],
+        "rank": 0,
+        "ms": 75.76
+      },
+      "adaptive_check": {
+        "status": "ready",
+        "cross_language": true,
+        "rounds": [
+          {
+            "candidates": 1,
+            "accepted": 1
+          }
+        ]
+      },
+      "adaptive": {
+        "ids": [
+          8
+        ],
+        "rank": 1,
+        "ms": 80.43
+      }
+    },
+    {
+      "query": "睡前强光与入睡时间",
+      "group": "跨语种",
+      "target": 9,
+      "adaptive_check": {
+        "status": "blocked",
+        "rounds": [
+          {
+            "candidates": 1,
+            "accepted": 0
+          },
+          {
+            "candidates": 1,
+            "accepted": 0
+          }
+        ]
+      },
+      "adaptive": {
+        "ids": [],
+        "rank": 0,
+        "ms": 180.96
+      },
+      "verification": {
+        "status": "blocked",
+        "rounds": [
+          {
+            "candidates": 1,
+            "accepted": 0
+          },
+          {
+            "candidates": 1,
+            "accepted": 0
+          }
+        ]
+      },
+      "verified": {
+        "ids": [],
+        "rank": 0,
+        "ms": 160.66
+      },
+      "rerank": {
+        "ids": [
+          9
+        ],
+        "rank": 1,
+        "ms": 74.4
+      }
+    },
+    {
+      "query": "R417 集装箱码头船舶等待时间",
+      "group": "跨语种",
+      "target": 10,
+      "rerank": {
+        "ids": [
+          10
+        ],
+        "rank": 1,
+        "ms": 98.88
+      },
+      "verification": {
+        "status": "blocked",
+        "rounds": [
+          {
+            "candidates": 1,
+            "accepted": 0
+          },
+          {
+            "candidates": 1,
+            "accepted": 0
+          }
+        ]
+      },
+      "verified": {
+        "ids": [],
+        "rank": 0,
+        "ms": 217.61
+      },
+      "adaptive_check": {
+        "status": "ready",
+        "cross_language": true,
+        "rounds": [
+          {
+            "candidates": 1,
+            "accepted": 1
+          }
+        ]
+      },
+      "adaptive": {
+        "ids": [
+          10
+        ],
+        "rank": 1,
+        "ms": 110.9
+      }
+    },
+    {
+      "query": "眼动追踪数学公式阅读顺序",
+      "group": "跨语种",
+      "target": 11,
+      "adaptive_check": {
+        "status": "ready",
+        "cross_language": true,
+        "rounds": [
+          {
+            "candidates": 1,
+            "accepted": 1
+          }
+        ]
+      },
+      "adaptive": {
+        "ids": [
+          11
+        ],
+        "rank": 1,
+        "ms": 87.22
+      },
+      "verification": {
+        "status": "blocked",
+        "rounds": [
+          {
+            "candidates": 1,
+            "accepted": 0
+          }
+        ]
+      },
+      "verified": {
+        "ids": [],
+        "rank": 0,
+        "ms": 76.65
+      },
+      "rerank": {
+        "ids": [
+          11
+        ],
+        "rank": 1,
+        "ms": 88.33
+      }
+    },
+    {
+      "query": "反复冷冻损伤多孔混凝土",
+      "group": "跨语种",
+      "target": 12,
+      "rerank": {
+        "ids": [
+          12
+        ],
+        "rank": 1,
+        "ms": 81.13
+      },
+      "verification": {
+        "status": "blocked",
+        "rounds": [
+          {
+            "candidates": 1,
+            "accepted": 0
+          }
+        ]
+      },
+      "verified": {
+        "ids": [],
+        "rank": 0,
+        "ms": 76.29
+      },
+      "adaptive_check": {
+        "status": "ready",
+        "cross_language": true,
+        "rounds": [
+          {
+            "candidates": 1,
+            "accepted": 1
+          }
+        ]
+      },
+      "adaptive": {
+        "ids": [
+          12
+        ],
+        "rank": 1,
+        "ms": 80.47
+      }
+    },
+    {
+      "query": "R409 summer roof insulation",
+      "group": "无答案",
+      "target": null,
+      "adaptive_check": {
+        "status": "blocked",
+        "rounds": [
+          {
+            "candidates": 2,
+            "accepted": 0
+          },
+          {
+            "candidates": 2,
+            "accepted": 0
+          }
+        ]
+      },
+      "adaptive": {
+        "ids": [],
+        "rank": 0,
+        "ms": 158.15
+      },
+      "verification": {
+        "status": "blocked",
+        "rounds": [
+          {
+            "candidates": 2,
+            "accepted": 0
+          },
+          {
+            "candidates": 2,
+            "accepted": 0
+          }
+        ]
+      },
+      "verified": {
+        "ids": [],
+        "rank": 0,
+        "ms": 169.75
+      },
+      "rerank": {
+        "ids": [
+          5,
+          11
+        ],
+        "rank": 0,
+        "ms": 72.32
+      }
+    },
+    {
+      "query": "R418 码头船舶等待时间",
+      "group": "无答案",
+      "target": null,
+      "rerank": {
+        "ids": [
+          10
+        ],
+        "rank": 0,
+        "ms": 101.43
+      },
+      "verification": {
+        "status": "blocked",
+        "rounds": [
+          {
+            "candidates": 1,
+            "accepted": 0
+          },
+          {
+            "candidates": 1,
+            "accepted": 0
+          }
+        ]
+      },
+      "verified": {
+        "ids": [],
+        "rank": 0,
+        "ms": 179.95
+      },
+      "adaptive_check": {
+        "status": "blocked",
+        "rounds": [
+          {
+            "candidates": 1,
+            "accepted": 0
+          },
+          {
+            "candidates": 1,
+            "accepted": 0
+          }
+        ]
+      },
+      "adaptive": {
+        "ids": [],
+        "rank": 0,
+        "ms": 174.46
+      }
+    },
+    {
+      "query": "“红外扫描”集装箱码头",
+      "group": "无答案",
+      "target": null,
+      "adaptive_check": {
+        "status": "blocked",
+        "rounds": [
+          {
+            "candidates": 1,
+            "accepted": 0
+          },
+          {
+            "candidates": 1,
+            "accepted": 0
+          }
+        ]
+      },
+      "adaptive": {
+        "ids": [],
+        "rank": 0,
+        "ms": 172.61
+      },
+      "verification": {
+        "status": "blocked",
+        "rounds": [
+          {
+            "candidates": 1,
+            "accepted": 0
+          },
+          {
+            "candidates": 1,
+            "accepted": 0
+          }
+        ]
+      },
+      "verified": {
+        "ids": [],
+        "rank": 0,
+        "ms": 178.85
+      },
+      "rerank": {
+        "ids": [
+          4
+        ],
+        "rank": 0,
+        "ms": 78.73
+      }
+    },
+    {
+      "query": "infrared emission from roof coatings",
+      "group": "无答案",
+      "target": null,
+      "rerank": {
+        "ids": [
+          12,
+          7,
+          10,
+          11
+        ],
+        "rank": 0,
+        "ms": 97.57
+      },
+      "verification": {
+        "status": "blocked",
+        "rounds": [
+          {
+            "candidates": 4,
+            "accepted": 0
+          }
+        ]
+      },
+      "verified": {
+        "ids": [],
+        "rank": 0,
+        "ms": 78.68
+      },
+      "adaptive_check": {
+        "status": "blocked",
+        "rounds": [
+          {
+            "candidates": 4,
+            "accepted": 0
+          }
+        ]
+      },
+      "adaptive": {
+        "ids": [],
+        "rank": 0,
+        "ms": 96.06
+      }
+    },
+    {
+      "query": "刺猬的冬眠心率",
+      "group": "无答案",
+      "target": null,
+      "adaptive_check": {
+        "status": "blocked",
+        "rounds": [
+          {
+            "candidates": 1,
+            "accepted": 0
+          },
+          {
+            "candidates": 1,
+            "accepted": 0
+          }
+        ]
+      },
+      "adaptive": {
+        "ids": [],
+        "rank": 0,
+        "ms": 150.96
+      },
+      "verification": {
+        "status": "blocked",
+        "rounds": [
+          {
+            "candidates": 1,
+            "accepted": 0
+          },
+          {
+            "candidates": 1,
+            "accepted": 0
+          }
+        ]
+      },
+      "verified": {
+        "ids": [],
+        "rank": 0,
+        "ms": 176.06
+      },
+      "rerank": {
+        "ids": [
+          1
+        ],
+        "rank": 0,
+        "ms": 78.05
+      }
+    },
+    {
+      "query": "orchard soil bacteria",
+      "group": "无答案",
+      "target": null,
+      "rerank": {
+        "ids": [
+          8,
+          7,
+          10,
+          12
+        ],
+        "rank": 0,
+        "ms": 69.47
+      },
+      "verification": {
+        "status": "blocked",
+        "rounds": [
+          {
+            "candidates": 4,
+            "accepted": 0
+          }
+        ]
+      },
+      "verified": {
+        "ids": [],
+        "rank": 0,
+        "ms": 69.49
+      },
+      "adaptive_check": {
+        "status": "blocked",
+        "rounds": [
+          {
+            "candidates": 4,
+            "accepted": 0
+          }
+        ]
+      },
+      "adaptive": {
+        "ids": [],
+        "rank": 0,
+        "ms": 85.77
+      }
+    },
+    {
+      "query": "laser treatment of antibiotic resistance",
+      "group": "无答案",
+      "target": null,
+      "adaptive_check": {
+        "status": "blocked",
+        "rounds": [
+          {
+            "candidates": 5,
+            "accepted": 0
+          },
+          {
+            "candidates": 5,
+            "accepted": 0
+          }
+        ]
+      },
+      "adaptive": {
+        "ids": [],
+        "rank": 0,
+        "ms": 157.27
+      },
+      "verification": {
+        "status": "blocked",
+        "rounds": [
+          {
+            "candidates": 5,
+            "accepted": 0
+          },
+          {
+            "candidates": 5,
+            "accepted": 0
+          }
+        ]
+      },
+      "verified": {
+        "ids": [],
+        "rank": 0,
+        "ms": 152.16
+      },
+      "rerank": {
+        "ids": [
+          7,
+          10,
+          11,
+          12,
+          8
+        ],
+        "rank": 0,
+        "ms": 78.16
+      }
+    },
+    {
+      "query": "睡眠时脑电波频率",
+      "group": "无答案",
+      "target": null,
+      "rerank": {
+        "ids": [],
+        "rank": 0,
+        "ms": 76.52
+      },
+      "verification": {
+        "status": "blocked",
+        "rounds": [
+          {
+            "candidates": 0,
+            "accepted": 0
+          }
+        ]
+      },
+      "verified": {
+        "ids": [],
+        "rank": 0,
+        "ms": 76.5
+      },
+      "adaptive_check": {
+        "status": "blocked",
+        "rounds": [
+          {
+            "candidates": 0,
+            "accepted": 0
+          }
+        ]
+      },
+      "adaptive": {
+        "ids": [],
+        "rank": 0,
+        "ms": 79.96
+      }
+    },
+    {
+      "query": "battery recycling costs",
+      "group": "无答案",
+      "target": null,
+      "adaptive_check": {
+        "status": "blocked",
+        "rounds": [
+          {
+            "candidates": 4,
+            "accepted": 0
+          }
+        ]
+      },
+      "adaptive": {
+        "ids": [],
+        "rank": 0,
+        "ms": 76.96
+      },
+      "verification": {
+        "status": "blocked",
+        "rounds": [
+          {
+            "candidates": 4,
+            "accepted": 0
+          }
+        ]
+      },
+      "verified": {
+        "ids": [],
+        "rank": 0,
+        "ms": 71.4
+      },
+      "rerank": {
+        "ids": [
+          11,
+          10,
+          12,
+          7
+        ],
+        "rank": 0,
+        "ms": 75.08
+      }
+    },
+    {
+      "query": "船舶尾气排放量",
+      "group": "无答案",
+      "target": null,
+      "rerank": {
+        "ids": [],
+        "rank": 0,
+        "ms": 83.57
+      },
+      "verification": {
+        "status": "blocked",
+        "rounds": [
+          {
+            "candidates": 0,
+            "accepted": 0
+          }
+        ]
+      },
+      "verified": {
+        "ids": [],
+        "rank": 0,
+        "ms": 81.92
+      },
+      "adaptive_check": {
+        "status": "blocked",
+        "rounds": [
+          {
+            "candidates": 0,
+            "accepted": 0
+          }
+        ]
+      },
+      "adaptive": {
+        "ids": [],
+        "rank": 0,
+        "ms": 79.82
+      }
+    },
+    {
+      "query": "night vision in migrating birds",
+      "group": "无答案",
+      "target": null,
+      "adaptive_check": {
+        "status": "blocked",
+        "rounds": [
+          {
+            "candidates": 5,
+            "accepted": 0
+          },
+          {
+            "candidates": 5,
+            "accepted": 0
+          }
+        ]
+      },
+      "adaptive": {
+        "ids": [],
+        "rank": 0,
+        "ms": 159.17
+      },
+      "verification": {
+        "status": "blocked",
+        "rounds": [
+          {
+            "candidates": 5,
+            "accepted": 0
+          },
+          {
+            "candidates": 5,
+            "accepted": 0
+          }
+        ]
+      },
+      "verified": {
+        "ids": [],
+        "rank": 0,
+        "ms": 153.37
+      },
+      "rerank": {
+        "ids": [
+          9,
+          12,
+          10,
+          11,
+          8
+        ],
+        "rank": 0,
+        "ms": 71.25
+      }
+    },
+    {
+      "query": "reader comprehension test scores",
+      "group": "无答案",
+      "target": null,
+      "rerank": {
+        "ids": [
+          11,
+          9,
+          10
+        ],
+        "rank": 0,
+        "ms": 72.15
+      },
+      "verification": {
+        "status": "blocked",
+        "rounds": [
+          {
+            "candidates": 3,
+            "accepted": 0
+          }
+        ]
+      },
+      "verified": {
+        "ids": [],
+        "rank": 0,
+        "ms": 80.0
+      },
+      "adaptive_check": {
+        "status": "blocked",
+        "rounds": [
+          {
+            "candidates": 3,
+            "accepted": 0
+          }
+        ]
+      },
+      "adaptive": {
+        "ids": [],
+        "rank": 0,
+        "ms": 81.24
+      }
+    }
+  ],
+  "metrics": {
+    "rerank": {
+      "hit1": 0.9166666666666666,
+      "hit3": 0.9166666666666666,
+      "mrr10": 0.9166666666666666,
+      "false_positive": 0.8333333333333334,
+      "p95_ms": 98.88,
+      "false_reject": 0.0
+    },
+    "verified": {
+      "hit1": 0.0,
+      "hit3": 0.0,
+      "mrr10": 0.0,
+      "false_positive": 0.0,
+      "p95_ms": 201.93,
+      "false_reject": 1.0
+    },
+    "adaptive": {
+      "hit1": 0.75,
+      "hit3": 0.75,
+      "mrr10": 0.75,
+      "false_positive": 0.0,
+      "p95_ms": 180.82,
+      "false_reject": 0.25
+    }
+  },
+  "claims": [
+    {
+      "premise": "所有标本均在室温下保存。",
+      "claim": "标本存放在室温环境。",
+      "expected": "supported",
+      "actual": "uncertain"
+    },
+    {
+      "premise": "No participants withdrew from the trial.",
+      "claim": "没有人退出试验。",
+      "expected": "supported",
+      "actual": "supported"
+    },
+    {
+      "premise": "Two sensors measured air pressure.",
+      "claim": "Air pressure was measured.",
+      "expected": "supported",
+      "actual": "supported"
+    },
+    {
+      "premise": "该系统没有使用摄像头。",
+      "claim": "The system did not use a camera.",
+      "expected": "supported",
+      "actual": "supported"
+    },
+    {
+      "premise": "Only adults participated in the survey.",
+      "claim": "Children participated in the survey.",
+      "expected": "conflict",
+      "actual": "uncertain"
+    },
+    {
+      "premise": "果树没有受到霜冻损伤。",
+      "claim": "果树受到了霜冻损伤。",
+      "expected": "conflict",
+      "actual": "conflict"
+    },
+    {
+      "premise": "The device requires wired power.",
+      "claim": "该设备完全不需要电源。",
+      "expected": "conflict",
+      "actual": "conflict"
+    },
+    {
+      "premise": "所有样本均来自城市。",
+      "claim": "No samples came from cities.",
+      "expected": "conflict",
+      "actual": "conflict"
+    },
+    {
+      "premise": "Researchers measured lake depth.",
+      "claim": "The lake was polluted.",
+      "expected": "uncertain",
+      "actual": "uncertain"
+    },
+    {
+      "premise": "对照组和实验组使用相同仪器。",
+      "claim": "仪器购自德国。",
+      "expected": "uncertain",
+      "actual": "uncertain"
+    },
+    {
+      "premise": "The report shows an increase in accuracy.",
+      "claim": "更换优化器导致了精度提升。",
+      "expected": "uncertain",
+      "actual": "uncertain"
+    },
+    {
+      "premise": "数据来自两家医院。",
+      "claim": "Both hospitals were located in France.",
+      "expected": "uncertain",
+      "actual": "uncertain"
+    }
+  ],
+  "nli": "mdeberta-xnli-q8-0864ced-v1",
+  "models": [
+    "e5-small-q8-761b726-v1",
+    "bge-base-q8-280bcc2-v1"
+  ],
+  "corpus": [
+    {
+      "document_id": 1,
+      "chunk_index": 1,
+      "section_title": "生态调查",
+      "snippet": "自动相机在夜间记录林地中刺猬的活动。"
+    },
+    {
+      "document_id": 2,
+      "chunk_index": 1,
+      "section_title": "电极老化",
+      "snippet": "对正极表面的裂纹进行显微成像以分析容量衰减。"
+    },
+    {
+      "document_id": 3,
+      "chunk_index": 1,
+      "section_title": "气溶胶测量",
+      "snippet": "研究使用激光雷达测量大气中沙尘的垂直分布。"
+    },
+    {
+      "document_id": 4,
+      "chunk_index": 1,
+      "section_title": "纸质档案",
+      "snippet": "使用红外扫描恢复褪色手稿中的文字。"
+    },
+    {
+      "document_id": 5,
+      "chunk_index": 1,
+      "section_title": "降温试验",
+      "snippet": "R408 对比两种屋顶涂层在夏季的隔热效果。"
+    },
+    {
+      "document_id": 6,
+      "chunk_index": 1,
+      "section_title": "图书馆借阅",
+      "snippet": "周末借阅儿童读物的数量高于工作日。"
+    },
+    {
+      "document_id": 7,
+      "chunk_index": 1,
+      "section_title": "Wastewater",
+      "snippet": "Activated carbon filters remove traces of antibiotics from wastewater."
+    },
+    {
+      "document_id": 8,
+      "chunk_index": 1,
+      "section_title": "Orchard survey",
+      "snippet": "Drone photographs were used to count apple trees in the orchard."
+    },
+    {
+      "document_id": 9,
+      "chunk_index": 1,
+      "section_title": "Sleep study",
+      "snippet": "Exposure to bright light before bedtime delayed sleep onset."
+    },
+    {
+      "document_id": 10,
+      "chunk_index": 1,
+      "section_title": "Maritime logistics",
+      "snippet": "R417 estimates vessel waiting times at container terminals."
+    },
+    {
+      "document_id": 11,
+      "chunk_index": 1,
+      "section_title": "Neuroscience",
+      "snippet": "Eye tracking reveals the order in which readers scan mathematical formulas."
+    },
+    {
+      "document_id": 12,
+      "chunk_index": 1,
+      "section_title": "Materials",
+      "snippet": "Repeated freezing caused visible damage to porous concrete."
+    }
+  ],
+  "repeats": 1
+}

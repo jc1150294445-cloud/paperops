@@ -64,11 +64,15 @@ def synthesize(client, question, paper_id, ids, usage, trace, meta):
         raise LLMUnavailableError("综述核验服务暂时不可用")
     refs, unknown, missing = check_refs(result.content, evidence, ids)
     unsupported, contradictions = citations.review_issues(result.content, evidence)
-    if (unknown or missing or unsupported or contradictions) and len(stats["agents"]) < config.AGENT_MAX_STEPS:
+    nli = citations.review_semantics(result.content, evidence) if refs and not (
+        unknown or unsupported or contradictions) else {}
+    needs_repair = unknown or missing or unsupported or contradictions or nli.get("status") == "conflict"
+    if needs_repair and len(stats["agents"]) < config.AGENT_MAX_STEPS:
         roles.append("repair")
         yield "agent_start", {"role": "repair", "label": team.ROLES["repair"][0]}
         revised, record = team.invoke(client, "repair", question, {
             "证据": evidence, "初稿": result.content[:4500],
+            "语义冲突句数": nli.get("conflicts", 0),
             "无同句原文支持的数值个数": unsupported, "指标或显著性冲突": contradictions,
             "未知引用": unknown[:20], "尚未引用的文档编号": missing,
         }, [])
@@ -77,19 +81,25 @@ def synthesize(client, question, paper_id, ids, usage, trace, meta):
             new_refs, invalid, uncovered = check_refs(revised.content, evidence, ids)
             if (new_refs and not invalid and len(uncovered) <= len(missing)
                     and not any(citations.review_issues(revised.content, evidence))):
-                unsupported = contradictions = 0
-                result, refs, unknown = revised, new_refs, invalid
-                accepted = True
+                updated = citations.review_semantics(revised.content, evidence)
+                cleared = nli.get("status") != "conflict" or updated.get("status") == "supported"
+                if cleared and updated.get("status") != "conflict":
+                    unsupported = contradictions = 0
+                    result, refs, unknown, nli = revised, new_refs, invalid, updated
+                    accepted = True
         record["accepted"] = accepted
         record["ok"] = accepted
         yield finish(record)
+    blocked = not refs or unknown or unsupported or contradictions or nli.get("status") == "conflict"
     meta["citations"] = {
-        "status": "blocked" if not refs or unknown or unsupported or contradictions else "matched",
+        "status": "blocked" if blocked else "matched", "nli": nli,
         "matched": [[evidence[r]["document_id"], evidence[r]["chunk_index"]] for r in refs if r in evidence],
         "contradictions": contradictions, "invalid": len(unknown), "unsupported_numbers": unsupported,
     }
     if not refs or unknown:
         return "综述未通过引用编号校验，已隐藏生成内容。请缩小问题范围后重试。"
+    if nli.get("status") == "conflict":
+        return "语义核验发现综述与引用原文可能冲突，已隐藏生成内容。请对照原文复核。"
     if contradictions:
         return "综述中的指标或显著性表述与引用不符，已隐藏生成内容。请核对原文。"
     if unsupported:

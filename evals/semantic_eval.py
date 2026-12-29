@@ -14,15 +14,19 @@ if __name__ == "__main__":
 from app.core import db, semantic
 from app.services import document_service, quality, vector_service
 from evals.holdout import dataset
+from evals import multilingual
 from evals.citation_eval import measure
 from evals.retrieval import metrics, run
 
 
-def evaluate(holdout=False):
+def evaluate(holdout=False, multilingual_set=False):
     if db.DB_CONFIG["dbname"] != "paperops_test" or db.DB_CONFIG["host"] not in ("localhost", "127.0.0.1", "::1"):
         raise RuntimeError("Only local paperops_test is allowed")
-    report = dataset() if holdout else run(1)
+    holdout = holdout or multilingual_set
+    report = multilingual.dataset() if multilingual_set else dataset() if holdout else run(1)
     methods = ("rerank", "verified") if holdout else ("keyword", "vector", "hybrid", "rerank")
+    if holdout:
+        methods += ("adaptive",)
     with closing(db.connect_db()) as conn, conn.cursor() as cursor:
         cursor.execute("SELECT current_database() AS name")
         if cursor.fetchone()["name"] != "paperops_test":
@@ -48,10 +52,11 @@ def evaluate(holdout=False):
             case = {k: sample[k] for k in ("query", "group", "target")}
             for method in (methods if i % 2 else methods[::-1]):
                 before = perf_counter()
-                if method == "verified":
+                if method in ("verified", "adaptive"):
                     def retrieve(query):
                         return document_service._search_documents(cursor, query, 1, 10, "reference", "rerank")
-                    hits, case["verification"] = quality.verify(case["query"], 10, retrieve)
+                    field = "verification" if method == "verified" else "adaptive_check"
+                    hits, case[field] = quality.verify(case["query"], 10, retrieve, adaptive=method == "adaptive")
                 else:
                     hits = document_service._search_documents(cursor, case["query"], 1, 10, "reference", method)
                 ms = round((perf_counter() - before) * 1000, 2)
@@ -66,17 +71,24 @@ def evaluate(holdout=False):
         positives = [case for case in cases if case["target"] is not None]
         for method in methods:
             summary[method]["false_reject"] = sum(not c[method]["ids"] for c in positives) / len(positives)
-    return {"cases": cases, "metrics": summary, **({"citations": measure()} if holdout else {}),
+    extra = {}
+    if multilingual_set:
+        extra.update(claims=multilingual.evaluate_claims(), nli=semantic.NLI)
+    elif holdout:
+        extra.update(citations=measure())
+    return {"cases": cases, "metrics": summary, **extra,
             "models": [semantic.MODEL, semantic.RANKER], "corpus": report["corpus"], "repeats": 1}
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--output", type=Path)
-    parser.add_argument("--holdout", action="store_true", help="compare BGE and verified retrieval on holdout v1")
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--multilingual", action="store_true", help="additional cross-language and NLI probes")
+    group.add_argument("--holdout", action="store_true", help="compare BGE and verified retrieval on holdout v1")
     args = parser.parse_args()
     try:
-        result = evaluate(args.holdout)
+        result = evaluate(args.holdout, args.multilingual)
     except Exception as error:
         raise SystemExit("Check paperops_test, pgvector and local ONNX files: " + type(error).__name__) from None
     print(json.dumps(result["metrics"], indent=2))

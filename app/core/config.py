@@ -56,3 +56,5 @@ MODEL_DIR = Path(os.getenv("PAPEROPS_MODEL_DIR", "E:/AI-Tools/Models/paperops-v1
                           else str(Path.home() / ".cache/paperops-v1")))
 VECTOR_ENABLED = os.getenv("PAPEROPS_VECTOR", "auto") != "0" and DB_CONFIG["dbname"] != "paperops_test"
 RERANK_ENABLED = os.getenv("PAPEROPS_RERANK", "1") != "0"
+
+NLI_ENABLED = os.getenv("PAPEROPS_NLI", "1") != "0" and DB_CONFIG["dbname"] != "paperops_test"

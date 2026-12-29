@@ -1,9 +1,10 @@
-"""In-process multilingual E5 and BGE inference. No downloads or external API calls."""
+"""In-process multilingual E5, BGE and multilingual NLI inference. No downloads or external API calls."""
 from functools import lru_cache
 from threading import Lock
 
 from app.core import config
 
+NLI = "mdeberta-xnli-q8-0864ced-v1"
 DIM = 384
 MODEL = "e5-small-q8-761b726-v1"
 RANKER = "bge-base-q8-280bcc2-v1"
@@ -15,7 +16,7 @@ def installed(name):
     return all((folder / f).is_file() for f in ("tokenizer.json", "model.onnx"))
 
 
-@lru_cache(maxsize=2)
+@lru_cache(maxsize=3)
 def _load(name):
     import onnxruntime as ort
     from tokenizers import Tokenizer
@@ -29,7 +30,8 @@ def _load(name):
                                  providers=["CPUExecutionProvider"])
     tokenizer = Tokenizer.from_file(str(folder / "tokenizer.json"))
     tokenizer.enable_truncation(max_length=512)
-    tokenizer.enable_padding(pad_id=tokenizer.token_to_id("<pad>"), pad_token="<pad>")
+    pad = "[PAD]" if name == "nli" else "<pad>"
+    tokenizer.enable_padding(pad_id=tokenizer.token_to_id(pad), pad_token=pad)
     return tokenizer, model
 
 
@@ -50,6 +52,11 @@ def _run(name, inputs):
             if (norms == 0).any() or pooled.shape != (len(inputs), DIM):
                 raise ValueError("invalid embedding")
             values = pooled / norms
+        elif name == "nli":
+            if values.shape != (len(inputs), 3):
+                raise ValueError("invalid NLI output")
+            values = np.exp(values - values.max(axis=1, keepdims=True))
+            values /= values.sum(axis=1, keepdims=True)
         else:
             values = values.reshape(len(inputs))
         if not np.isfinite(values).all():
@@ -67,3 +74,8 @@ def rerank(query, texts):
     for i in range(0, len(texts), 4):
         scores.extend(_run("rerank", [(query[:1024], t) for t in texts[i:i+4]]))
     return scores
+
+
+def infer_nli(pairs):
+    """Pinned label order: entailment, neutral, contradiction."""
+    return _run("nli", pairs)

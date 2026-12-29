@@ -49,12 +49,44 @@ def rewrite(query):
     return " ".join(dict.fromkeys([*CODE.findall(query), *QUOTED.findall(query), compact, *aliases])).strip()
 
 
+def anchors_match(query, raw):
+    if not set(CODE.findall(query.upper())).issubset(CODE.findall(raw.upper())):
+        return False
+    return all(hybrid.normalized(t) in hybrid.normalized(raw) for t in QUOTED.findall(query))
+
+
+def language(text):
+    """Only distinguish clearly English and Chinese text; ignore run identifiers."""
+    text = CODE.sub(" ", text)
+    han = len(re.findall(r"[\u3400-\u9fff]", text))
+    latin = len(re.findall(r"[a-zA-Z]{2,}", text))
+    if han >= 2 and han >= 2 * latin:
+        return "zh"
+    if latin >= 2 and latin >= han:
+        return "en"
+    return None
+
+
+def cross_candidate(query, rows):
+    """Use only the original BGE ranking. A rewritten score cannot certify the original intent."""
+    if not rows or any(row.get("retrieval") != "rerank" for row in rows):
+        return None
+    best = rows[0]
+    if not anchors_match(query, best["section_title"] + " " + best["snippet"]):
+        return None
+    if {language(query), language(best["snippet"])} != {"zh", "en"}:
+        return None
+    runner_up = max((r["score"] for r in rows[1:]), default=0)
+    # Raise the absolute threshold when no second candidate is available for comparison.
+    if best["score"] >= (0.55 if len(rows) > 1 else 0.75) and best["score"] - runner_up >= 0.25:
+        return best
+    return None
+
+
 def admits(query, row):
     raw = row["section_title"] + " " + row["snippet"]
     text = hybrid.normalized(raw)
-    if not set(CODE.findall(query.upper())).issubset(CODE.findall(raw.upper())):
-        return False
-    if any(hybrid.normalized(t) not in text for t in QUOTED.findall(query)):
+    if not anchors_match(query, raw):
         return False
     literal = hybrid.normalized(query)
     if not literal or not re.search(r"[a-z0-9\u3400-\u9fff]", literal):
@@ -71,7 +103,7 @@ def admits(query, row):
     return coverage >= 0.8 or (semantic and coverage >= 0.5)
 
 
-def verify(query, limit, search):
+def verify(query, limit, search, *, adaptive=True):
     """A single bounded retry using the same scope. Keep only safe aggregate diagnostics."""
     attempts = []
     for candidate in dict.fromkeys([query, rewrite(query)]):
@@ -79,6 +111,11 @@ def verify(query, limit, search):
             continue
         rows = search(candidate)
         hits = [row for row in rows if admits(query, row)]
+        bridge = cross_candidate(query, rows) if adaptive and candidate == query else None
+        if bridge is not None and bridge not in hits:
+            hits.insert(0, bridge)
+            return hits[:limit], {"status": "ready", "cross_language": True,
+                                  "rounds": [{"candidates": len(rows), "accepted": len(hits)}]}
         attempts.append({"candidates": len(rows), "accepted": len(hits)})
         if hits:
             return hits[:limit], {"status": "ready" if len(attempts) == 1 else "recovered", "rounds": attempts}
