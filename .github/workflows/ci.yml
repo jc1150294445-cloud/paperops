@@ -1,0 +1,97 @@
+name: PaperOps CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: paperops-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: pgvector/pgvector:pg18
+        env:
+          POSTGRES_DB: paperops_test
+          POSTGRES_USER: ci_runner
+          POSTGRES_PASSWORD: ci-${{ github.run_id }}-${{ github.run_attempt }}
+        ports:
+          - 5432
+        options: >-
+          --health-cmd "pg_isready -U ci_runner -d paperops_test"
+          --health-interval 5s --health-timeout 5s --health-retries 12
+    env:
+      PYTHON_DOTENV_DISABLED: "1"
+      DB_HOST: 127.0.0.1
+      DB_NAME: paperops_test
+      DB_USER: ci_runner
+      DB_PASSWORD: ci-${{ github.run_id }}-${{ github.run_attempt }}
+      LLM_API_KEY: ""
+      LLM_BASE_URL: ""
+      PAPEROPS_REDIS: "0"
+      PAPEROPS_IMPORT_MODE: local
+      PAPEROPS_VECTOR: "0"
+      PAPEROPS_NLI: "0"
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+
+      - name: Install and check dependencies
+        run: |
+          python -m venv .venv
+          .venv/bin/python -m pip install -r requirements-dev.txt
+          .venv/bin/python -m pip check
+          echo "$GITHUB_WORKSPACE/.venv/bin" >> "$GITHUB_PATH"
+          echo "DB_PORT=${{ job.services.postgres.ports['5432'] }}" >> "$GITHUB_ENV"
+
+      - name: Check Python syntax
+        run: python -m compileall -q app evals scripts tests run.py
+
+      - name: Run all tests including pgvector
+        id: tests
+        run: python -m pytest -v --tb=short --junitxml="$RUNNER_TEMP/tests.xml"
+
+      - name: Report test counts and reject skipped tests
+        if: ${{ !cancelled() && steps.tests.outcome != 'skipped' }}
+        run: |
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          from defusedxml import ElementTree
+
+          root = ElementTree.parse(Path(os.environ["RUNNER_TEMP"]) / "tests.xml")
+          suites = root.findall("testsuite")
+          fields = ("tests", "failures", "errors", "skipped")
+          counts = {k: sum(int(s.get(k)) for s in suites) for k in fields}
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
+              print("## pytest", file=summary)
+              for field, count in counts.items():
+                  print(f"- {field}: {count}", file=summary)
+          if not counts["tests"] or counts["skipped"]:
+              raise SystemExit("CI requires a non-empty suite with no skipped tests")
+          PY
+
+      - name: Run offline Agent evaluation
+        run: |
+          set -o pipefail
+          python evals/run_eval.py | tee -a "$GITHUB_STEP_SUMMARY"
