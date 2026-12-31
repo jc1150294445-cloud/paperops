@@ -2,11 +2,10 @@
 import json
 import logging
 import math
-from contextlib import closing
 from threading import Event, Thread
 from time import monotonic
 
-from app.core import config, db, semantic
+from app.core import config, db, db_pool, semantic
 from app.services import hybrid, is_int32, write_transaction
 
 
@@ -46,7 +45,7 @@ def status(paper_id=None):
     info = {"mode": current, "indexed": 0, "total": 0, "ready": db.vector_ready,
             "embedding": semantic.MODEL, "reranker": semantic.RANKER if current == "rerank" else None}
     if db.vector_ready:
-        with closing(db.connect_db()) as conn, conn.cursor() as cursor:
+        with db_pool.connection() as conn, conn.cursor() as cursor:
             cursor.execute("""
                 SELECT count(*) AS total,
                        count(*) FILTER (WHERE embedding IS NOT NULL AND embedding_model=%s) AS indexed
@@ -71,7 +70,7 @@ def backfill():
     """Do not hold a transaction while running the model. Reject stale rows on write."""
     if not db.vector_ready or not active("embed"):
         return 0
-    with closing(db.connect_db()) as conn, conn.cursor() as cursor:
+    with db_pool.connection() as conn, conn.cursor() as cursor:
         cursor.execute("""
             SELECT id, xmin::text AS revision, section_title, content AS snippet
             FROM document_chunks WHERE embedding IS NULL OR embedding_model IS DISTINCT FROM %s
@@ -139,8 +138,8 @@ def nearest(cursor, vector, paper_id, doc_type, document_id=None):
     return cursor.fetchall()
 
 
-def combine(cursor, rows, sparse, query, limit, strategy, paper_id, doc_type, document_id=None):
-    if strategy == "keyword" or not rows:
+def combine(cursor, rows, sparse, query, limit, strategy, paper_id, doc_type, document_id=None, *, fetch=None):
+    if strategy == "keyword" or (rows is not None and not rows):
         return sparse[:limit]
     try:
         vector = semantic.embed([query], query=True)[0]
@@ -151,7 +150,16 @@ def combine(cursor, rows, sparse, query, limit, strategy, paper_id, doc_type, do
     dense = nearest(cursor, vector, paper_id, doc_type, document_id)
     if not dense:
         return [] if strategy == "vector" else sparse[:limit]
-    lookup = {hybrid.key(row): row for row in rows}
+    if rows is None:
+        # 纯向量只取前 limit 段。混合检索只补取尚未包含在关键词候选中的正文。
+        if strategy == "vector":
+            dense = dense[:limit]
+        lookup = {hybrid.key(row): row for row in sparse}
+        missing = [hybrid.key(d) for d in dense if hybrid.key(d) not in lookup]
+        if missing:
+            lookup.update((hybrid.key(row), row) for row in fetch(missing))
+    else:
+        lookup = {hybrid.key(row): row for row in rows}
     similarity = {hybrid.key(d): 1 - d["distance"] for d in dense if hybrid.key(d) in lookup}
     if strategy == "vector":
         return [dict(lookup[k], score=round(sim, 6), retrieval="vector")

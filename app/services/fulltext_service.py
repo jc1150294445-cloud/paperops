@@ -1,6 +1,5 @@
 """按 DOI 查开放版本。仅向固定源请求 PDF，不接受用户或模型提供的下载地址。"""
 import re
-from contextlib import closing
 from threading import BoundedSemaphore
 from time import monotonic
 from urllib.parse import quote
@@ -8,7 +7,7 @@ from urllib.parse import quote
 import httpx
 from psycopg2.errors import UniqueViolation
 
-from app.core.db import connect_db
+from app.core import db_pool
 from app.schemas.document import DocumentCreate
 from app.services import (PaperNotFoundError, check_paper_id_range, document_service,
                           file_service, paper_service, write_transaction)
@@ -96,7 +95,7 @@ def fetch_text(doi):
 
 
 def existing(paper_id, doi):
-    with closing(connect_db()) as conn, conn.cursor() as cursor:
+    with db_pool.connection() as conn, conn.cursor() as cursor:
         cursor.execute("""
             SELECT id, title, source_url, (SELECT COUNT(*) FROM document_chunks
                 WHERE document_id = d.id) AS chunk_count

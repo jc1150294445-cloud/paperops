@@ -1,4 +1,4 @@
-from contextlib import asynccontextmanager
+from contextlib import AsyncExitStack, asynccontextmanager
 from pathlib import Path
 
 from fastapi.staticfiles import StaticFiles
@@ -11,7 +11,7 @@ from fastapi.responses import JSONResponse, RedirectResponse
 from starlette.concurrency import run_in_threadpool
 
 from app.core.config import CORS_ORIGINS
-from app.core import cache, metrics
+from app.core import cache, db_pool, metrics
 from app import worker
 from app.agent import extraction, workflow
 from app.core.db import init_db
@@ -23,18 +23,14 @@ from app.services import access, database_health, vector_service
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     await run_in_threadpool(init_db)
-    shutdown = worker.start()
-    stop_indexer = vector_service.start()
-    stop_workflows = workflow.start()
-    stop_extraction = extraction.start()
-    try:
+    async with AsyncExitStack() as stack:
+        await run_in_threadpool(db_pool.start_pool)
+        # 退出时逆序清理，先停后台任务，再关连接池。启动中途失败也会清理。
+        stack.push_async_callback(run_in_threadpool, db_pool.stop_pool)
+        for start in (worker.start, vector_service.start, workflow.start, extraction.start):
+            stack.push_async_callback(run_in_threadpool, start())
         with metrics.exporter():
             yield
-    finally:
-        await run_in_threadpool(stop_extraction)
-        await run_in_threadpool(stop_workflows)
-        await run_in_threadpool(stop_indexer)
-        await run_in_threadpool(shutdown)
 
 
 app = FastAPI(title="PaperOps", lifespan=lifespan)
@@ -51,6 +47,11 @@ app.include_router(auth.public)
 app.include_router(auth.router)
 for business in (papers, workspace, graph_routes, workflows, tasks, experiments, agent, documents):
     app.include_router(business.router, dependencies=protected)
+
+
+@app.exception_handler(db_pool.PoolBusy)
+async def database_busy(request, error):
+    return JSONResponse(status_code=503, content={"detail": "数据库繁忙，请稍后重试。"})
 
 
 @app.exception_handler(access.NotVisible)

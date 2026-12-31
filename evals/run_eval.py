@@ -18,7 +18,7 @@ if __name__ == "__main__":
     os.environ.update(DB_NAME="paperops_test", LLM_API_KEY="", LLM_BASE_URL="")
 
 from app.agent import llm_client, orchestrator
-from app.core import config, db
+from app.core import config, db, db_pool
 from app.main import app
 from app.services import PaperNotFoundError, task_service, auth_service, write_transaction
 from evals.cases import CASES, REPAIR, WRITE
@@ -41,7 +41,9 @@ def sandbox():
             name = sql.Identifier(schema)
             cursor.execute(sql.SQL("CREATE SCHEMA {}").format(name))
             try:
+                # 内层测试应用只使用临时 schema 的连接，退出时恢复外层应用原有的池。
                 with patch.dict(db.DB_CONFIG, options=f"-c search_path={schema}"), \
+                        patch.object(db_pool, "_active", None), \
                         patch.object(llm_client, "OpenAI", side_effect=AssertionError("禁止联网")), \
                         patch.object(config, "AGENT_MAX_STEPS", 4), TestClient(app) as client:
                     with write_transaction() as local, local.cursor() as cur:

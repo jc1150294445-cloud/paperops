@@ -3,9 +3,8 @@ import csv
 import io
 import math
 import re
-from contextlib import closing
 
-from app.core.db import connect_db
+from app.core import db_pool
 from app.schemas.experiment import ExperimentCreate
 from app.services import PaperNotFoundError, check_paper_id_range, experiment_service
 
@@ -72,7 +71,7 @@ def parse(text):
 def import_rows(payload):
     check_paper_id_range(payload.paper_id)
     rows = parse(payload.text)
-    with closing(connect_db()) as conn, conn, conn.cursor() as cursor:
+    with db_pool.connection() as conn, conn, conn.cursor() as cursor:
         # 确认阶段串行化同论文导入，预览阶段不持有写锁。
         query = "SELECT id FROM papers WHERE id = %s"
         cursor.execute(query + (" FOR UPDATE" if payload.confirm else ""), (payload.paper_id,))

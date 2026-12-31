@@ -2,15 +2,14 @@ import math
 import re
 import unicodedata
 from collections import Counter
-from contextlib import closing
 
 from psycopg2 import errors, sql
 from psycopg2.extras import execute_values
 
-from app.core.db import connect_db, timestamp
-from app.core import cache
+from app.core import cache, db_pool
+from app.core.db import timestamp
 from app.schemas.document import DocumentCreate
-from app.services import access, hybrid, quality, vector_service
+from app.services import access, hybrid, lexical_index, quality, vector_service
 from app.services import (
     PaperNotFoundError,
     check_paper_id_range,
@@ -131,17 +130,41 @@ def create_document(document: DocumentCreate, *, connection=None):
 def list_documents(paper_id: int | None = None, doc_type: str | None = None):
     if paper_id is not None and not is_int32(paper_id):
         return []
-    return cached_read("list", [paper_id, doc_type], _list_documents)
+    return cached_read("list", [paper_id, doc_type], _list_documents, paper_id=paper_id)
 
 
-def cached_read(operation, arguments, load):
-    # 只读一个版本号。版本变化后并发旧查询即使晚写缓存，也不会覆盖新版本。
-    with closing(connect_db()) as conn, conn.cursor() as cursor:
-        cursor.execute("SELECT version::text AS revision FROM document_revision WHERE singleton")
-        revision = cursor.fetchone()["revision"] + repr(access.projects())
+def cached_read(operation, arguments, load, *, paper_id):
+    allowed = access.projects()
+    if paper_id is not None:
+        if allowed is not None and paper_id not in allowed:
+            return []
+        scope = [paper_id]
+    else:
+        scope = allowed
+    if scope == []:
+        return []
+
+    with db_pool.connection() as conn, conn.cursor() as cursor:
+        # 版本、正文和检索片段使用同一个快照。旧请求晚写入也只会写到旧键。
+        conn.set_session(readonly=True, isolation_level="REPEATABLE READ")
+        query = "SELECT paper_id, version::text AS version FROM paper_document_revisions"
+        if scope is None:
+            cursor.execute(query + " ORDER BY paper_id")
+        else:
+            cursor.execute(query + " WHERE paper_id = ANY(%s::integer[]) ORDER BY paper_id", (scope,))
+        versions = [(r["paper_id"], r["version"]) for r in cursor.fetchall()]
+        if not versions:
+            return []
+        revision = ["paper-v2", versions]
         if operation in ("search-e5-v1", "review-e5-v1"):
-            revision += repr(vector_service.cache_version(arguments[-1]))
-        return cache.documents.read(revision, operation, arguments, lambda: load(cursor, *arguments))
+            revision.append(vector_service.cache_version(arguments[-1]))
+
+        def read():
+            if operation == "search-e5-v1":
+                return load(cursor, *arguments, versions=versions)
+            return load(cursor, *arguments)
+
+        return cache.documents.read(revision, operation, arguments, read)
 
 
 def _list_documents(cursor, paper_id, doc_type):
@@ -160,7 +183,7 @@ def _list_documents(cursor, paper_id, doc_type):
 def get_document(doc_id: int):
     if not is_int32(doc_id):
         return None
-    with closing(connect_db()) as conn, conn.cursor() as cursor:
+    with db_pool.connection() as conn, conn.cursor() as cursor:
         # 单条查询同时返回原文和实际片段数量。
         cursor.execute("""
             SELECT d.*, (SELECT COUNT(*) FROM document_chunks WHERE document_id = d.id) AS chunk_count
@@ -173,7 +196,7 @@ def get_document_outline(doc_id: int):
     if not is_int32(doc_id):
         return None
     # 只取预览和定位字段，保留分散在不同位置的同名章节。
-    with closing(connect_db()) as conn, conn.cursor() as cursor:
+    with db_pool.connection() as conn, conn.cursor() as cursor:
         cursor.execute("""
             SELECT d.id, d.title, d.paper_id, d.doc_type, d.created_at,
                    c.section_title, c.chunk_index, LEFT(c.content, 120) AS preview
@@ -227,7 +250,7 @@ def read_document_section(
     if end_chunk is not None:
         statement += " AND c.chunk_index <= %s"
         params.append(end_chunk)
-    with closing(connect_db()) as conn, conn.cursor() as cursor:
+    with db_pool.connection() as conn, conn.cursor() as cursor:
         cursor.execute(statement + " ORDER BY c.chunk_index LIMIT 10", params)
         return cursor.fetchall() or None
 
@@ -308,7 +331,8 @@ def search_documents(query: str, paper_id: int | None = None, top_k: int = 5, do
     if not is_int32(top_k) or not 1 <= top_k <= 10:
         raise ValueError("top_k 必须在 1 到 10 之间")
     selected = vector_service.mode(strategy)
-    return cached_read("search-e5-v1", [query, paper_id, top_k, doc_type, selected], _search_documents)
+    return cached_read("search-e5-v1", [query, paper_id, top_k, doc_type, selected],
+                       _search_documents, paper_id=paper_id)
 
 
 def verified_search(query, paper_id=None, top_k=5, doc_type=None, strategy="auto"):
@@ -321,8 +345,10 @@ def verified_search(query, paper_id=None, top_k=5, doc_type=None, strategy="auto
     return quality.verify(query, top_k, candidates)
 
 
-def _search_documents(cursor, query, paper_id, top_k, doc_type, strategy):
-    # 先限定论文范围，再在本地对候选片段计算 BM25 分数。
+def _read_chunks(cursor, paper_id, doc_type, keys=None):
+    if keys is not None and not keys:
+        return []
+    # 回表时仍由 SQL 检查项目权限、指定论文和类型，不能仅凭命中的编号取正文。
     statement = """
         SELECT c.document_id, c.paper_id, d.title AS document_title, d.doc_type,
                c.section_title, c.chunk_index, c.content AS snippet
@@ -330,21 +356,47 @@ def _search_documents(cursor, query, paper_id, top_k, doc_type, strategy):
           ON d.id = c.document_id AND d.paper_id = c.paper_id
     """
     conditions, params = [], []
-    if access.projects() is not None:
+    allowed = access.projects()
+    if allowed is not None:
         conditions.append("c.paper_id=ANY(%s::integer[])")
-        params.append(access.projects())
-    for clause, value in (("c.paper_id = %s", paper_id), ("d.doc_type = %s", doc_type)):
-        if value is not None:
-            conditions.append(clause)
-            params.append(value)
+        params.append(allowed)
+    if paper_id is not None:
+        conditions.append("c.paper_id = %s")
+        params.append(paper_id)
+    if doc_type is not None:
+        conditions.append("d.doc_type = %s")
+        params.append(doc_type)
+    if keys is not None:
+        conditions.append("(c.document_id,c.chunk_index) IN %s")
+        params.append(tuple(keys))
     if conditions:
         statement += " WHERE " + " AND ".join(conditions)
     cursor.execute(statement, params)
-    rows = cursor.fetchall()
-    sparse = [] if strategy == "vector" else rank_chunks(
-        rows, query, top_k if strategy == "keyword" else vector_service.DEPTH
-    )
-    return vector_service.combine(cursor, rows, sparse, query, top_k, strategy, paper_id, doc_type)
+    return cursor.fetchall()
+
+
+def _search_documents(cursor, query, paper_id, top_k, doc_type, strategy, *, versions=None):
+    def fetch(keys=None):
+        return _read_chunks(cursor, paper_id, doc_type, keys)
+
+    rows, sparse = None, []
+    if strategy != "vector":
+        limit = top_k if strategy == "keyword" else vector_service.DEPTH
+        text = unicodedata.normalize("NFKC", query).casefold()
+        # 单字中文查询会改变整库的分词长度，沿用原始算法。无版本的离线评测也不共享索引。
+        if versions and len(text) > 1:
+            scope = (tuple(versions), paper_id, doc_type)
+            index, rows = lexical_index.get_or_build(scope, fetch, tokenize)
+        else:
+            index, rows = None, fetch()
+        if index is not None:
+            terms = sorted(set(tokenize(query, set())))
+            if terms:
+                sparse = index.search(query, terms, limit, fetch)
+        else:
+            sparse = rank_chunks(rows, query, limit)
+    return vector_service.combine(cursor, rows, sparse, query, top_k, strategy, paper_id, doc_type,
+                                  fetch=fetch)
 
 
 def review_sources(paper_id, document_ids, query):
@@ -354,7 +406,7 @@ def review_sources(paper_id, document_ids, query):
             or not all(is_int32(i) for i in document_ids)):
         return []
     return cached_read("review-e5-v1", [paper_id, document_ids, query, vector_service.mode()],
-                       _review_sources)
+                       _review_sources, paper_id=paper_id)
 
 
 def _review_sources(cursor, paper_id, document_ids, query, strategy):

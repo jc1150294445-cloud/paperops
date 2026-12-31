@@ -1,9 +1,8 @@
-from contextlib import closing
-
 from psycopg2 import errors, sql
 from psycopg2.extras import Json
 
-from app.core.db import connect_db, timestamp
+from app.core import db_pool
+from app.core.db import timestamp
 from app.schemas.experiment import ExperimentCreate, ExperimentWithTasksCreate
 from app.services import task_service
 from app.services import (
@@ -45,7 +44,7 @@ def list_experiments(paper_id=None, run_code=None):
         sql.SQL("SELECT * FROM experiment_logs"),
         {"paper_id": paper_id, "run_code": run_code},
     )
-    with closing(connect_db()) as conn, conn.cursor() as cursor:
+    with db_pool.connection() as conn, conn.cursor() as cursor:
         # 按论文编号和运行编号筛选实验记录。
         cursor.execute(query, values)
         return cursor.fetchall()
@@ -54,7 +53,7 @@ def list_experiments(paper_id=None, run_code=None):
 def get_experiment(exp_id: int):
     if not is_int32(exp_id):
         return None
-    with closing(connect_db()) as conn, conn.cursor() as cursor:
+    with db_pool.connection() as conn, conn.cursor() as cursor:
         # 查询指定编号的实验记录。
         cursor.execute("SELECT * FROM experiment_logs WHERE id = %s", (exp_id,))
         return cursor.fetchone()
@@ -63,7 +62,7 @@ def get_experiment(exp_id: int):
 def delete_experiment(exp_id: int):
     if not is_int32(exp_id):
         return None
-    with closing(connect_db()) as conn, conn.cursor() as cursor:
+    with db_pool.connection() as conn, conn.cursor() as cursor:
         # 删除指定实验并返回实际删除的编号。
         cursor.execute("DELETE FROM experiment_logs WHERE id = %s RETURNING id", (exp_id,))
         result = cursor.fetchone()

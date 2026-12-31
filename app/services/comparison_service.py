@@ -1,8 +1,7 @@
 """Local, extractive reading matrix. Every populated cell points to an original chunk."""
 import re
-from contextlib import closing
 
-from app.core.db import connect_db
+from app.core import db_pool
 from app.services import is_int32
 
 _DIMENSIONS = {
@@ -48,7 +47,7 @@ def compare_references(paper_id: int, document_ids: list[int]):
         return None
     items, ranks = {}, {}
     # 同一快照内限定论文、文档类型和 ID，缺少任意一篇就拒绝整个对比。
-    with closing(connect_db()) as conn, conn.cursor(name="reference_matrix") as cursor:
+    with db_pool.connection() as conn, conn.cursor(name="reference_matrix") as cursor:
         cursor.execute("""
             SELECT d.id, d.title, d.source_doi, c.chunk_index, c.section_title, c.content
             FROM paper_documents d LEFT JOIN document_chunks c

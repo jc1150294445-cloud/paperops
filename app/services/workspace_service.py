@@ -1,17 +1,17 @@
 """Project-scoped notes and on-demand weekly reports. No external model requests."""
 import json
 import re
-from contextlib import closing
 from datetime import date, timedelta
 
-from app.core.db import connect_db, timestamp
+from app.core import db_pool
+from app.core.db import timestamp
 from app.services import is_int32, write_transaction
 
 
 def memories(paper_id, enabled_only=False):
     if not is_int32(paper_id):
         return []
-    with closing(connect_db()) as conn, conn.cursor() as cursor:
+    with db_pool.connection() as conn, conn.cursor() as cursor:
         cursor.execute("""
             SELECT * FROM project_memories WHERE paper_id = %s AND (NOT %s OR enabled)
             ORDER BY id DESC
@@ -64,7 +64,7 @@ def weekly(paper_id, day):
     start = day - timedelta(days=day.weekday())
     end = start + timedelta(days=7)
     params = (paper_id, start.isoformat(), end.isoformat())
-    with closing(connect_db()) as conn, conn.cursor() as cursor:
+    with db_pool.connection() as conn, conn.cursor() as cursor:
         conn.set_session(isolation_level="REPEATABLE READ", readonly=True)
         cursor.execute("SELECT code, title FROM papers WHERE id=%s", (paper_id,))
         paper = cursor.fetchone()

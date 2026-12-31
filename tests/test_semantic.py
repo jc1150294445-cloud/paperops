@@ -116,3 +116,40 @@ def test_bad_bge_output_falls_back(indexed, monkeypatch):
     monkeypatch.setattr(semantic, "rerank", lambda q, texts: [float("nan")] * len(texts))
     assert docs.search_documents("样本量", 1)[0]["retrieval"] == "hybrid"
     assert vectors.mode() == "hybrid"
+
+
+def test_vector_only_materializes_requested_hits(indexed, monkeypatch):
+    from app.services import access
+
+    read = Mock(wraps=docs._read_chunks)
+    monkeypatch.setattr(docs, "_read_chunks", read)
+    token = access.current.set(access.Principal(8, "reader", False, {2: "viewer"}, "test"))
+    try:
+        result = docs.search_documents("confidence", None, 1, "draft", "vector")
+        assert len(result) == 1 and result[0]["paper_id"] == 2
+        assert len(read.call_args.args[3]) == 1
+        assert not docs.search_documents("confidence", 1, 5, None, "vector")
+        assert not docs.search_documents("confidence", 2, 5, "review", "vector")
+        assert read.call_count == 1
+    finally:
+        access.current.reset(token)
+
+
+@pytest.mark.parametrize("strategy", ["keyword", "vector", "hybrid", "rerank"])
+def test_indexed_search_parity_including_semantic_only_hits(indexed, monkeypatch, strategy):
+    from app.services import lexical_index
+    from scripts.bench_retrieval_scale import baseline
+
+    monkeypatch.setattr(lexical_index, "MIN_ROWS", 1)
+    for query in ("confidence", "南向", "样本量", "降雨"):
+        with closing(db.connect_db()) as conn, conn.cursor() as cur:
+            old = baseline(cur, query, None, 5, None, strategy)
+        assert docs.search_documents(query, None, 5, None, strategy) == old
+
+
+def test_indexed_ranker_failure_preserves_fallback(indexed, monkeypatch):
+    from app.services import lexical_index
+    monkeypatch.setattr(lexical_index, "MIN_ROWS", 1)
+    monkeypatch.setattr(semantic, "embed", Mock(side_effect=RuntimeError("model unavailable")))
+    result = docs.search_documents("南向", 1, strategy="hybrid")
+    assert result and result == docs.search_documents("南向", 1, strategy="keyword")

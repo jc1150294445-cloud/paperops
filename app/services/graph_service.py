@@ -2,9 +2,8 @@
 import json
 import re
 import unicodedata
-from contextlib import closing
 
-from app.core.db import connect_db
+from app.core import db_pool
 from app.services import is_int32
 
 
@@ -163,7 +162,7 @@ class Graph:
 def project_graph(paper_id: int):
     if not is_int32(paper_id):
         return None
-    with closing(connect_db()) as conn, conn.cursor() as cur:
+    with db_pool.connection() as conn, conn.cursor() as cur:
         conn.set_session(isolation_level="REPEATABLE READ", readonly=True)
         cur.execute("SELECT id, code, title, status, current_version FROM papers WHERE id=%s", (paper_id,))
         paper = cur.fetchone()

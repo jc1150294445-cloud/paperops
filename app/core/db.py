@@ -1,11 +1,11 @@
 import logging
 
 from app.core.access_db import prepare_access
+from app.core.document_revisions import prepare_document_revisions
 from contextlib import closing
 from datetime import datetime
 
 import psycopg2
-from psycopg2 import sql
 from psycopg2.extras import Json, RealDictCursor
 
 from app.core.config import DB_CONFIG
@@ -231,29 +231,7 @@ def init_db():
             EXECUTE FUNCTION invalidate_graph_extraction()
         """)
         cursor.execute("CREATE INDEX IF NOT EXISTS document_chunks_paper_idx ON document_chunks (paper_id)")
-        # 与原文、片段修改在同一事务内切换版本。回滚不会污染已提交版本。
-        cursor.execute("""
-            CREATE TABLE IF NOT EXISTS document_revision (
-                singleton BOOLEAN PRIMARY KEY CHECK (singleton),
-                version UUID NOT NULL DEFAULT gen_random_uuid()
-            )
-        """)
-        cursor.execute("INSERT INTO document_revision (singleton) VALUES (TRUE) ON CONFLICT DO NOTHING")
-        cursor.execute("""
-            CREATE OR REPLACE FUNCTION bump_document_revision() RETURNS trigger
-            LANGUAGE plpgsql AS $$
-            BEGIN
-                UPDATE document_revision SET version = gen_random_uuid();
-                RETURN NULL;
-            END
-            $$
-        """)
-        for table in ("paper_documents", "document_chunks"):
-            cursor.execute(sql.SQL("DROP TRIGGER IF EXISTS bump_docs ON {}").format(sql.Identifier(table)))
-            cursor.execute(sql.SQL("""
-                CREATE TRIGGER bump_docs AFTER INSERT OR UPDATE OR DELETE OR TRUNCATE
-                ON {} FOR EACH STATEMENT EXECUTE FUNCTION bump_document_revision()
-            """).format(sql.Identifier(table)))
+        prepare_document_revisions(cursor)
         cursor.execute("""
             CREATE TABLE IF NOT EXISTS research_flows (
                 id SERIAL PRIMARY KEY, paper_id INTEGER NOT NULL REFERENCES papers(id) ON DELETE CASCADE,

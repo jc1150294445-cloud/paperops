@@ -38,6 +38,11 @@ def positive_setting(name, default):
     return value
 
 
+# 每个 API 进程各有一个池，等待时间单位为秒。
+DB_POOL_SIZE = positive_setting("PAPEROPS_DB_POOL_SIZE", 4)
+DB_POOL_WAIT = positive_setting("PAPEROPS_DB_POOL_WAIT", 2.0)
+
+
 # 独立监听，仅 Compose 的 API 服务启用。测试进程默认不开放端口。
 METRICS_HOST = os.getenv("PAPEROPS_METRICS_HOST", "127.0.0.1")
 METRICS_PORT = (0 if DB_CONFIG["dbname"] == "paperops_test"
@@ -72,6 +77,7 @@ PLAN_TIMEOUT_SECONDS = positive_setting("PLAN_TIMEOUT_SECONDS", 75.0)
 REDIS_ENABLED = os.getenv("PAPEROPS_REDIS", "0") == "1" and DB_CONFIG["dbname"] != "paperops_test"
 REDIS_HOST = os.getenv("PAPEROPS_REDIS_HOST", "127.0.0.1")
 REDIS_PORT = min(65535, positive_setting("PAPEROPS_REDIS_PORT", 6389))
+SEARCH_INDEX_MIB = min(512, positive_setting("PAPEROPS_SEARCH_INDEX_MIB", 128))
 CACHE_TTL = min(3600, positive_setting("PAPEROPS_CACHE_TTL", 180))
 
 IMPORT_MODE = "celery" if os.getenv("PAPEROPS_IMPORT_MODE") == "celery" else "local"

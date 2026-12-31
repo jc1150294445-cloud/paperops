@@ -1,9 +1,9 @@
-from contextlib import closing, contextmanager
+from contextlib import contextmanager
 
 import psycopg2
 from psycopg2 import sql
 
-from app.core.db import connect_db
+from app.core import db_pool
 
 
 class PaperNotFoundError(Exception):
@@ -33,7 +33,7 @@ def write_transaction(connection=None):
     if connection is not None:
         yield connection
         return
-    with closing(connect_db()) as conn:
+    with db_pool.connection() as conn:
         try:
             yield conn
             conn.commit()
@@ -67,7 +67,7 @@ def update_assignments(changes):
 
 def database_health():
     try:
-        with closing(connect_db()) as conn, conn.cursor() as cursor:
+        with db_pool.connection() as conn, conn.cursor() as cursor:
             # 执行一条轻量查询以确认数据库可用。
             cursor.execute("SELECT %s", (1,))
             return True

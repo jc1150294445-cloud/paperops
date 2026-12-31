@@ -32,25 +32,43 @@ def normalized(text):
     return " ".join(unicodedata.normalize("NFKC", text).casefold().replace("-", " ").split())
 
 
+TERMS = tuple(tuple(group.split("|")) for group in ALIASES)
+
+
 def concepts(text):
-    return {i for i, pattern in enumerate(PATTERNS) if pattern.search(text)}
+    # 英文边界与复数仍由原正则校验。只对出现字面别名的组运行正则。
+    return {i for i, terms in enumerate(TERMS)
+            if any(term in text for term in terms) and PATTERNS[i].search(text)}
 
 
 def key(row):
     return row["document_id"], row["chunk_index"]
 
 
-def fuse(rows, query, lexical, limit):
+def fuse(rows, query, lexical, limit, *, indexed=None):
     query = normalized(query)
     wanted = concepts(query)
-    vectors = {}
-    if wanted:
-        for row in rows:
-            vector = concepts(normalized(row["section_title"] + " " + row["snippet"]))
-            if vector:
-                vectors[key(row)] = vector
+    if indexed is not None:
+        size, vectors, fetch = indexed
+    else:
+        size, vectors = len(rows), {}
+        if wanted:
+            for row in rows:
+                vector = concepts(normalized(row["section_title"] + " " + row["snippet"]))
+                if vector:
+                    vectors[key(row)] = vector
+
+    def lexical_results():
+        best = lexical[:limit]
+        if indexed is None or not best:
+            return best
+        matched = {key(r): r for r in fetch([key(r) for r in best])}
+        return [dict(matched[key(hit)], score=hit["score"]) for hit in best if key(hit) in matched]
+
+    if not wanted or not vectors:
+        return lexical_results()
     df = Counter(i for vector in vectors.values() for i in vector)
-    weights = {i: (1 + math.log((1 + len(rows)) / (1 + df[i]))) ** 2 for i in df.keys() | wanted}
+    weights = {i: (1 + math.log((1 + size) / (1 + df[i]))) ** 2 for i in df.keys() | wanted}
 
     def norm(v):
         return math.sqrt(sum(weights[i] for i in sorted(v)))
@@ -58,7 +76,7 @@ def fuse(rows, query, lexical, limit):
     cosine = {k: norm(v & wanted)**2 / (norm(v) * norm(wanted))
               for k, v in vectors.items() if v & wanted}
     if not cosine:
-        return lexical[:limit]
+        return lexical_results()
     # 双路 RRF，按原句、概念覆盖率与余弦相似度二次排序。
     depth = max(30, limit * 4)
     ranks = Counter()
@@ -66,6 +84,8 @@ def fuse(rows, query, lexical, limit):
                   sorted(cosine, key=lambda k: (-cosine[k], k))[:depth]):
         for rank, k in enumerate(order, 1):
             ranks[k] += 1 / (30 + rank)
+    if indexed is not None:
+        rows = fetch(list(ranks))
     results = []
     for row in rows:
         k = key(row)

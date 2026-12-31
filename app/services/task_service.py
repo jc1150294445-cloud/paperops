@@ -1,8 +1,7 @@
-from contextlib import closing
-
 from psycopg2 import errors, sql
 
-from app.core.db import connect_db, timestamp
+from app.core import db_pool
+from app.core.db import timestamp
 from app.schemas.task import TaskCreate, TaskUpdate
 from app.services import (
     access,
@@ -73,7 +72,7 @@ def list_tasks(status=None, priority=None, paper_id=None, task_type=None, experi
         sql.SQL("SELECT * FROM tasks"),
         {"status": status, "priority": priority, "paper_id": paper_id, "task_type": task_type, "experiment_id": experiment_id},
     )
-    with closing(connect_db()) as conn, conn.cursor() as cursor:
+    with db_pool.connection() as conn, conn.cursor() as cursor:
         # 组合状态、优先级、论文编号和任务类型筛选任务。
         cursor.execute(query, values)
         return [serialize_task(row) for row in cursor.fetchall()]
@@ -82,7 +81,7 @@ def list_tasks(status=None, priority=None, paper_id=None, task_type=None, experi
 def get_task(task_id: int):
     if not is_int32(task_id):
         return None
-    with closing(connect_db()) as conn, conn.cursor() as cursor:
+    with db_pool.connection() as conn, conn.cursor() as cursor:
         # 查询指定编号的任务。
         cursor.execute("SELECT * FROM tasks WHERE id = %s", (task_id,))
         return serialize_task(cursor.fetchone())
@@ -150,7 +149,7 @@ def update_task(task_id: int, task: TaskUpdate, *, connection=None, expected_ver
 def delete_task(task_id: int):
     if not is_int32(task_id):
         return None
-    with closing(connect_db()) as conn, conn.cursor() as cursor:
+    with db_pool.connection() as conn, conn.cursor() as cursor:
         # 按编号删除任务并返回实际删除的编号。
         cursor.execute("DELETE FROM tasks WHERE id = %s RETURNING id", (task_id,))
         result = cursor.fetchone()

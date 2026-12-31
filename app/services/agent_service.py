@@ -1,9 +1,8 @@
-from contextlib import closing
-
 import psycopg2
 from psycopg2.extras import Json
 
-from app.core.db import connect_db, timestamp
+from app.core import db_pool
+from app.core.db import timestamp
 from app.services import access, ExperimentNotFoundError, PaperNotFoundError, is_int32, write_transaction
 
 
@@ -55,7 +54,7 @@ def visibility():
 
 
 def list_runs(limit: int):
-    with closing(connect_db()) as conn, conn.cursor() as cursor:
+    with db_pool.connection() as conn, conn.cursor() as cursor:
         # 按运行编号倒序读取最近记录。
         cursor.execute("SELECT * FROM agent_runs WHERE " + VISIBLE + " ORDER BY id DESC LIMIT %s", (*visibility(), limit))
         return cursor.fetchall()
@@ -64,7 +63,7 @@ def list_runs(limit: int):
 def get_run(run_id: int):
     if not is_int32(run_id):
         return None
-    with closing(connect_db()) as conn, conn.cursor() as cursor:
+    with db_pool.connection() as conn, conn.cursor() as cursor:
         # 读取运行详情和与之关联的审批动作。
         cursor.execute("SELECT * FROM agent_runs WHERE id = %s AND " + VISIBLE, (run_id, *visibility()))
         run = cursor.fetchone()
@@ -132,7 +131,7 @@ def conversation_runs(conversation_id, paper_id, *, memory=False):
     """会话与论文共同限定范围，跨论文使用相同 UUID 也不共享上下文。"""
     if paper_id is not None and not is_int32(paper_id):
         return []
-    with closing(connect_db()) as conn, conn.cursor() as cursor:
+    with db_pool.connection() as conn, conn.cursor() as cursor:
         cursor.execute("""
             SELECT * FROM agent_runs
             WHERE """ + VISIBLE + """ AND conversation_id = %s AND context_paper_id IS NOT DISTINCT FROM %s
@@ -156,7 +155,7 @@ def evidence_version(paper_id):
     """只比较行标识与 PostgreSQL 行版本，不重新加载正文和指标。"""
     if paper_id is not None and not is_int32(paper_id):
         return None
-    with closing(connect_db()) as conn, conn.cursor() as cursor:
+    with db_pool.connection() as conn, conn.cursor() as cursor:
         cursor.execute("""
             SELECT md5(COALESCE(string_agg(kind || id::text || ':' || rev, ',' ORDER BY kind, id), '')) AS version
             FROM (
