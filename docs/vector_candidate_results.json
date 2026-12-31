@@ -1,0 +1,142 @@
+[
+  {
+    "chunks": 1000,
+    "samples": [
+      {
+        "query": "R731 南向观测",
+        "current_ms": 10.371,
+        "candidate_ms": 3.797
+      },
+      {
+        "query": "上游测站 设备漂移",
+        "candidate_ms": 4.375,
+        "current_ms": 8.404
+      },
+      {
+        "query": "雷达回波 遮挡",
+        "current_ms": 8.932,
+        "candidate_ms": 3.767
+      },
+      {
+        "query": "降雨预报 误差",
+        "candidate_ms": 3.71,
+        "current_ms": 8.466
+      },
+      {
+        "query": "河道水位 缺测",
+        "current_ms": 8.119,
+        "candidate_ms": 3.679
+      }
+    ],
+    "equal_top5": 5,
+    "medians": {
+      "current_ms": 8.466,
+      "candidate_ms": 3.767
+    }
+  },
+  {
+    "chunks": 10000,
+    "samples": [
+      {
+        "query": "R731 南向观测",
+        "current_ms": 88.797,
+        "candidate_ms": 17.727
+      },
+      {
+        "query": "上游测站 设备漂移",
+        "candidate_ms": 18.281,
+        "current_ms": 75.637
+      },
+      {
+        "query": "雷达回波 遮挡",
+        "current_ms": 78.446,
+        "candidate_ms": 21.364
+      },
+      {
+        "query": "降雨预报 误差",
+        "candidate_ms": 17.507,
+        "current_ms": 80.157
+      },
+      {
+        "query": "河道水位 缺测",
+        "current_ms": 79.072,
+        "candidate_ms": 16.935
+      }
+    ],
+    "equal_top5": 5,
+    "medians": {
+      "current_ms": 79.072,
+      "candidate_ms": 17.727
+    }
+  },
+  {
+    "chunks": 50000,
+    "samples": [
+      {
+        "query": "R731 南向观测",
+        "current_ms": 390.278,
+        "candidate_ms": 68.115
+      },
+      {
+        "query": "上游测站 设备漂移",
+        "candidate_ms": 69.79,
+        "current_ms": 373.305
+      },
+      {
+        "query": "雷达回波 遮挡",
+        "current_ms": 417.114,
+        "candidate_ms": 73.259
+      },
+      {
+        "query": "降雨预报 误差",
+        "candidate_ms": 75.464,
+        "current_ms": 394.141
+      },
+      {
+        "query": "河道水位 缺测",
+        "current_ms": 402.198,
+        "candidate_ms": 71.339
+      }
+    ],
+    "equal_top5": 5,
+    "medians": {
+      "current_ms": 394.141,
+      "candidate_ms": 71.339
+    }
+  },
+  {
+    "chunks": 100000,
+    "samples": [
+      {
+        "query": "R731 南向观测",
+        "current_ms": 839.529,
+        "candidate_ms": 134.128
+      },
+      {
+        "query": "上游测站 设备漂移",
+        "candidate_ms": 136.859,
+        "current_ms": 807.858
+      },
+      {
+        "query": "雷达回波 遮挡",
+        "current_ms": 800.234,
+        "candidate_ms": 135.897
+      },
+      {
+        "query": "降雨预报 误差",
+        "candidate_ms": 134.211,
+        "current_ms": 803.386
+      },
+      {
+        "query": "河道水位 缺测",
+        "current_ms": 799.96,
+        "candidate_ms": 145.57
+      }
+    ],
+    "equal_top5": 5,
+    "medians": {
+      "current_ms": 803.386,
+      "candidate_ms": 135.897
+    }
+  }
+]

@@ -1,0 +1,111 @@
+{
+  "endpoint": "GET /tasks/{task_id}",
+  "client": "FastAPI TestClient",
+  "role": "viewer",
+  "config": {
+    "size": 4,
+    "wait": 2.0
+  },
+  "results": [
+    {
+      "mode": "direct",
+      "concurrency": 1,
+      "requests": 100,
+      "errors": 0,
+      "new_connections": 300,
+      "p50_ms": 234.53,
+      "p95_ms": 345.86,
+      "success_qps": 3.78
+    },
+    {
+      "mode": "pool",
+      "concurrency": 1,
+      "requests": 100,
+      "errors": 0,
+      "new_connections": 0,
+      "p50_ms": 3.22,
+      "p95_ms": 4.04,
+      "success_qps": 298.17
+    },
+    {
+      "mode": "pool",
+      "concurrency": 10,
+      "requests": 100,
+      "errors": 0,
+      "new_connections": 0,
+      "p50_ms": 24.34,
+      "p95_ms": 30.8,
+      "success_qps": 402.88
+    },
+    {
+      "mode": "direct",
+      "concurrency": 10,
+      "requests": 100,
+      "errors": 0,
+      "new_connections": 300,
+      "p50_ms": 548.85,
+      "p95_ms": 683.74,
+      "success_qps": 17.36
+    },
+    {
+      "mode": "direct",
+      "concurrency": 30,
+      "requests": 100,
+      "errors": 0,
+      "new_connections": 300,
+      "p50_ms": 1597.63,
+      "p95_ms": 1842.92,
+      "success_qps": 17.82
+    },
+    {
+      "mode": "pool",
+      "concurrency": 30,
+      "requests": 100,
+      "errors": 0,
+      "new_connections": 0,
+      "p50_ms": 63.47,
+      "p95_ms": 132.24,
+      "success_qps": 379.32
+    },
+    {
+      "mode": "pool",
+      "concurrency": 50,
+      "requests": 100,
+      "errors": 0,
+      "new_connections": 0,
+      "p50_ms": 96.92,
+      "p95_ms": 178.98,
+      "success_qps": 379.37
+    },
+    {
+      "mode": "direct",
+      "concurrency": 50,
+      "requests": 100,
+      "errors": 0,
+      "new_connections": 300,
+      "p50_ms": 2528.32,
+      "p95_ms": 3288.15,
+      "success_qps": 17.76
+    },
+    {
+      "mode": "direct",
+      "concurrency": 100,
+      "requests": 100,
+      "errors": 0,
+      "new_connections": 300,
+      "p50_ms": 4525.4,
+      "p95_ms": 5799.5,
+      "success_qps": 16.63
+    },
+    {
+      "mode": "pool",
+      "concurrency": 100,
+      "requests": 100,
+      "errors": 0,
+      "new_connections": 0,
+      "p50_ms": 216.57,
+      "p95_ms": 333.04,
+      "success_qps": 261.87
+    }
+  ]
+}

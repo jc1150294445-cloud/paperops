@@ -1,0 +1,3269 @@
+{
+  "platform": "Windows",
+  "python": "3.12.16",
+  "templates": 128,
+  "embed": "e5-small-q8-761b726-v1",
+  "ranker": "bge-base-q8-280bcc2-v1",
+  "results": [
+    {
+      "chunks": 1000,
+      "postgres": 180007,
+      "pgvector": "0.8.7",
+      "setup_peak_mib": 1016.4,
+      "process_peak_mib": 1018.0,
+      "samples": [
+        {
+          "strategy": "keyword",
+          "query": "R731 南向观测",
+          "miss_ms": 36.494,
+          "local_hits_ms": [
+            0.465,
+            0.293,
+            0.246,
+            0.234,
+            0.23
+          ],
+          "top5": [
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              6
+            ],
+            [
+              1,
+              11
+            ],
+            [
+              1,
+              16
+            ],
+            [
+              1,
+              21
+            ]
+          ],
+          "fetch_ms": 5.559,
+          "fetched_rows": 1000,
+          "rank_chunks_ms": 29.323
+        },
+        {
+          "strategy": "vector",
+          "query": "R731 南向观测",
+          "miss_ms": 11.497,
+          "local_hits_ms": [
+            0.473,
+            0.382,
+            0.342,
+            0.329,
+            0.32
+          ],
+          "top5": [
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              29
+            ],
+            [
+              3,
+              57
+            ],
+            [
+              4,
+              85
+            ],
+            [
+              6,
+              13
+            ]
+          ],
+          "fetch_ms": 5.408,
+          "fetched_rows": 1000,
+          "embed_ms": 2.991,
+          "nearest_ms": 1.937
+        },
+        {
+          "strategy": "hybrid",
+          "query": "R731 南向观测",
+          "miss_ms": 38.122,
+          "local_hits_ms": [
+            0.572,
+            0.469,
+            0.422,
+            0.408,
+            0.434
+          ],
+          "top5": [
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              6
+            ],
+            [
+              2,
+              29
+            ],
+            [
+              1,
+              11
+            ],
+            [
+              3,
+              57
+            ]
+          ],
+          "fetch_ms": 6.797,
+          "fetched_rows": 1000,
+          "rank_chunks_ms": 26.368,
+          "embed_ms": 2.526,
+          "nearest_ms": 1.324
+        },
+        {
+          "strategy": "rerank",
+          "query": "R731 南向观测",
+          "miss_ms": 289.959,
+          "local_hits_ms": [
+            0.667,
+            0.488,
+            0.509,
+            0.45,
+            0.435
+          ],
+          "top5": [
+            [
+              1,
+              16
+            ],
+            [
+              1,
+              11
+            ],
+            [
+              6,
+              13
+            ],
+            [
+              7,
+              41
+            ],
+            [
+              1,
+              31
+            ]
+          ],
+          "fetch_ms": 4.66,
+          "fetched_rows": 1000,
+          "rank_chunks_ms": 57.809,
+          "embed_ms": 5.362,
+          "nearest_ms": 1.689,
+          "rerank_ms": 218.836
+        },
+        {
+          "strategy": "vector",
+          "query": "上游测站 设备漂移",
+          "miss_ms": 9.759,
+          "local_hits_ms": [
+            0.448,
+            0.333,
+            0.303,
+            0.302,
+            0.284
+          ],
+          "top5": [
+            [
+              1,
+              17
+            ],
+            [
+              2,
+              45
+            ],
+            [
+              3,
+              73
+            ],
+            [
+              5,
+              1
+            ],
+            [
+              6,
+              29
+            ]
+          ],
+          "fetch_ms": 4.666,
+          "fetched_rows": 1000,
+          "embed_ms": 2.899,
+          "nearest_ms": 1.176
+        },
+        {
+          "strategy": "hybrid",
+          "query": "上游测站 设备漂移",
+          "miss_ms": 36.331,
+          "local_hits_ms": [
+            0.464,
+            0.415,
+            0.394,
+            0.327,
+            0.307
+          ],
+          "top5": [
+            [
+              1,
+              17
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              7
+            ],
+            [
+              2,
+              45
+            ],
+            [
+              1,
+              12
+            ]
+          ],
+          "fetch_ms": 4.405,
+          "fetched_rows": 1000,
+          "rank_chunks_ms": 27.118,
+          "embed_ms": 2.561,
+          "nearest_ms": 1.205
+        },
+        {
+          "strategy": "rerank",
+          "query": "上游测站 设备漂移",
+          "miss_ms": 245.612,
+          "local_hits_ms": [
+            0.685,
+            0.445,
+            0.389,
+            0.369,
+            0.359
+          ],
+          "top5": [
+            [
+              6,
+              29
+            ],
+            [
+              7,
+              57
+            ],
+            [
+              8,
+              85
+            ],
+            [
+              10,
+              13
+            ],
+            [
+              1,
+              7
+            ]
+          ],
+          "fetch_ms": 4.533,
+          "fetched_rows": 1000,
+          "rank_chunks_ms": 33.003,
+          "embed_ms": 2.982,
+          "nearest_ms": 1.48,
+          "rerank_ms": 202.196
+        },
+        {
+          "strategy": "keyword",
+          "query": "上游测站 设备漂移",
+          "miss_ms": 36.145,
+          "local_hits_ms": [
+            0.489,
+            0.37,
+            0.338,
+            0.344,
+            0.336
+          ],
+          "top5": [
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              7
+            ],
+            [
+              1,
+              12
+            ],
+            [
+              1,
+              17
+            ],
+            [
+              1,
+              22
+            ]
+          ],
+          "fetch_ms": 6.38,
+          "fetched_rows": 1000,
+          "rank_chunks_ms": 29.088
+        },
+        {
+          "strategy": "hybrid",
+          "query": "雷达回波 遮挡",
+          "miss_ms": 35.948,
+          "local_hits_ms": [
+            0.562,
+            0.361,
+            0.307,
+            0.288,
+            0.278
+          ],
+          "top5": [
+            [
+              1,
+              33
+            ],
+            [
+              1,
+              8
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              2,
+              28
+            ],
+            [
+              3,
+              56
+            ]
+          ],
+          "fetch_ms": 4.536,
+          "fetched_rows": 1000,
+          "rank_chunks_ms": 25.928,
+          "embed_ms": 3.058,
+          "nearest_ms": 1.225
+        },
+        {
+          "strategy": "rerank",
+          "query": "雷达回波 遮挡",
+          "miss_ms": 227.915,
+          "local_hits_ms": [
+            0.684,
+            0.447,
+            0.384,
+            0.369,
+            0.359
+          ],
+          "top5": [
+            [
+              1,
+              3
+            ],
+            [
+              1,
+              18
+            ],
+            [
+              1,
+              8
+            ],
+            [
+              1,
+              33
+            ],
+            [
+              1,
+              38
+            ]
+          ],
+          "fetch_ms": 4.441,
+          "fetched_rows": 1000,
+          "rank_chunks_ms": 26.84,
+          "embed_ms": 2.736,
+          "nearest_ms": 1.294,
+          "rerank_ms": 191.194
+        },
+        {
+          "strategy": "keyword",
+          "query": "雷达回波 遮挡",
+          "miss_ms": 39.806,
+          "local_hits_ms": [
+            0.469,
+            0.374,
+            0.353,
+            0.335,
+            0.339
+          ],
+          "top5": [
+            [
+              1,
+              3
+            ],
+            [
+              1,
+              8
+            ],
+            [
+              1,
+              13
+            ],
+            [
+              1,
+              18
+            ],
+            [
+              1,
+              23
+            ]
+          ],
+          "fetch_ms": 6.428,
+          "fetched_rows": 1000,
+          "rank_chunks_ms": 32.719
+        },
+        {
+          "strategy": "vector",
+          "query": "雷达回波 遮挡",
+          "miss_ms": 10.456,
+          "local_hits_ms": [
+            0.488,
+            0.396,
+            0.433,
+            0.4,
+            0.423
+          ],
+          "top5": [
+            [
+              2,
+              28
+            ],
+            [
+              3,
+              56
+            ],
+            [
+              4,
+              84
+            ],
+            [
+              6,
+              12
+            ],
+            [
+              7,
+              40
+            ]
+          ],
+          "fetch_ms": 4.627,
+          "fetched_rows": 1000,
+          "embed_ms": 3.111,
+          "nearest_ms": 1.54
+        },
+        {
+          "strategy": "rerank",
+          "query": "降雨预报 误差",
+          "miss_ms": 343.646,
+          "local_hits_ms": [
+            0.607,
+            0.395,
+            0.352,
+            0.323,
+            0.327
+          ],
+          "top5": [
+            [
+              1,
+              9
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              9,
+              2
+            ],
+            [
+              10,
+              30
+            ],
+            [
+              1,
+              19
+            ]
+          ],
+          "fetch_ms": 4.584,
+          "fetched_rows": 1000,
+          "rank_chunks_ms": 117.889,
+          "embed_ms": 3.068,
+          "nearest_ms": 1.329,
+          "rerank_ms": 215.492
+        },
+        {
+          "strategy": "keyword",
+          "query": "降雨预报 误差",
+          "miss_ms": 122.418,
+          "local_hits_ms": [
+            0.507,
+            0.318,
+            0.275,
+            0.26,
+            0.258
+          ],
+          "top5": [
+            [
+              1,
+              4
+            ],
+            [
+              1,
+              9
+            ],
+            [
+              1,
+              14
+            ],
+            [
+              1,
+              19
+            ],
+            [
+              1,
+              24
+            ]
+          ],
+          "fetch_ms": 4.514,
+          "fetched_rows": 1000,
+          "rank_chunks_ms": 117.154
+        },
+        {
+          "strategy": "vector",
+          "query": "降雨预报 误差",
+          "miss_ms": 11.432,
+          "local_hits_ms": [
+            0.624,
+            0.629,
+            0.484,
+            0.441,
+            0.411
+          ],
+          "top5": [
+            [
+              1,
+              34
+            ],
+            [
+              2,
+              62
+            ],
+            [
+              3,
+              90
+            ],
+            [
+              5,
+              18
+            ],
+            [
+              6,
+              46
+            ]
+          ],
+          "fetch_ms": 6.292,
+          "fetched_rows": 1000,
+          "embed_ms": 2.664,
+          "nearest_ms": 1.289
+        },
+        {
+          "strategy": "hybrid",
+          "query": "降雨预报 误差",
+          "miss_ms": 118.249,
+          "local_hits_ms": [
+            0.554,
+            0.463,
+            0.42,
+            0.413,
+            0.395
+          ],
+          "top5": [
+            [
+              1,
+              34
+            ],
+            [
+              1,
+              29
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              1,
+              9
+            ],
+            [
+              2,
+              62
+            ]
+          ],
+          "fetch_ms": 4.867,
+          "fetched_rows": 1000,
+          "rank_chunks_ms": 108.454,
+          "embed_ms": 2.485,
+          "nearest_ms": 1.294
+        },
+        {
+          "strategy": "keyword",
+          "query": "河道水位 缺测",
+          "miss_ms": 31.133,
+          "local_hits_ms": [
+            0.458,
+            0.357,
+            0.387,
+            0.382,
+            0.344
+          ],
+          "top5": [
+            [
+              1,
+              5
+            ],
+            [
+              1,
+              10
+            ],
+            [
+              1,
+              15
+            ],
+            [
+              1,
+              20
+            ],
+            [
+              1,
+              25
+            ]
+          ],
+          "fetch_ms": 4.704,
+          "fetched_rows": 1000,
+          "rank_chunks_ms": 25.803
+        },
+        {
+          "strategy": "vector",
+          "query": "河道水位 缺测",
+          "miss_ms": 9.604,
+          "local_hits_ms": [
+            0.449,
+            0.383,
+            0.371,
+            0.358,
+            0.36
+          ],
+          "top5": [
+            [
+              1,
+              90
+            ],
+            [
+              3,
+              18
+            ],
+            [
+              4,
+              46
+            ],
+            [
+              5,
+              74
+            ],
+            [
+              7,
+              2
+            ]
+          ],
+          "fetch_ms": 4.793,
+          "fetched_rows": 1000,
+          "embed_ms": 2.626,
+          "nearest_ms": 1.162
+        },
+        {
+          "strategy": "hybrid",
+          "query": "河道水位 缺测",
+          "miss_ms": 39.887,
+          "local_hits_ms": [
+            0.502,
+            0.368,
+            0.36,
+            0.449,
+            0.428
+          ],
+          "top5": [
+            [
+              1,
+              10
+            ],
+            [
+              1,
+              5
+            ],
+            [
+              1,
+              90
+            ],
+            [
+              3,
+              18
+            ],
+            [
+              1,
+              15
+            ]
+          ],
+          "fetch_ms": 4.939,
+          "fetched_rows": 1000,
+          "rank_chunks_ms": 29.524,
+          "embed_ms": 2.862,
+          "nearest_ms": 1.481
+        },
+        {
+          "strategy": "rerank",
+          "query": "河道水位 缺测",
+          "miss_ms": 228.084,
+          "local_hits_ms": [
+            0.687,
+            0.516,
+            0.465,
+            0.535,
+            0.505
+          ],
+          "top5": [
+            [
+              1,
+              25
+            ],
+            [
+              1,
+              30
+            ],
+            [
+              1,
+              35
+            ],
+            [
+              1,
+              10
+            ],
+            [
+              1,
+              5
+            ]
+          ],
+          "fetch_ms": 4.69,
+          "fetched_rows": 1000,
+          "rank_chunks_ms": 27.154,
+          "embed_ms": 2.464,
+          "nearest_ms": 1.242,
+          "rerank_ms": 191.343
+        }
+      ],
+      "medians": {
+        "keyword": {
+          "miss_ms": 36.494,
+          "fetch_ms": 5.559,
+          "fetched_rows": 1000,
+          "rank_chunks_ms": 29.323,
+          "local_hit_ms": 0.344
+        },
+        "vector": {
+          "miss_ms": 10.456,
+          "fetch_ms": 4.793,
+          "fetched_rows": 1000,
+          "embed_ms": 2.899,
+          "nearest_ms": 1.289,
+          "local_hit_ms": 0.396
+        },
+        "hybrid": {
+          "miss_ms": 38.122,
+          "fetch_ms": 4.867,
+          "fetched_rows": 1000,
+          "rank_chunks_ms": 27.118,
+          "embed_ms": 2.561,
+          "nearest_ms": 1.294,
+          "local_hit_ms": 0.415
+        },
+        "rerank": {
+          "miss_ms": 245.612,
+          "fetch_ms": 4.584,
+          "fetched_rows": 1000,
+          "rank_chunks_ms": 33.003,
+          "embed_ms": 2.982,
+          "nearest_ms": 1.329,
+          "rerank_ms": 202.196,
+          "local_hit_ms": 0.447
+        }
+      }
+    },
+    {
+      "chunks": 10000,
+      "postgres": 180007,
+      "pgvector": "0.8.7",
+      "setup_peak_mib": 1016.1,
+      "process_peak_mib": 1072.9,
+      "samples": [
+        {
+          "strategy": "keyword",
+          "query": "R731 南向观测",
+          "miss_ms": 380.519,
+          "local_hits_ms": [
+            0.577,
+            0.314,
+            0.258,
+            0.253,
+            0.237
+          ],
+          "top5": [
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              6
+            ],
+            [
+              1,
+              11
+            ],
+            [
+              1,
+              16
+            ],
+            [
+              1,
+              21
+            ]
+          ],
+          "fetch_ms": 65.618,
+          "fetched_rows": 10000,
+          "rank_chunks_ms": 311.394
+        },
+        {
+          "strategy": "vector",
+          "query": "R731 南向观测",
+          "miss_ms": 79.698,
+          "local_hits_ms": [
+            0.588,
+            0.36,
+            0.308,
+            0.286,
+            0.282
+          ],
+          "top5": [
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              29
+            ],
+            [
+              3,
+              57
+            ],
+            [
+              4,
+              85
+            ],
+            [
+              6,
+              13
+            ]
+          ],
+          "fetch_ms": 57.737,
+          "fetched_rows": 10000,
+          "embed_ms": 3.268,
+          "nearest_ms": 13.561
+        },
+        {
+          "strategy": "hybrid",
+          "query": "R731 南向观测",
+          "miss_ms": 375.204,
+          "local_hits_ms": [
+            0.617,
+            0.389,
+            0.32,
+            0.297,
+            0.282
+          ],
+          "top5": [
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              6
+            ],
+            [
+              2,
+              29
+            ],
+            [
+              1,
+              11
+            ],
+            [
+              3,
+              57
+            ]
+          ],
+          "fetch_ms": 53.682,
+          "fetched_rows": 10000,
+          "rank_chunks_ms": 301.177,
+          "embed_ms": 2.462,
+          "nearest_ms": 13.286
+        },
+        {
+          "strategy": "rerank",
+          "query": "R731 南向观测",
+          "miss_ms": 621.439,
+          "local_hits_ms": [
+            0.741,
+            0.511,
+            0.451,
+            0.434,
+            0.448
+          ],
+          "top5": [
+            [
+              1,
+              16
+            ],
+            [
+              1,
+              11
+            ],
+            [
+              6,
+              13
+            ],
+            [
+              7,
+              41
+            ],
+            [
+              1,
+              31
+            ]
+          ],
+          "fetch_ms": 54.696,
+          "fetched_rows": 10000,
+          "rank_chunks_ms": 310.784,
+          "embed_ms": 3.426,
+          "nearest_ms": 13.498,
+          "rerank_ms": 233.893
+        },
+        {
+          "strategy": "vector",
+          "query": "上游测站 设备漂移",
+          "miss_ms": 83.667,
+          "local_hits_ms": [
+            0.645,
+            0.38,
+            0.366,
+            0.465,
+            0.458
+          ],
+          "top5": [
+            [
+              1,
+              17
+            ],
+            [
+              2,
+              45
+            ],
+            [
+              3,
+              73
+            ],
+            [
+              5,
+              1
+            ],
+            [
+              6,
+              29
+            ]
+          ],
+          "fetch_ms": 61.374,
+          "fetched_rows": 10000,
+          "embed_ms": 3.134,
+          "nearest_ms": 14.985
+        },
+        {
+          "strategy": "hybrid",
+          "query": "上游测站 设备漂移",
+          "miss_ms": 393.915,
+          "local_hits_ms": [
+            0.902,
+            0.596,
+            0.527,
+            0.482,
+            0.524
+          ],
+          "top5": [
+            [
+              1,
+              17
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              7
+            ],
+            [
+              2,
+              45
+            ],
+            [
+              1,
+              12
+            ]
+          ],
+          "fetch_ms": 54.424,
+          "fetched_rows": 10000,
+          "rank_chunks_ms": 316.663,
+          "embed_ms": 2.67,
+          "nearest_ms": 14.646
+        },
+        {
+          "strategy": "rerank",
+          "query": "上游测站 设备漂移",
+          "miss_ms": 608.818,
+          "local_hits_ms": [
+            0.704,
+            0.435,
+            0.397,
+            0.369,
+            0.485
+          ],
+          "top5": [
+            [
+              6,
+              29
+            ],
+            [
+              7,
+              57
+            ],
+            [
+              8,
+              85
+            ],
+            [
+              10,
+              13
+            ],
+            [
+              1,
+              7
+            ]
+          ],
+          "fetch_ms": 61.557,
+          "fetched_rows": 10000,
+          "rank_chunks_ms": 292.805,
+          "embed_ms": 2.6,
+          "nearest_ms": 13.522,
+          "rerank_ms": 233.471
+        },
+        {
+          "strategy": "keyword",
+          "query": "上游测站 设备漂移",
+          "miss_ms": 386.708,
+          "local_hits_ms": [
+            0.476,
+            0.287,
+            0.241,
+            0.367,
+            0.326
+          ],
+          "top5": [
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              7
+            ],
+            [
+              1,
+              12
+            ],
+            [
+              1,
+              17
+            ],
+            [
+              1,
+              22
+            ]
+          ],
+          "fetch_ms": 64.344,
+          "fetched_rows": 10000,
+          "rank_chunks_ms": 320.285
+        },
+        {
+          "strategy": "hybrid",
+          "query": "雷达回波 遮挡",
+          "miss_ms": 340.6,
+          "local_hits_ms": [
+            0.809,
+            0.418,
+            0.341,
+            0.308,
+            0.292
+          ],
+          "top5": [
+            [
+              1,
+              3
+            ],
+            [
+              2,
+              28
+            ],
+            [
+              1,
+              8
+            ],
+            [
+              3,
+              56
+            ],
+            [
+              1,
+              13
+            ]
+          ],
+          "fetch_ms": 52.59,
+          "fetched_rows": 10000,
+          "rank_chunks_ms": 266.378,
+          "embed_ms": 2.808,
+          "nearest_ms": 14.154
+        },
+        {
+          "strategy": "rerank",
+          "query": "雷达回波 遮挡",
+          "miss_ms": 562.746,
+          "local_hits_ms": [
+            0.699,
+            0.42,
+            0.435,
+            0.489,
+            0.423
+          ],
+          "top5": [
+            [
+              1,
+              3
+            ],
+            [
+              1,
+              38
+            ],
+            [
+              1,
+              8
+            ],
+            [
+              1,
+              18
+            ],
+            [
+              1,
+              33
+            ]
+          ],
+          "fetch_ms": 53.037,
+          "fetched_rows": 10000,
+          "rank_chunks_ms": 289.061,
+          "embed_ms": 2.525,
+          "nearest_ms": 13.304,
+          "rerank_ms": 200.026
+        },
+        {
+          "strategy": "keyword",
+          "query": "雷达回波 遮挡",
+          "miss_ms": 336.823,
+          "local_hits_ms": [
+            0.569,
+            0.491,
+            0.406,
+            0.328,
+            0.254
+          ],
+          "top5": [
+            [
+              1,
+              3
+            ],
+            [
+              1,
+              8
+            ],
+            [
+              1,
+              13
+            ],
+            [
+              1,
+              18
+            ],
+            [
+              1,
+              23
+            ]
+          ],
+          "fetch_ms": 56.396,
+          "fetched_rows": 10000,
+          "rank_chunks_ms": 278.333
+        },
+        {
+          "strategy": "vector",
+          "query": "雷达回波 遮挡",
+          "miss_ms": 76.044,
+          "local_hits_ms": [
+            0.662,
+            0.393,
+            0.406,
+            0.464,
+            0.382
+          ],
+          "top5": [
+            [
+              2,
+              28
+            ],
+            [
+              3,
+              56
+            ],
+            [
+              4,
+              84
+            ],
+            [
+              6,
+              12
+            ],
+            [
+              7,
+              40
+            ]
+          ],
+          "fetch_ms": 53.416,
+          "fetched_rows": 10000,
+          "embed_ms": 2.497,
+          "nearest_ms": 14.9
+        },
+        {
+          "strategy": "rerank",
+          "query": "降雨预报 误差",
+          "miss_ms": 1348.278,
+          "local_hits_ms": [
+            0.836,
+            0.56,
+            0.423,
+            0.443,
+            0.457
+          ],
+          "top5": [
+            [
+              1,
+              9
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              9,
+              2
+            ],
+            [
+              10,
+              30
+            ],
+            [
+              1,
+              19
+            ]
+          ],
+          "fetch_ms": 62.253,
+          "fetched_rows": 10000,
+          "rank_chunks_ms": 1077.152,
+          "embed_ms": 2.5,
+          "nearest_ms": 13.51,
+          "rerank_ms": 188.947
+        },
+        {
+          "strategy": "keyword",
+          "query": "降雨预报 误差",
+          "miss_ms": 1166.802,
+          "local_hits_ms": [
+            0.479,
+            0.29,
+            0.255,
+            0.338,
+            0.263
+          ],
+          "top5": [
+            [
+              1,
+              4
+            ],
+            [
+              1,
+              9
+            ],
+            [
+              1,
+              14
+            ],
+            [
+              1,
+              19
+            ],
+            [
+              1,
+              24
+            ]
+          ],
+          "fetch_ms": 54.13,
+          "fetched_rows": 10000,
+          "rank_chunks_ms": 1110.845
+        },
+        {
+          "strategy": "vector",
+          "query": "降雨预报 误差",
+          "miss_ms": 92.556,
+          "local_hits_ms": [
+            0.6,
+            0.602,
+            0.605,
+            0.471,
+            0.422
+          ],
+          "top5": [
+            [
+              1,
+              34
+            ],
+            [
+              2,
+              62
+            ],
+            [
+              3,
+              90
+            ],
+            [
+              5,
+              18
+            ],
+            [
+              6,
+              46
+            ]
+          ],
+          "fetch_ms": 65.729,
+          "fetched_rows": 10000,
+          "embed_ms": 2.714,
+          "nearest_ms": 19.492
+        },
+        {
+          "strategy": "hybrid",
+          "query": "降雨预报 误差",
+          "miss_ms": 1187.988,
+          "local_hits_ms": [
+            0.594,
+            0.371,
+            0.326,
+            0.303,
+            0.286
+          ],
+          "top5": [
+            [
+              1,
+              34
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              1,
+              9
+            ],
+            [
+              2,
+              62
+            ],
+            [
+              1,
+              14
+            ]
+          ],
+          "fetch_ms": 56.645,
+          "fetched_rows": 10000,
+          "rank_chunks_ms": 1111.14,
+          "embed_ms": 2.694,
+          "nearest_ms": 13.914
+        },
+        {
+          "strategy": "keyword",
+          "query": "河道水位 缺测",
+          "miss_ms": 341.534,
+          "local_hits_ms": [
+            0.478,
+            0.277,
+            0.238,
+            0.229,
+            0.398
+          ],
+          "top5": [
+            [
+              1,
+              5
+            ],
+            [
+              1,
+              10
+            ],
+            [
+              1,
+              15
+            ],
+            [
+              1,
+              20
+            ],
+            [
+              1,
+              25
+            ]
+          ],
+          "fetch_ms": 55.092,
+          "fetched_rows": 10000,
+          "rank_chunks_ms": 284.708
+        },
+        {
+          "strategy": "vector",
+          "query": "河道水位 缺测",
+          "miss_ms": 73.908,
+          "local_hits_ms": [
+            0.616,
+            0.382,
+            0.319,
+            0.296,
+            0.304
+          ],
+          "top5": [
+            [
+              1,
+              90
+            ],
+            [
+              3,
+              18
+            ],
+            [
+              4,
+              46
+            ],
+            [
+              5,
+              74
+            ],
+            [
+              7,
+              2
+            ]
+          ],
+          "fetch_ms": 53.699,
+          "fetched_rows": 10000,
+          "embed_ms": 2.526,
+          "nearest_ms": 13.323
+        },
+        {
+          "strategy": "hybrid",
+          "query": "河道水位 缺测",
+          "miss_ms": 351.543,
+          "local_hits_ms": [
+            0.601,
+            0.367,
+            0.423,
+            0.429,
+            0.389
+          ],
+          "top5": [
+            [
+              1,
+              5
+            ],
+            [
+              1,
+              90
+            ],
+            [
+              1,
+              10
+            ],
+            [
+              3,
+              18
+            ],
+            [
+              1,
+              15
+            ]
+          ],
+          "fetch_ms": 53.122,
+          "fetched_rows": 10000,
+          "rank_chunks_ms": 268.461,
+          "embed_ms": 2.524,
+          "nearest_ms": 13.453
+        },
+        {
+          "strategy": "rerank",
+          "query": "河道水位 缺测",
+          "miss_ms": 539.539,
+          "local_hits_ms": [
+            0.831,
+            0.511,
+            0.463,
+            0.436,
+            0.45
+          ],
+          "top5": [
+            [
+              1,
+              25
+            ],
+            [
+              1,
+              30
+            ],
+            [
+              1,
+              35
+            ],
+            [
+              1,
+              10
+            ],
+            [
+              1,
+              5
+            ]
+          ],
+          "fetch_ms": 52.215,
+          "fetched_rows": 10000,
+          "rank_chunks_ms": 272.707,
+          "embed_ms": 2.473,
+          "nearest_ms": 13.409,
+          "rerank_ms": 194.327
+        }
+      ],
+      "medians": {
+        "keyword": {
+          "miss_ms": 380.519,
+          "fetch_ms": 56.396,
+          "fetched_rows": 10000,
+          "rank_chunks_ms": 311.394,
+          "local_hit_ms": 0.314
+        },
+        "vector": {
+          "miss_ms": 79.698,
+          "fetch_ms": 57.737,
+          "fetched_rows": 10000,
+          "embed_ms": 2.714,
+          "nearest_ms": 14.9,
+          "local_hit_ms": 0.406
+        },
+        "hybrid": {
+          "miss_ms": 375.204,
+          "fetch_ms": 53.682,
+          "fetched_rows": 10000,
+          "rank_chunks_ms": 301.177,
+          "embed_ms": 2.67,
+          "nearest_ms": 13.914,
+          "local_hit_ms": 0.389
+        },
+        "rerank": {
+          "miss_ms": 608.818,
+          "fetch_ms": 54.696,
+          "fetched_rows": 10000,
+          "rank_chunks_ms": 292.805,
+          "embed_ms": 2.525,
+          "nearest_ms": 13.498,
+          "rerank_ms": 200.026,
+          "local_hit_ms": 0.451
+        }
+      }
+    },
+    {
+      "chunks": 50000,
+      "postgres": 180007,
+      "pgvector": "0.8.7",
+      "setup_peak_mib": 1019.1,
+      "process_peak_mib": 1330.1,
+      "samples": [
+        {
+          "strategy": "keyword",
+          "query": "R731 南向观测",
+          "miss_ms": 1974.69,
+          "local_hits_ms": [
+            0.837,
+            0.395,
+            0.362,
+            0.303,
+            0.4
+          ],
+          "top5": [
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              6
+            ],
+            [
+              1,
+              11
+            ],
+            [
+              1,
+              16
+            ],
+            [
+              1,
+              21
+            ]
+          ],
+          "fetch_ms": 368.099,
+          "fetched_rows": 50000,
+          "rank_chunks_ms": 1586.716
+        },
+        {
+          "strategy": "vector",
+          "query": "R731 南向观测",
+          "miss_ms": 375.263,
+          "local_hits_ms": [
+            0.624,
+            0.38,
+            0.309,
+            0.399,
+            0.332
+          ],
+          "top5": [
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              29
+            ],
+            [
+              3,
+              57
+            ],
+            [
+              4,
+              85
+            ],
+            [
+              6,
+              13
+            ]
+          ],
+          "fetch_ms": 286.423,
+          "fetched_rows": 50000,
+          "embed_ms": 3.571,
+          "nearest_ms": 62.758
+        },
+        {
+          "strategy": "hybrid",
+          "query": "R731 南向观测",
+          "miss_ms": 1929.037,
+          "local_hits_ms": [
+            0.717,
+            0.457,
+            0.388,
+            0.439,
+            0.476
+          ],
+          "top5": [
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              6
+            ],
+            [
+              2,
+              29
+            ],
+            [
+              1,
+              11
+            ],
+            [
+              3,
+              57
+            ]
+          ],
+          "fetch_ms": 295.646,
+          "fetched_rows": 50000,
+          "rank_chunks_ms": 1543.973,
+          "embed_ms": 2.491,
+          "nearest_ms": 64.66
+        },
+        {
+          "strategy": "rerank",
+          "query": "R731 南向观测",
+          "miss_ms": 2100.909,
+          "local_hits_ms": [
+            0.822,
+            0.484,
+            0.376,
+            0.428,
+            0.396
+          ],
+          "top5": [
+            [
+              1,
+              16
+            ],
+            [
+              1,
+              11
+            ],
+            [
+              6,
+              13
+            ],
+            [
+              7,
+              41
+            ],
+            [
+              1,
+              31
+            ]
+          ],
+          "fetch_ms": 286.44,
+          "fetched_rows": 50000,
+          "rank_chunks_ms": 1541.276,
+          "embed_ms": 2.465,
+          "nearest_ms": 61.751,
+          "rerank_ms": 187.383
+        },
+        {
+          "strategy": "vector",
+          "query": "上游测站 设备漂移",
+          "miss_ms": 401.346,
+          "local_hits_ms": [
+            0.758,
+            0.435,
+            0.353,
+            0.335,
+            0.322
+          ],
+          "top5": [
+            [
+              1,
+              17
+            ],
+            [
+              2,
+              45
+            ],
+            [
+              3,
+              73
+            ],
+            [
+              5,
+              1
+            ],
+            [
+              6,
+              29
+            ]
+          ],
+          "fetch_ms": 314.599,
+          "fetched_rows": 50000,
+          "embed_ms": 3.242,
+          "nearest_ms": 61.24
+        },
+        {
+          "strategy": "hybrid",
+          "query": "上游测站 设备漂移",
+          "miss_ms": 1926.096,
+          "local_hits_ms": [
+            0.709,
+            0.481,
+            0.566,
+            0.381,
+            0.326
+          ],
+          "top5": [
+            [
+              1,
+              17
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              7
+            ],
+            [
+              2,
+              45
+            ],
+            [
+              1,
+              12
+            ]
+          ],
+          "fetch_ms": 289.228,
+          "fetched_rows": 50000,
+          "rank_chunks_ms": 1549.968,
+          "embed_ms": 2.579,
+          "nearest_ms": 60.132
+        },
+        {
+          "strategy": "rerank",
+          "query": "上游测站 设备漂移",
+          "miss_ms": 2203.641,
+          "local_hits_ms": [
+            0.736,
+            0.509,
+            0.454,
+            0.435,
+            0.423
+          ],
+          "top5": [
+            [
+              6,
+              29
+            ],
+            [
+              7,
+              57
+            ],
+            [
+              8,
+              85
+            ],
+            [
+              10,
+              13
+            ],
+            [
+              1,
+              7
+            ]
+          ],
+          "fetch_ms": 275.33,
+          "fetched_rows": 50000,
+          "rank_chunks_ms": 1624.896,
+          "embed_ms": 2.792,
+          "nearest_ms": 61.763,
+          "rerank_ms": 217.83
+        },
+        {
+          "strategy": "keyword",
+          "query": "上游测站 设备漂移",
+          "miss_ms": 1843.389,
+          "local_hits_ms": [
+            0.497,
+            0.301,
+            0.25,
+            0.234,
+            0.229
+          ],
+          "top5": [
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              7
+            ],
+            [
+              1,
+              12
+            ],
+            [
+              1,
+              17
+            ],
+            [
+              1,
+              22
+            ]
+          ],
+          "fetch_ms": 280.68,
+          "fetched_rows": 50000,
+          "rank_chunks_ms": 1553.778
+        },
+        {
+          "strategy": "hybrid",
+          "query": "雷达回波 遮挡",
+          "miss_ms": 1831.626,
+          "local_hits_ms": [
+            0.612,
+            0.382,
+            0.515,
+            0.517,
+            0.422
+          ],
+          "top5": [
+            [
+              1,
+              3
+            ],
+            [
+              2,
+              28
+            ],
+            [
+              1,
+              8
+            ],
+            [
+              3,
+              56
+            ],
+            [
+              1,
+              13
+            ]
+          ],
+          "fetch_ms": 283.4,
+          "fetched_rows": 50000,
+          "rank_chunks_ms": 1462.072,
+          "embed_ms": 2.81,
+          "nearest_ms": 63.304
+        },
+        {
+          "strategy": "rerank",
+          "query": "雷达回波 遮挡",
+          "miss_ms": 2048.864,
+          "local_hits_ms": [
+            0.663,
+            0.405,
+            0.342,
+            0.317,
+            0.312
+          ],
+          "top5": [
+            [
+              1,
+              3
+            ],
+            [
+              1,
+              38
+            ],
+            [
+              1,
+              8
+            ],
+            [
+              1,
+              18
+            ],
+            [
+              1,
+              33
+            ]
+          ],
+          "fetch_ms": 276.455,
+          "fetched_rows": 50000,
+          "rank_chunks_ms": 1452.204,
+          "embed_ms": 2.531,
+          "nearest_ms": 60.98,
+          "rerank_ms": 237.32
+        },
+        {
+          "strategy": "keyword",
+          "query": "雷达回波 遮挡",
+          "miss_ms": 1757.821,
+          "local_hits_ms": [
+            0.509,
+            0.397,
+            0.268,
+            0.236,
+            0.253
+          ],
+          "top5": [
+            [
+              1,
+              3
+            ],
+            [
+              1,
+              8
+            ],
+            [
+              1,
+              13
+            ],
+            [
+              1,
+              18
+            ],
+            [
+              1,
+              23
+            ]
+          ],
+          "fetch_ms": 288.598,
+          "fetched_rows": 50000,
+          "rank_chunks_ms": 1459.962
+        },
+        {
+          "strategy": "vector",
+          "query": "雷达回波 遮挡",
+          "miss_ms": 349.14,
+          "local_hits_ms": [
+            0.604,
+            0.363,
+            0.311,
+            0.296,
+            0.296
+          ],
+          "top5": [
+            [
+              2,
+              28
+            ],
+            [
+              3,
+              56
+            ],
+            [
+              4,
+              84
+            ],
+            [
+              6,
+              12
+            ],
+            [
+              7,
+              40
+            ]
+          ],
+          "fetch_ms": 266.711,
+          "fetched_rows": 50000,
+          "embed_ms": 2.593,
+          "nearest_ms": 61.623
+        },
+        {
+          "strategy": "rerank",
+          "query": "降雨预报 误差",
+          "miss_ms": 6109.526,
+          "local_hits_ms": [
+            0.844,
+            0.654,
+            0.635,
+            0.717,
+            0.625
+          ],
+          "top5": [
+            [
+              1,
+              9
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              9,
+              2
+            ],
+            [
+              10,
+              30
+            ],
+            [
+              1,
+              19
+            ]
+          ],
+          "fetch_ms": 280.391,
+          "fetched_rows": 50000,
+          "rank_chunks_ms": 5546.983,
+          "embed_ms": 2.896,
+          "nearest_ms": 65.899,
+          "rerank_ms": 191.744
+        },
+        {
+          "strategy": "keyword",
+          "query": "降雨预报 误差",
+          "miss_ms": 5853.455,
+          "local_hits_ms": [
+            0.499,
+            0.35,
+            0.278,
+            0.242,
+            0.23
+          ],
+          "top5": [
+            [
+              1,
+              4
+            ],
+            [
+              1,
+              9
+            ],
+            [
+              1,
+              14
+            ],
+            [
+              1,
+              19
+            ],
+            [
+              1,
+              24
+            ]
+          ],
+          "fetch_ms": 289.723,
+          "fetched_rows": 50000,
+          "rank_chunks_ms": 5556.627
+        },
+        {
+          "strategy": "vector",
+          "query": "降雨预报 误差",
+          "miss_ms": 344.332,
+          "local_hits_ms": [
+            0.658,
+            0.536,
+            0.373,
+            0.311,
+            0.29
+          ],
+          "top5": [
+            [
+              1,
+              34
+            ],
+            [
+              2,
+              62
+            ],
+            [
+              3,
+              90
+            ],
+            [
+              5,
+              18
+            ],
+            [
+              6,
+              46
+            ]
+          ],
+          "fetch_ms": 262.89,
+          "fetched_rows": 50000,
+          "embed_ms": 2.543,
+          "nearest_ms": 62.261
+        },
+        {
+          "strategy": "hybrid",
+          "query": "降雨预报 误差",
+          "miss_ms": 5869.693,
+          "local_hits_ms": [
+            0.678,
+            0.393,
+            0.315,
+            0.296,
+            0.293
+          ],
+          "top5": [
+            [
+              1,
+              34
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              1,
+              9
+            ],
+            [
+              2,
+              62
+            ],
+            [
+              1,
+              14
+            ]
+          ],
+          "fetch_ms": 281.614,
+          "fetched_rows": 50000,
+          "rank_chunks_ms": 5507.597,
+          "embed_ms": 2.622,
+          "nearest_ms": 61.593
+        },
+        {
+          "strategy": "keyword",
+          "query": "河道水位 缺测",
+          "miss_ms": 1732.103,
+          "local_hits_ms": [
+            0.508,
+            0.301,
+            0.254,
+            0.237,
+            0.224
+          ],
+          "top5": [
+            [
+              1,
+              5
+            ],
+            [
+              1,
+              10
+            ],
+            [
+              1,
+              15
+            ],
+            [
+              1,
+              20
+            ],
+            [
+              1,
+              25
+            ]
+          ],
+          "fetch_ms": 270.943,
+          "fetched_rows": 50000,
+          "rank_chunks_ms": 1455.007
+        },
+        {
+          "strategy": "vector",
+          "query": "河道水位 缺测",
+          "miss_ms": 355.956,
+          "local_hits_ms": [
+            0.614,
+            0.363,
+            0.307,
+            0.295,
+            0.297
+          ],
+          "top5": [
+            [
+              1,
+              90
+            ],
+            [
+              3,
+              18
+            ],
+            [
+              4,
+              46
+            ],
+            [
+              5,
+              74
+            ],
+            [
+              7,
+              2
+            ]
+          ],
+          "fetch_ms": 275.183,
+          "fetched_rows": 50000,
+          "embed_ms": 2.549,
+          "nearest_ms": 61.412
+        },
+        {
+          "strategy": "hybrid",
+          "query": "河道水位 缺测",
+          "miss_ms": 1890.858,
+          "local_hits_ms": [
+            0.721,
+            0.408,
+            0.335,
+            0.313,
+            0.291
+          ],
+          "top5": [
+            [
+              1,
+              5
+            ],
+            [
+              1,
+              90
+            ],
+            [
+              1,
+              10
+            ],
+            [
+              3,
+              18
+            ],
+            [
+              1,
+              15
+            ]
+          ],
+          "fetch_ms": 302.324,
+          "fetched_rows": 50000,
+          "rank_chunks_ms": 1504.729,
+          "embed_ms": 2.532,
+          "nearest_ms": 61.464
+        },
+        {
+          "strategy": "rerank",
+          "query": "河道水位 缺测",
+          "miss_ms": 2003.777,
+          "local_hits_ms": [
+            0.713,
+            0.422,
+            0.364,
+            0.422,
+            0.484
+          ],
+          "top5": [
+            [
+              1,
+              25
+            ],
+            [
+              1,
+              30
+            ],
+            [
+              1,
+              35
+            ],
+            [
+              1,
+              10
+            ],
+            [
+              1,
+              5
+            ]
+          ],
+          "fetch_ms": 272.187,
+          "fetched_rows": 50000,
+          "rank_chunks_ms": 1441.737,
+          "embed_ms": 2.553,
+          "nearest_ms": 65.396,
+          "rerank_ms": 204.319
+        }
+      ],
+      "medians": {
+        "keyword": {
+          "miss_ms": 1843.389,
+          "fetch_ms": 288.598,
+          "fetched_rows": 50000,
+          "rank_chunks_ms": 1553.778,
+          "local_hit_ms": 0.301
+        },
+        "vector": {
+          "miss_ms": 355.956,
+          "fetch_ms": 275.183,
+          "fetched_rows": 50000,
+          "embed_ms": 2.593,
+          "nearest_ms": 61.623,
+          "local_hit_ms": 0.353
+        },
+        "hybrid": {
+          "miss_ms": 1926.096,
+          "fetch_ms": 289.228,
+          "fetched_rows": 50000,
+          "rank_chunks_ms": 1543.973,
+          "embed_ms": 2.579,
+          "nearest_ms": 61.593,
+          "local_hit_ms": 0.422
+        },
+        "rerank": {
+          "miss_ms": 2100.909,
+          "fetch_ms": 276.455,
+          "fetched_rows": 50000,
+          "rank_chunks_ms": 1541.276,
+          "embed_ms": 2.553,
+          "nearest_ms": 61.763,
+          "rerank_ms": 204.319,
+          "local_hit_ms": 0.454
+        }
+      }
+    },
+    {
+      "chunks": 100000,
+      "postgres": 180007,
+      "pgvector": "0.8.7",
+      "setup_peak_mib": 1019.5,
+      "process_peak_mib": 1634.1,
+      "samples": [
+        {
+          "strategy": "keyword",
+          "query": "R731 南向观测",
+          "miss_ms": 3981.93,
+          "local_hits_ms": [
+            0.576,
+            0.321,
+            0.255,
+            0.234,
+            0.229
+          ],
+          "top5": [
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              6
+            ],
+            [
+              1,
+              11
+            ],
+            [
+              1,
+              16
+            ],
+            [
+              1,
+              21
+            ]
+          ],
+          "fetch_ms": 739.646,
+          "fetched_rows": 100000,
+          "rank_chunks_ms": 3213.783
+        },
+        {
+          "strategy": "vector",
+          "query": "R731 南向观测",
+          "miss_ms": 792.774,
+          "local_hits_ms": [
+            0.736,
+            0.637,
+            0.347,
+            0.314,
+            0.296
+          ],
+          "top5": [
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              29
+            ],
+            [
+              3,
+              57
+            ],
+            [
+              4,
+              85
+            ],
+            [
+              6,
+              13
+            ]
+          ],
+          "fetch_ms": 616.795,
+          "fetched_rows": 100000,
+          "embed_ms": 2.737,
+          "nearest_ms": 130.631
+        },
+        {
+          "strategy": "hybrid",
+          "query": "R731 南向观测",
+          "miss_ms": 3887.498,
+          "local_hits_ms": [
+            0.86,
+            0.494,
+            0.351,
+            0.324,
+            0.622
+          ],
+          "top5": [
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              6
+            ],
+            [
+              2,
+              29
+            ],
+            [
+              1,
+              11
+            ],
+            [
+              3,
+              57
+            ]
+          ],
+          "fetch_ms": 592.738,
+          "fetched_rows": 100000,
+          "rank_chunks_ms": 3085.722,
+          "embed_ms": 3.262,
+          "nearest_ms": 155.995
+        },
+        {
+          "strategy": "rerank",
+          "query": "R731 南向观测",
+          "miss_ms": 4158.05,
+          "local_hits_ms": [
+            0.867,
+            0.549,
+            0.487,
+            0.488,
+            0.451
+          ],
+          "top5": [
+            [
+              1,
+              16
+            ],
+            [
+              1,
+              11
+            ],
+            [
+              6,
+              13
+            ],
+            [
+              7,
+              41
+            ],
+            [
+              1,
+              31
+            ]
+          ],
+          "fetch_ms": 593.587,
+          "fetched_rows": 100000,
+          "rank_chunks_ms": 3178.044,
+          "embed_ms": 2.396,
+          "nearest_ms": 136.297,
+          "rerank_ms": 205.033
+        },
+        {
+          "strategy": "vector",
+          "query": "上游测站 设备漂移",
+          "miss_ms": 790.93,
+          "local_hits_ms": [
+            0.707,
+            0.394,
+            0.326,
+            0.316,
+            0.454
+          ],
+          "top5": [
+            [
+              1,
+              17
+            ],
+            [
+              2,
+              45
+            ],
+            [
+              3,
+              73
+            ],
+            [
+              5,
+              1
+            ],
+            [
+              6,
+              29
+            ]
+          ],
+          "fetch_ms": 585.959,
+          "fetched_rows": 100000,
+          "embed_ms": 2.93,
+          "nearest_ms": 129.78
+        },
+        {
+          "strategy": "hybrid",
+          "query": "上游测站 设备漂移",
+          "miss_ms": 3881.092,
+          "local_hits_ms": [
+            0.635,
+            0.37,
+            0.31,
+            0.291,
+            0.283
+          ],
+          "top5": [
+            [
+              1,
+              17
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              7
+            ],
+            [
+              2,
+              45
+            ],
+            [
+              1,
+              12
+            ]
+          ],
+          "fetch_ms": 587.394,
+          "fetched_rows": 100000,
+          "rank_chunks_ms": 3112.263,
+          "embed_ms": 2.623,
+          "nearest_ms": 137.262
+        },
+        {
+          "strategy": "rerank",
+          "query": "上游测站 设备漂移",
+          "miss_ms": 4285.142,
+          "local_hits_ms": [
+            1.079,
+            0.507,
+            0.389,
+            0.342,
+            0.319
+          ],
+          "top5": [
+            [
+              6,
+              29
+            ],
+            [
+              7,
+              57
+            ],
+            [
+              8,
+              85
+            ],
+            [
+              10,
+              13
+            ],
+            [
+              1,
+              7
+            ]
+          ],
+          "fetch_ms": 583.837,
+          "fetched_rows": 100000,
+          "rank_chunks_ms": 3249.01,
+          "embed_ms": 2.603,
+          "nearest_ms": 151.66,
+          "rerank_ms": 252.111
+        },
+        {
+          "strategy": "keyword",
+          "query": "上游测站 设备漂移",
+          "miss_ms": 3881.781,
+          "local_hits_ms": [
+            0.544,
+            0.355,
+            0.366,
+            0.437,
+            0.361
+          ],
+          "top5": [
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              7
+            ],
+            [
+              1,
+              12
+            ],
+            [
+              1,
+              17
+            ],
+            [
+              1,
+              22
+            ]
+          ],
+          "fetch_ms": 606.228,
+          "fetched_rows": 100000,
+          "rank_chunks_ms": 3252.099
+        },
+        {
+          "strategy": "hybrid",
+          "query": "雷达回波 遮挡",
+          "miss_ms": 3822.838,
+          "local_hits_ms": [
+            0.614,
+            0.401,
+            0.434,
+            0.376,
+            0.36
+          ],
+          "top5": [
+            [
+              1,
+              3
+            ],
+            [
+              2,
+              28
+            ],
+            [
+              1,
+              8
+            ],
+            [
+              3,
+              56
+            ],
+            [
+              1,
+              13
+            ]
+          ],
+          "fetch_ms": 562.16,
+          "fetched_rows": 100000,
+          "rank_chunks_ms": 3073.346,
+          "embed_ms": 2.928,
+          "nearest_ms": 137.729
+        },
+        {
+          "strategy": "rerank",
+          "query": "雷达回波 遮挡",
+          "miss_ms": 4003.988,
+          "local_hits_ms": [
+            0.852,
+            0.47,
+            0.365,
+            0.473,
+            0.461
+          ],
+          "top5": [
+            [
+              1,
+              3
+            ],
+            [
+              1,
+              38
+            ],
+            [
+              1,
+              8
+            ],
+            [
+              1,
+              18
+            ],
+            [
+              1,
+              33
+            ]
+          ],
+          "fetch_ms": 597.276,
+          "fetched_rows": 100000,
+          "rank_chunks_ms": 2974.834,
+          "embed_ms": 2.566,
+          "nearest_ms": 136.86,
+          "rerank_ms": 248.374
+        },
+        {
+          "strategy": "keyword",
+          "query": "雷达回波 遮挡",
+          "miss_ms": 3606.823,
+          "local_hits_ms": [
+            0.531,
+            0.296,
+            0.25,
+            0.231,
+            0.225
+          ],
+          "top5": [
+            [
+              1,
+              3
+            ],
+            [
+              1,
+              8
+            ],
+            [
+              1,
+              13
+            ],
+            [
+              1,
+              18
+            ],
+            [
+              1,
+              23
+            ]
+          ],
+          "fetch_ms": 609.201,
+          "fetched_rows": 100000,
+          "rank_chunks_ms": 2978.331
+        },
+        {
+          "strategy": "vector",
+          "query": "雷达回波 遮挡",
+          "miss_ms": 821.073,
+          "local_hits_ms": [
+            0.631,
+            0.397,
+            0.326,
+            0.314,
+            0.297
+          ],
+          "top5": [
+            [
+              2,
+              28
+            ],
+            [
+              3,
+              56
+            ],
+            [
+              4,
+              84
+            ],
+            [
+              6,
+              12
+            ],
+            [
+              7,
+              40
+            ]
+          ],
+          "fetch_ms": 611.553,
+          "fetched_rows": 100000,
+          "embed_ms": 2.735,
+          "nearest_ms": 133.06
+        },
+        {
+          "strategy": "rerank",
+          "query": "降雨预报 误差",
+          "miss_ms": 11968.967,
+          "local_hits_ms": [
+            0.739,
+            0.521,
+            0.449,
+            0.689,
+            0.514
+          ],
+          "top5": [
+            [
+              1,
+              9
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              9,
+              2
+            ],
+            [
+              10,
+              30
+            ],
+            [
+              1,
+              19
+            ]
+          ],
+          "fetch_ms": 596.985,
+          "fetched_rows": 100000,
+          "rank_chunks_ms": 10987.944,
+          "embed_ms": 2.516,
+          "nearest_ms": 136.13,
+          "rerank_ms": 207.04
+        },
+        {
+          "strategy": "keyword",
+          "query": "降雨预报 误差",
+          "miss_ms": 11963.812,
+          "local_hits_ms": [
+            0.602,
+            0.322,
+            0.263,
+            0.245,
+            0.233
+          ],
+          "top5": [
+            [
+              1,
+              4
+            ],
+            [
+              1,
+              9
+            ],
+            [
+              1,
+              14
+            ],
+            [
+              1,
+              19
+            ],
+            [
+              1,
+              24
+            ]
+          ],
+          "fetch_ms": 583.04,
+          "fetched_rows": 100000,
+          "rank_chunks_ms": 11363.027
+        },
+        {
+          "strategy": "vector",
+          "query": "降雨预报 误差",
+          "miss_ms": 783.156,
+          "local_hits_ms": [
+            0.596,
+            0.456,
+            0.353,
+            0.429,
+            0.428
+          ],
+          "top5": [
+            [
+              1,
+              34
+            ],
+            [
+              2,
+              62
+            ],
+            [
+              3,
+              90
+            ],
+            [
+              5,
+              18
+            ],
+            [
+              6,
+              46
+            ]
+          ],
+          "fetch_ms": 590.524,
+          "fetched_rows": 100000,
+          "embed_ms": 2.786,
+          "nearest_ms": 149.151
+        },
+        {
+          "strategy": "hybrid",
+          "query": "降雨预报 误差",
+          "miss_ms": 11912.665,
+          "local_hits_ms": [
+            0.816,
+            0.497,
+            0.406,
+            0.358,
+            0.312
+          ],
+          "top5": [
+            [
+              1,
+              34
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              1,
+              9
+            ],
+            [
+              2,
+              62
+            ],
+            [
+              1,
+              14
+            ]
+          ],
+          "fetch_ms": 577.773,
+          "fetched_rows": 100000,
+          "rank_chunks_ms": 11154.421,
+          "embed_ms": 2.506,
+          "nearest_ms": 139.583
+        },
+        {
+          "strategy": "keyword",
+          "query": "河道水位 缺测",
+          "miss_ms": 3627.569,
+          "local_hits_ms": [
+            0.585,
+            0.321,
+            0.324,
+            0.287,
+            0.25
+          ],
+          "top5": [
+            [
+              1,
+              5
+            ],
+            [
+              1,
+              10
+            ],
+            [
+              1,
+              15
+            ],
+            [
+              1,
+              20
+            ],
+            [
+              1,
+              25
+            ]
+          ],
+          "fetch_ms": 591.04,
+          "fetched_rows": 100000,
+          "rank_chunks_ms": 3016.566
+        },
+        {
+          "strategy": "vector",
+          "query": "河道水位 缺测",
+          "miss_ms": 808.672,
+          "local_hits_ms": [
+            0.707,
+            0.444,
+            0.349,
+            0.306,
+            0.332
+          ],
+          "top5": [
+            [
+              1,
+              90
+            ],
+            [
+              3,
+              18
+            ],
+            [
+              4,
+              46
+            ],
+            [
+              5,
+              74
+            ],
+            [
+              7,
+              2
+            ]
+          ],
+          "fetch_ms": 591.675,
+          "fetched_rows": 100000,
+          "embed_ms": 2.495,
+          "nearest_ms": 139.498
+        },
+        {
+          "strategy": "hybrid",
+          "query": "河道水位 缺测",
+          "miss_ms": 3755.541,
+          "local_hits_ms": [
+            0.72,
+            0.494,
+            0.395,
+            0.359,
+            0.39
+          ],
+          "top5": [
+            [
+              1,
+              5
+            ],
+            [
+              1,
+              90
+            ],
+            [
+              1,
+              10
+            ],
+            [
+              3,
+              18
+            ],
+            [
+              1,
+              15
+            ]
+          ],
+          "fetch_ms": 601.492,
+          "fetched_rows": 100000,
+          "rank_chunks_ms": 2961.385,
+          "embed_ms": 2.551,
+          "nearest_ms": 152.353
+        },
+        {
+          "strategy": "rerank",
+          "query": "河道水位 缺测",
+          "miss_ms": 4019.848,
+          "local_hits_ms": [
+            0.721,
+            0.515,
+            0.626,
+            0.516,
+            0.523
+          ],
+          "top5": [
+            [
+              1,
+              25
+            ],
+            [
+              1,
+              30
+            ],
+            [
+              1,
+              35
+            ],
+            [
+              1,
+              10
+            ],
+            [
+              1,
+              5
+            ]
+          ],
+          "fetch_ms": 576.401,
+          "fetched_rows": 100000,
+          "rank_chunks_ms": 3054.728,
+          "embed_ms": 2.507,
+          "nearest_ms": 136.827,
+          "rerank_ms": 207.004
+        }
+      ],
+      "medians": {
+        "keyword": {
+          "miss_ms": 3881.781,
+          "fetch_ms": 606.228,
+          "fetched_rows": 100000,
+          "rank_chunks_ms": 3213.783,
+          "local_hit_ms": 0.321
+        },
+        "vector": {
+          "miss_ms": 792.774,
+          "fetch_ms": 591.675,
+          "fetched_rows": 100000,
+          "embed_ms": 2.737,
+          "nearest_ms": 133.06,
+          "local_hit_ms": 0.394
+        },
+        "hybrid": {
+          "miss_ms": 3881.092,
+          "fetch_ms": 587.394,
+          "fetched_rows": 100000,
+          "rank_chunks_ms": 3085.722,
+          "embed_ms": 2.623,
+          "nearest_ms": 139.583,
+          "local_hit_ms": 0.395
+        },
+        "rerank": {
+          "miss_ms": 4158.05,
+          "fetch_ms": 593.587,
+          "fetched_rows": 100000,
+          "rank_chunks_ms": 3178.044,
+          "embed_ms": 2.516,
+          "nearest_ms": 136.827,
+          "rerank_ms": 207.04,
+          "local_hit_ms": 0.514
+        }
+      }
+    }
+  ]
+}
